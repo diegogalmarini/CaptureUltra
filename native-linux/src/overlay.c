@@ -3,6 +3,7 @@
 #include "renderer.h"
 #include "ocr.h"
 #include "transcription.h"
+#include <gdk/gdkkeysyms.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,10 +72,9 @@ typedef struct {
 } OverlayState;
 
 static void overlay_position_bars(OverlayState *st);
-static void overlay_close(OverlayState *st);
+static void overlay_close(OverlayState *st, bool quit_if_standalone);
 static void overlay_relaunch_ocr(void);
 
-static OverlayState *g_last_ctx = NULL;
 static AppConfig *g_last_cfg = NULL;
 static bool g_last_keep = false;
 
@@ -570,16 +570,17 @@ static void commit_text(OverlayState *st) {
 
 static void do_ocr_rect(OverlayState *st, CuRect rect) {
     commit_text(st);
+    AppConfig *cfg = st->cfg;
     GdkPixbuf *cropped = cu_apply_blurs_to_crop(st->desktop, cu_clamp_rect(rect, st->screen_w, st->screen_h), st->anns, st->ann_count);
-    overlay_close(st);
+    overlay_close(st, false);
     if (!cropped) return;
-    OcrOutcome out = ocr_transcribe(cropped, st->cfg->ocr_language);
+    OcrOutcome out = ocr_transcribe(cropped, cfg->ocr_language);
     bool copied = false;
-    if (out.text && *out.text && st->cfg->ocr_auto_copy) {
+    if (out.text && *out.text && cfg->ocr_auto_copy) {
         gtk_clipboard_set_text(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD), out.text, -1);
         copied = true;
     }
-    cu_show_transcription_window(st->cfg, cropped, out, copied, G_CALLBACK(overlay_relaunch_ocr));
+    cu_show_transcription_window(cfg, cropped, out, copied, G_CALLBACK(overlay_relaunch_ocr));
     ocr_outcome_free(&out);
     g_object_unref(cropped);
 }
@@ -592,7 +593,7 @@ static void do_copy(OverlayState *st) {
         gtk_clipboard_store(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD));
         g_object_unref(rendered);
     }
-    overlay_close(st);
+    overlay_close(st, true);
 }
 
 static void do_save(OverlayState *st) {
@@ -621,14 +622,15 @@ static void do_save(OverlayState *st) {
         gtk_widget_destroy(dlg);
     }
     cu_export_png(st->desktop, crop, st->anns, st->ann_count, target);
-    overlay_close(st);
+    overlay_close(st, true);
 }
 
-static void overlay_close(OverlayState *st) {
+static void overlay_close(OverlayState *st, bool quit_if_standalone) {
+    bool keep = st->keep_alive;
     if (st->width_timer_id > 0) { g_source_remove(st->width_timer_id); st->width_timer_id = 0; }
     gtk_widget_destroy(st->win);
-    if (!st->keep_alive && g_list_length(gtk_window_list_toplevels()) == 0) {
-        /* If no transcription window opened, quit after copy/save/cancel */
+    if (quit_if_standalone && !keep) {
+        gtk_main_quit();
     }
 }
 
@@ -680,8 +682,7 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer data)
             gtk_widget_queue_draw(st->area);
             return TRUE;
         }
-        overlay_close(st);
-        if (!st->keep_alive) gtk_main_quit();
+        overlay_close(st, true);
         return TRUE;
     }
 
@@ -705,9 +706,9 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer data)
     if (st->actions_bar.width > 0 && cu_rect_contains(st->actions_bar, x, y)) {
         int rel = x - st->actions_bar.x;
         if (rel < 42) do_ocr_rect(st, effective_crop(st));
-        else if (rel < 79) { do_copy(st); if (!st->keep_alive) gtk_main_quit(); }
-        else if (rel < 118) { do_save(st); if (!st->keep_alive) gtk_main_quit(); }
-        else { overlay_close(st); if (!st->keep_alive) gtk_main_quit(); }
+        else if (rel < 79) do_copy(st);
+        else if (rel < 118) do_save(st);
+        else overlay_close(st, true);
         return TRUE;
     }
 
@@ -956,8 +957,7 @@ static gboolean on_key_press(GtkWidget *w, GdkEventKey *ev, gpointer data) {
     if (ev->keyval == GDK_KEY_Escape) {
         if (st->ocr_sub_mode) { st->ocr_sub_mode = false; overlay_position_bars(st); gtk_widget_queue_draw(st->area); return TRUE; }
         if (st->selected) { st->selected = NULL; gtk_widget_queue_draw(st->area); return TRUE; }
-        overlay_close(st);
-        if (!st->keep_alive) gtk_main_quit();
+        overlay_close(st, true);
         return TRUE;
     }
     if ((ev->keyval == GDK_KEY_Delete || ev->keyval == GDK_KEY_BackSpace) && st->selected) {
@@ -1056,7 +1056,6 @@ void cu_start_capture_session(AppConfig *cfg, bool auto_transcribe, bool keep_al
     g_last_keep = keep_alive_on_close;
 
     OverlayState *st = (OverlayState *)calloc(1, sizeof(OverlayState));
-    g_last_ctx = st;
     st->cfg = cfg;
     st->desktop = shot;
     st->screen_w = gdk_pixbuf_get_width(shot);

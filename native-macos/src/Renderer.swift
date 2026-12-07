@@ -2,7 +2,9 @@ import Cocoa
 import CoreImage
 
 enum Renderer {
-    static let ciContext = CIContext(options: nil)
+    static let ciContext = CIContext(options: [
+        .useSoftwareRenderer: ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] != nil
+    ])
 
     static func parseColor(_ hex: String) -> NSColor {
         var clean = hex.trimmingCharacters(in: .whitespacesAndNewlines)

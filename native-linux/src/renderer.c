@@ -304,11 +304,80 @@ void cu_draw_vector_annotation(cairo_t *cr, const AnnotationItem *ann, double of
     cairo_restore(cr);
 }
 
+cairo_surface_t *cu_cairo_surface_from_pixbuf(GdkPixbuf *pix) {
+    if (!pix) return NULL;
+    int w = gdk_pixbuf_get_width(pix);
+    int h = gdk_pixbuf_get_height(pix);
+    int ch = gdk_pixbuf_get_n_channels(pix);
+    int pstride = gdk_pixbuf_get_rowstride(pix);
+    const unsigned char *src = gdk_pixbuf_get_pixels(pix);
+
+    cairo_surface_t *surf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
+    if (cairo_surface_status(surf) != CAIRO_STATUS_SUCCESS) {
+        cairo_surface_destroy(surf);
+        return NULL;
+    }
+    int cstride = cairo_image_surface_get_stride(surf);
+    unsigned char *dst = cairo_image_surface_get_data(surf);
+    for (int y = 0; y < h; y++) {
+        const unsigned char *srow = src + y * pstride;
+        guint32 *drow = (guint32 *)(dst + y * cstride);
+        for (int x = 0; x < w; x++) {
+            const unsigned char *p = srow + x * ch;
+            unsigned int r = p[0], g = p[1], b = p[2], a = (ch >= 4) ? p[3] : 255u;
+            if (a < 255u) {
+                r = (r * a + 127u) / 255u;
+                g = (g * a + 127u) / 255u;
+                b = (b * a + 127u) / 255u;
+            }
+            drow[x] = (a << 24) | (r << 16) | (g << 8) | b;
+        }
+    }
+    cairo_surface_mark_dirty(surf);
+    return surf;
+}
+
+GdkPixbuf *cu_pixbuf_from_cairo_surface(cairo_surface_t *surf) {
+    if (!surf) return NULL;
+    cairo_surface_flush(surf);
+    int w = cairo_image_surface_get_width(surf);
+    int h = cairo_image_surface_get_height(surf);
+    int cstride = cairo_image_surface_get_stride(surf);
+    const unsigned char *src = cairo_image_surface_get_data(surf);
+    if (!src || w <= 0 || h <= 0) return NULL;
+
+    GdkPixbuf *pix = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, w, h);
+    if (!pix) return NULL;
+    int pstride = gdk_pixbuf_get_rowstride(pix);
+    unsigned char *dst = gdk_pixbuf_get_pixels(pix);
+    for (int y = 0; y < h; y++) {
+        const guint32 *srow = (const guint32 *)(src + y * cstride);
+        unsigned char *drow = dst + y * pstride;
+        for (int x = 0; x < w; x++) {
+            guint32 px = srow[x];
+            unsigned int a = (px >> 24) & 0xFFu;
+            unsigned int r = (px >> 16) & 0xFFu;
+            unsigned int g = (px >> 8) & 0xFFu;
+            unsigned int b = px & 0xFFu;
+            if (a > 0u && a < 255u) {
+                r = (r * 255u + a / 2u) / a; if (r > 255u) r = 255u;
+                g = (g * 255u + a / 2u) / a; if (g > 255u) g = 255u;
+                b = (b * 255u + a / 2u) / a; if (b > 255u) b = 255u;
+            }
+            drow[x * 4 + 0] = (unsigned char)r;
+            drow[x * 4 + 1] = (unsigned char)g;
+            drow[x * 4 + 2] = (unsigned char)b;
+            drow[x * 4 + 3] = (unsigned char)a;
+        }
+    }
+    return pix;
+}
+
 GdkPixbuf *cu_render_annotated(GdkPixbuf *base, CuRect crop, AnnotationItem **anns, int count) {
     GdkPixbuf *blurred = cu_apply_blurs_to_crop(base, crop, anns, count);
     if (!blurred) return NULL;
     CuRect c = cu_clamp_rect(crop, gdk_pixbuf_get_width(base), gdk_pixbuf_get_height(base));
-    cairo_surface_t *surf = gdk_cairo_surface_create_from_pixbuf(blurred, 1, NULL);
+    cairo_surface_t *surf = cu_cairo_surface_from_pixbuf(blurred);
     g_object_unref(blurred);
     if (!surf) return NULL;
 
@@ -318,7 +387,7 @@ GdkPixbuf *cu_render_annotated(GdkPixbuf *base, CuRect crop, AnnotationItem **an
     }
     cairo_destroy(cr);
 
-    GdkPixbuf *out = gdk_pixbuf_get_from_surface(surf, 0, 0, c.width, c.height);
+    GdkPixbuf *out = cu_pixbuf_from_cairo_surface(surf);
     cairo_surface_destroy(surf);
     return out;
 }

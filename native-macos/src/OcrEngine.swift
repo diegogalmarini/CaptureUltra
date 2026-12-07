@@ -84,14 +84,9 @@ enum OcrEngineLocal {
         return ("es-ES", "Español (España)")
     }
 
-    static func transcribe(_ image: CGImage, languageTag: String) -> OcrOutcome {
-        let prepared = preprocessForOcr(image)
-        let autoMode = languageTag.isEmpty || languageTag.caseInsensitiveCompare("auto") == .orderedSame
+    private static func runVision(_ image: CGImage, languages: [String], cpuOnly: Bool) -> [String] {
         var linesOut: [String] = []
-        let semaphore = DispatchSemaphore(value: 0)
-
         let req = VNRecognizeTextRequest { request, _ in
-            defer { semaphore.signal() }
             guard let observations = request.results as? [VNRecognizedTextObservation] else { return }
             let sorted = observations.sorted { a, b in
                 if abs(a.boundingBox.midY - b.boundingBox.midY) > 0.015 {
@@ -108,13 +103,35 @@ enum OcrEngineLocal {
         }
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = true
-        req.recognitionLanguages = autoMode
+        req.usesCPUOnly = cpuOnly
+        req.recognitionLanguages = languages
+
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        do {
+            try handler.perform([req])
+        } catch {
+            return []
+        }
+        return linesOut
+    }
+
+    static func transcribe(_ image: CGImage, languageTag: String) -> OcrOutcome {
+        let prepared = preprocessForOcr(image)
+        let autoMode = languageTag.isEmpty || languageTag.caseInsensitiveCompare("auto") == .orderedSame
+        let langs = autoMode
             ? ["es-ES", "en-US", "fr-FR", "pt-BR", "de-DE", "it-IT"]
             : [languageTag]
+        let isCi = ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] != nil
 
-        let handler = VNImageRequestHandler(cgImage: prepared, options: [:])
-        try? handler.perform([req])
-        _ = semaphore.wait(timeout: .now() + 8.0)
+        var linesOut: [String]
+        if isCi {
+            linesOut = runVision(prepared, languages: langs, cpuOnly: true)
+        } else {
+            linesOut = runVision(prepared, languages: langs, cpuOnly: false)
+            if linesOut.isEmpty {
+                linesOut = runVision(prepared, languages: langs, cpuOnly: true)
+            }
+        }
 
         let text = linesOut.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         if autoMode {

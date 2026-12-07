@@ -36,7 +36,7 @@ static GdkPixbuf *make_synthetic_sample(void) {
     cairo_set_source_rgb(cr, 1, 1, 1);
     cairo_paint(cr);
     cairo_set_source_rgb(cr, 0.08, 0.08, 0.09);
-    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    cairo_select_font_face(cr, "DejaVu Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
     cairo_set_font_size(cr, 24.0);
     cairo_move_to(cr, 32, 54);
     cairo_show_text(cr, "CaptureUltra — Capturas locales");
@@ -46,7 +46,7 @@ static GdkPixbuf *make_synthetic_sample(void) {
     cairo_show_text(cr, "Token secreto: sk_live_demo_123456");
     cairo_destroy(cr);
 
-    GdkPixbuf *pb = gdk_pixbuf_get_from_surface(surf, 0, 0, w, h);
+    GdkPixbuf *pb = cu_pixbuf_from_cairo_surface(surf);
     cairo_surface_destroy(surf);
     return pb;
 }

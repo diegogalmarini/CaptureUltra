@@ -10,6 +10,8 @@ GdkPixbuf *cu_capture_desktop(void);
 void cu_apply_blur_region(GdkPixbuf *pix, CuRect region, BlurKind mode, int strength, int blur_radius_px);
 GdkPixbuf *cu_apply_blurs_to_crop(GdkPixbuf *base, CuRect crop, AnnotationItem **anns, int count);
 void cu_draw_vector_annotation(cairo_t *cr, const AnnotationItem *ann, double offset_x, double offset_y);
+cairo_surface_t *cu_cairo_surface_from_pixbuf(GdkPixbuf *pix);
+GdkPixbuf *cu_pixbuf_from_cairo_surface(cairo_surface_t *surf);
 GdkPixbuf *cu_render_annotated(GdkPixbuf *base, CuRect crop, AnnotationItem **anns, int count);
 bool cu_export_png(GdkPixbuf *base, CuRect crop, AnnotationItem **anns, int count, const char *path);
 void cu_cairo_rounded_rect(cairo_t *cr, double x, double y, double w, double h, double r);
