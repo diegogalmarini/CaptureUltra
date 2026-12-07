@@ -1,0 +1,28 @@
+# CaptureUltra
+
+> CaptureUltra is a free, MIT-licensed native Windows 10/11 desktop screenshot, annotation, privacy-blur, and offline OCR utility built in C# (.NET Framework / WinRT). It runs strictly locally in ~227 KB with zero ads, zero tracking, and zero cloud uploads.
+
+## Quick Facts
+
+- **Website:** https://captureultra.com
+- **Source Code:** https://github.com/diegogalmarini/CaptureUltra
+- **Latest Release (Windows x64 EXE):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe
+- **Installer Bundle (ZIP):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip
+- **SHA-256 Checksums:** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt
+- **Binary Size:** ~227 KB (single native x64 executable)
+- **License:** MIT Open Source
+- **Creator:** Diego Galmarini (`info@captureultra.com`)
+- **Platforms:** Windows 10 / 11 x64 (Available now); macOS native Swift + Apple Vision OCR & Linux native X11/Wayland + Tesseract OCR (Planned, free open-source).
+
+## Key Capabilities
+
+1. **Instant Global Hotkey:** Press `PrintScreen` (`Imp Pant`) or customizable `Ctrl+Shift+4` to select any area across multi-monitor HiDPI displays.
+2. **Offline Local OCR (`O`):** Extracts text strictly on-device via Windows `Windows.Media.Ocr.OcrEngine` with automatic language detection and instant clipboard copy.
+3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive tokens, emails, or credentials using real Gaussian blur or block pixelation (right-click icon to toggle).
+4. **Apple Liquid Glass Floating Tools:** Minimal L-shaped translucent bars with Pencil (`P`), Line (`L`), Arrow (`A`, Shift 45° snap), Rectangle (`R`), Blur (`B`), Text (`T`), Undo (`Ctrl+Z`), Copy PNG (`Ctrl+C`), and Save PNG (`Ctrl+S`).
+5. **Live Scroll-Wheel Brush Sizing:** Adjusts stroke width (`2–24 px`) or blur radius (`8–36 px`) with a real-time diameter circle at the cursor.
+
+## Privacy & Security
+
+- The Windows desktop application never phones home, never runs background updaters, and never uploads screenshots anywhere.
+- Early unsigned releases may show a one-time Windows SmartScreen prompt; users can verify `SHA256SUMS.txt` or compile from source in 3 seconds via `native-csharp/build.ps1`.

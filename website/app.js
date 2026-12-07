@@ -1,8 +1,7 @@
 // ============================================================
 // CaptureUltra website config (captureultra.com)
-// 1. Stripe tip link: paste your https://buy.stripe.com/... URL below when ready.
-// 2. Suggestions form: paste your Web3Forms public access_key below
-//    (or leave empty to use pre-filled email to info@captureultra.com + GitHub Issues).
+// - Web3Forms key & Stripe tip link are active below.
+// - Paste your GA4 Measurement ID ("G-XXXXXXXXXX") into GA4_MEASUREMENT_ID.
 // ============================================================
 const SITE_CONFIG = {
   GITHUB_REPO: "diegogalmarini/CaptureUltra",
@@ -12,70 +11,148 @@ const SITE_CONFIG = {
   SHA256_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt",
   CONTACT_EMAIL: "info@captureultra.com",
   WEB3FORMS_ACCESS_KEY: "c529810a-5bdf-49b1-8f4f-929cba9e440d",
-  STRIPE_SUPPORT_URL: "https://buy.stripe.com/00weVffhHaHC5IU50J3Je00"
+  STRIPE_SUPPORT_URL: "https://buy.stripe.com/00weVffhHaHC5IU50J3Je00",
+  GA4_MEASUREMENT_ID: ""
+};
+
+const FEATURE_TABS = {
+  en: [
+    {
+      title: "Zero bloat, instant cold start",
+      body: "Compiled directly with native Windows GDI+ and WinRT APIs. No Electron runtime, no web browser engine, no background updater eating RAM.",
+      b1: "Single 227 KB executable (~15× smaller than typical screenshot apps)",
+      b2: "Global PrintScreen hook + customizable Ctrl+Shift+4 shortcut",
+      b3: "Multi-monitor HiDPI crisp scaling built in",
+      metric: "227 KB",
+      metricCap: "Total executable footprint on disk",
+      shortcut: "PrintScreen / Ctrl+Shift+4"
+    },
+    {
+      title: "Offline OCR with auto language detection",
+      body: "Press O over any selected capture to extract clean editable text using Windows' built-in local OCR engine, automatically copied to your clipboard.",
+      b1: "Runs 100% locally via Windows.Media.Ocr (zero cloud calls)",
+      b2: "Auto-detects Spanish, English, and installed Windows languages",
+      b3: "Switch OCR language, re-run, or save .txt with one click",
+      metric: "0 ms cloud",
+      metricCap: "Offline WinRT text recognition",
+      shortcut: "Press O on selection"
+    },
+    {
+      title: "Redact private data before you share",
+      body: "Hide tokens, client emails, and passwords in one drag with smooth Gaussian blur or block pixelation.",
+      b1: "Real multi-pass LockBits Gaussian blur & clean block pixelate",
+      b2: "Right-click Blur tool to switch modes anytime",
+      b3: "Scroll wheel dynamically resizes blur strength (8–36 px)",
+      metric: "Gauss + Pixel",
+      metricCap: "Two instant privacy modes",
+      shortcut: "Press B · Right-click to toggle"
+    },
+    {
+      title: "Restrained Liquid Glass tools & wheel sizing",
+      body: "Minimal L-shaped floating bars stay out of your screenshot while giving fast keyboard & mouse access to every essential tool.",
+      b1: "Pencil (P), Line (L), Arrow (A, Shift 45°), Rect (R), Text (T), Undo (Ctrl+Z)",
+      b2: "Roll mouse wheel to preview exact stroke width circle at cursor",
+      b3: "Instant PNG copy to clipboard (Ctrl+C) or quick save (Ctrl+S)",
+      metric: "2–24 px",
+      metricCap: "Live wheel stroke width control",
+      shortcut: "Mouse wheel · Ctrl+C / Ctrl+S"
+    }
+  ],
+  es: [
+    {
+      title: "Cero peso extra, arranque al instante",
+      body: "Compilada en C# nativo directo contra GDI+ y WinRT de Windows. Sin Electron, sin navegador oculto ni procesos consumiendo memoria.",
+      b1: "Un solo ejecutable de 227 KB (~15× más ligero que capturadores comunes)",
+      b2: "Atajo global en Imp Pant + secundario personalizable (Ctrl+Shift+4)",
+      b3: "Soporte multi-monitor y escalado HiDPI nítido",
+      metric: "227 KB",
+      metricCap: "Tamaño total en disco",
+      shortcut: "Imp Pant / Ctrl+Shift+4"
+    },
+    {
+      title: "OCR local sin conexión y autodetección",
+      body: "Pulsa O sobre cualquier área seleccionada para extraer texto editable con el motor OCR nativo de Windows, copiado automático al portapapeles.",
+      b1: "100% local con Windows.Media.Ocr (sin enviar imágenes a internet)",
+      b2: "Detecta automáticamente español, inglés y los idiomas instalados",
+      b3: "Permite cambiar idioma, re-transcribir o guardar en .txt",
+      metric: "0 ms nube",
+      metricCap: "Reconocimiento de texto offline",
+      shortcut: "Pulsa O sobre la selección"
+    },
+    {
+      title: "Oculta datos privados antes de compartir",
+      body: "Tapa tokens, correos o contraseñas con un solo trazo usando difuminado gaussiano real o pixelado por bloques.",
+      b1: "Difuminado gaussiano suave multipasada y pixelado limpio",
+      b2: "Clic derecho en la herramienta para alternar Gaussiano / Pixelado",
+      b3: "Ajusta el radio con la rueda del ratón (8–36 px)",
+      metric: "Gauss + Pixel",
+      metricCap: "Dos modos de privacidad inmediatos",
+      shortcut: "Pulsa B · Clic derecho alterna"
+    },
+    {
+      title: "Barras Liquid Glass y grosor con la rueda",
+      body: "Barras flotantes minimalistas en L que no estorban la captura y ponen todas las herramientas a un atajo de distancia.",
+      b1: "Lápiz (P), Línea (L), Flecha (A, Shift 45°), Rectángulo (R), Texto (T), Deshacer (Ctrl+Z)",
+      b2: "Gira la rueda del ratón para ver el círculo exacto de grosor en el cursor",
+      b3: "Copia PNG instantánea (Ctrl+C) o guardado en carpeta (Ctrl+S)",
+      metric: "2–24 px",
+      metricCap: "Control continuo de grosor con la rueda",
+      shortcut: "Rueda del ratón · Ctrl+C / Ctrl+S"
+    }
+  ]
 };
 
 const I18N = {
   en: {
-    page_title: "CaptureUltra — ~230 KB Fast Local Screenshots & OCR",
+    page_title: "CaptureUltra — 227 KB Local Windows Screenshot & Offline OCR Tool",
     nav_features: "Features",
     nav_compare: "Compare",
     nav_suggest: "Suggestions",
     nav_faq: "FAQ",
-    nav_support: "Support ♥",
-    hero_badge: "~230 KB Native Windows App · 100% Local · No Cloud",
+    nav_support: "Support",
+    nav_download: "Download",
+    hero_badge: "Windows 10/11 · 227 KB Native EXE · 100% Local · MIT",
     hero_title_1: "I couldn't find the perfect screenshot tool,",
     hero_title_accent: "so I built it.",
     hero_lead:
-      "Press PrintScreen, select any area, annotate with Liquid Glass tools, blur sensitive data, or transcribe text locally with built-in OCR. One ~230 KB executable. Zero ads, zero tracking, zero cloud uploads.",
-    btn_download_win: "Download for Windows (Free)",
-    btn_github: "View on GitHub",
-    meta_size: "~230 KB single EXE",
-    meta_ocr: "Built-in local OCR",
-    meta_oss: "MIT Open Source",
-    os_win: "Windows 10 / 11 (x64) · Ready",
-    os_mac: "macOS (Swift) · Free OSS soon",
-    os_linux: "Linux (X11/Wayland) · Free OSS soon",
+      "Press PrintScreen, select any region, annotate with Liquid Glass tools, blur sensitive data, or transcribe text offline via local OCR. Zero ads, zero cloud uploads.",
+    hero_pill_meta: "227 KB for Windows 10/11 · Free & Open Source",
+    btn_download_win: "Download free →",
+    link_github: "Source on GitHub",
+    os_roadmap: "macOS & Linux (free OSS) next on roadmap",
     toggle_light: "Light",
     toggle_dark: "Dark",
-    preview_caption: "Liquid Glass floating bars + scroll-wheel stroke width circle + local blur.",
-    feat_heading: "Everything you need on PrintScreen, nothing you don't.",
-    feat_sub: "Built in native Windows C# so it starts instantly and uses almost zero RAM or disk.",
-    f1_title: "~230 KB Native Footprint",
-    f1_body: "Under a quarter of a megabyte — 15× lighter than typical screenshot apps. No Electron, no browser engine, no bloat.",
-    f2_title: "Local OCR Transcription (O)",
-    f2_body: "Extract text from any region with Windows' local OCR engine and auto language detection. Auto-copied to your clipboard.",
-    f3_title: "Privacy Blur & Pixelate (B)",
-    f3_body: "Hide tokens, emails, and passwords in one drag using smooth Gaussian blur or block pixelation.",
-    f4_title: "Apple Liquid Glass Bars",
-    f4_body: "Clean translucent L-shaped floating bars with Pencil (P), Line (L), Arrow (A), Rect (R), Text (T), and Undo (Ctrl+Z).",
-    f5_title: "Scroll Wheel Brush Sizing",
-    f5_body: "Roll your mouse wheel while annotating to resize stroke or blur diameter live with a clean cursor circle.",
-    f6_title: "Global PrintScreen Hook",
-    f6_body: "Replaces Windows' default capture key cleanly, plus optional secondary shortcut (Ctrl+Shift+4) and instant PNG copy.",
-    cmp_heading: "How CaptureUltra compares",
-    cmp_sub: "Instant everyday speed, strict local privacy, and under a quarter of a megabyte.",
+    preview_caption: "Apple Liquid Glass floating bars · Scroll-wheel brush circle · Offline blur & OCR",
+    feat_h_1: "Everything you use on PrintScreen,",
+    feat_h_2: "under a quarter of a megabyte.",
+    feat_sub: "Four focused workflows engineered natively in C# so the overlay opens the instant you press the key.",
+    tab0_name: "227 KB Native Speed",
+    tab1_name: "Offline Local OCR (O)",
+    tab2_name: "Privacy Blur (B)",
+    tab3_name: "Liquid Glass & Wheel",
+    cmp_h_1: "Built for clarity,",
+    cmp_h_2: "how CaptureUltra compares.",
     cmp_metric: "Feature",
     cmp_col_cloud: "Cloud / Ad-Supported Apps",
-    cmp_col_heavy: "Heavy All-in-One Suites",
+    cmp_col_heavy: "Heavy Suites (80–200 MB)",
     cmp_col_os: "Basic OS Snipping",
     cmp_size: "App size",
-    cmp_cloud: "100% Local (no cloud/ads)",
+    cmp_cloud: "100% Local (zero cloud/ads)",
     cmp_ocr: "Built-in offline OCR",
     cmp_blur: "Quick privacy blur / pixelate",
     cmp_oss: "Open Source (MIT)",
-    cmp_cu_size: "~230 KB",
+    cmp_cu_size: "227 KB",
     cmp_cloud_size: "3–15 MB",
     cmp_heavy_size: "80–200 MB",
     cmp_sn_size: "System app",
     yes: "Yes",
     no: "No",
-    sug_heading: "Built in the open — tell me what to improve next",
-    sug_sub: "CaptureUltra evolves with real everyday feedback. Share an idea, bug, or platform request.",
+    sug_h_1: "Built in the open,",
+    sug_h_2: "tell me what to ship next.",
     story_title: "Why I created CaptureUltra",
     story_body:
-      "I wanted a screenshot app that opens the instant you hit PrintScreen, fits in under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Since nothing combined all of that without bloat or ads, I built it from scratch.",
-    roadmap_label: "Coming next on the roadmap",
+      "I wanted a screenshot app that opens the instant you hit PrintScreen, fits under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Nothing combined all of that without bloat or ads, so I built it from scratch.",
+    roadmap_label: "On the roadmap next",
     rm_1: "macOS native (Swift + Vision OCR)",
     rm_2: "Linux native (X11/Wayland)",
     rm_3: "Numbered steps (1-2-3)",
@@ -96,102 +173,95 @@ const I18N = {
     sug_direct: "Or email info@captureultra.com",
     sug_empty: "Please write your suggestion first.",
     sug_ok: "Thanks! Your suggestion has been sent to the CaptureUltra inbox.",
-    sug_ok_mail: "Opening your email app addressed to info@captureultra.com — or you can also post on GitHub Issues.",
+    sug_ok_mail: "Opening your email app addressed to info@captureultra.com.",
     sug_err: "Could not send right now. Please email info@captureultra.com directly.",
-    support_heading: "Keep CaptureUltra 100% free & ad-free",
+    support_heading: "Keep CaptureUltra free and independent",
     support_body:
-      "CaptureUltra has no ads, no tracking, and no paid subscriptions. If it saves you time every day, you can buy the creator a coffee with Stripe.",
-    support_btn_ready: "Support the creator ♥",
-    support_btn_soon: "Stripe link coming soon ♥",
-    support_note_soon: "Tip jar will open via Stripe Payment Link · Or star us on GitHub for free!",
+      "No ads, no tracking inside the app, and no subscriptions. If CaptureUltra saves you time every day, you can buy the creator a coffee with Stripe.",
+    support_btn_ready: "Support the creator",
+    support_btn_soon: "Stripe link coming soon",
     support_note_ready: "One-time Stripe tip (card, Apple Pay, Google Pay)",
-    faq_heading: "Quick answers & security transparency",
-    faq_sub: "Open-source from day one so you can inspect every line before running it.",
-    q1_t: "Why might Windows SmartScreen ask once on first run?",
+    support_note_soon: "One-time tip via Stripe",
+    faq_h_1: "Quick answers &",
+    faq_h_2: "security transparency.",
+    q1_t: "What is the lightest local screenshot tool with offline OCR for Windows?",
     q1_b:
-      "SmartScreen warns on any new unsigned open-source EXE until enough downloads build reputation (EV/commercial code signing costs hundreds per year). You can inspect the full C# source on GitHub, check SHA-256, or build it yourself in 3 seconds with native-csharp/build.ps1.",
-    q2_t: "Does CaptureUltra upload my screenshots anywhere?",
-    q2_b: "Never. Everything happens strictly on your PC — clipboard PNGs, saved files, blurring, and Windows local OCR.",
-    q3_t: "Does the PrintScreen key work automatically?",
-    q3_b: "Yes. Run CaptureUltra once (or use the installer in the ZIP to add it to Start Menu and Windows Startup) and press PrintScreen anytime.",
+      "CaptureUltra compiles to a single 227 KB native Windows executable and includes offline local OCR with automatic language detection, Gaussian privacy blur, and global PrintScreen support without cloud uploads.",
+    q2_t: "Does CaptureUltra upload my screenshots or use telemetry?",
+    q2_b:
+      "Never. Everything in the Windows app runs strictly on your PC: clipboard PNG copies, saved files, blurring, and Windows local OCR. Only this website uses basic privacy-friendly page analytics.",
+    q3_t: "Why might Windows SmartScreen ask once on first run?",
+    q3_b:
+      "SmartScreen prompts on any new unsigned open-source EXE until download reputation builds. You can verify SHA256SUMS.txt on GitHub or compile it yourself in 3 seconds with native-csharp/build.ps1.",
     q4_t: "Are macOS and Linux versions planned?",
-    q4_b: "Yes — both as free, lightweight open-source native builds once Windows reaches v1.0.",
+    q4_b:
+      "Yes — both as free, lightweight open-source native builds (Swift + Vision OCR on macOS; X11/Wayland + Tesseract on Linux).",
     footer_note: "Built by Diego Galmarini · MIT License · captureultra.com",
     modal_title: "Downloading CaptureUltra for Windows",
-    modal_intro: "Your ~230 KB download should start automatically. You can also grab the ZIP with installer or check Releases below:",
+    modal_intro: "Your 227 KB download should start automatically. You can also grab the ZIP with installer or verify the SHA-256 checksum:",
     modal_s1: "Run CaptureUltra.exe (or unzip & run Instalar-CaptureUltra.cmd to add Start Menu + auto-start).",
-    modal_s2: "If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify the SHA-256 on GitHub.",
+    modal_s2: "If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify SHA256SUMS.txt on GitHub.",
     modal_s3: "Press PrintScreen anytime. Drag an area, draw/blur, press O for OCR or Ctrl+C to copy.",
     modal_zip: "Download Full ZIP (with Installer)",
     modal_sha: "Check SHA-256",
     modal_close: "Close"
   },
   es: {
-    page_title: "CaptureUltra — Capturas locales y OCR en ~230 KB",
+    page_title: "CaptureUltra — Capturas locales y OCR offline en 227 KB",
     nav_features: "Funciones",
     nav_compare: "Comparativa",
     nav_suggest: "Sugerencias",
     nav_faq: "Preguntas",
-    nav_support: "Apoyar ♥",
-    hero_badge: "App nativa Windows (~230 KB) · 100% local · Sin nube",
+    nav_support: "Apoyar",
+    nav_download: "Descargar",
+    hero_badge: "Windows 10/11 · EXE nativo de 227 KB · 100% local · MIT",
     hero_title_1: "No encontraba el capturador perfecto,",
     hero_title_accent: "así que lo creé.",
     hero_lead:
-      "Pulsa Imp Pant, selecciona cualquier zona, anota con barras Liquid Glass, difumina datos privados o transcribe texto en local con OCR integrado. Un solo ejecutable de ~230 KB. Cero publicidad, cero rastreo, cero subidas a internet.",
-    btn_download_win: "Descargar para Windows (Gratis)",
-    btn_github: "Ver en GitHub",
-    meta_size: "Un solo EXE de ~230 KB",
-    meta_ocr: "OCR local integrado",
-    meta_oss: "Código abierto MIT",
-    os_win: "Windows 10 / 11 (x64) · Disponible",
-    os_mac: "macOS (Swift) · Gratis próximamente",
-    os_linux: "Linux (X11/Wayland) · Gratis próximamente",
+      "Pulsa Imp Pant, selecciona cualquier zona, anota con barras Liquid Glass, difumina datos privados o transcribe texto offline con OCR local. Cero anuncios, cero subidas a la nube.",
+    hero_pill_meta: "227 KB para Windows 10/11 · Gratis y código abierto",
+    btn_download_win: "Descargar gratis →",
+    link_github: "Código en GitHub",
+    os_roadmap: "macOS y Linux (open-source gratis) próximamente",
     toggle_light: "Claro",
     toggle_dark: "Oscuro",
-    preview_caption: "Barras flotantes Apple Liquid Glass + círculo de grosor con la rueda + difuminado local.",
-    feat_heading: "Todo lo que usas al pulsar Imp Pant, nada que sobre.",
-    feat_sub: "Compilada de forma nativa en C# para Windows: arranca al instante y no consume memoria.",
-    f1_title: "Solo ~230 KB reales",
-    f1_body: "Menos de un cuarto de megabyte — hasta 15× más ligera que los capturadores tradicionales. Sin Electron ni procesos pesados.",
-    f2_title: "Transcripción OCR local (O)",
-    f2_body: "Extrae el texto de cualquier captura con el motor OCR local de Windows y autodetección de idioma. Copia directa al portapapeles.",
-    f3_title: "Difuminado y Pixelado (B)",
-    f3_body: "Oculta contraseñas, tokens o correos privados en un segundo con difuminado gaussiano real o pixelado por bloques.",
-    f4_title: "Estilo Apple Liquid Glass",
-    f4_body: "Barras minimalistas translúcidas con Lápiz (P), Línea (L), Flecha (A), Rectángulo (R), Texto (T) y Deshacer (Ctrl+Z).",
-    f5_title: "Grosor con la rueda del ratón",
-    f5_body: "Gira la rueda mientras anotas para cambiar el grosor o radio de difuminado con vista previa circular exacta en el cursor.",
-    f6_title: "Tecla Imp Pant global",
-    f6_body: "Captura al instante con Imp Pant o con un atajo secundario (Ctrl+Shift+4) y copia PNG directo al portapapeles.",
-    cmp_heading: "CaptureUltra frente a otras opciones",
-    cmp_sub: "Inmediatez en el día a día, privacidad local real y menos de un cuarto de megabyte.",
+    preview_caption: "Barras Apple Liquid Glass · Círculo de grosor con la rueda · Difuminado y OCR offline",
+    feat_h_1: "Todo lo que usas al pulsar Imp Pant,",
+    feat_h_2: "en menos de un cuarto de megabyte.",
+    feat_sub: "Cuatro flujos directos programados en C# nativo para abrir al instante en cuanto pulsas la tecla.",
+    tab0_name: "227 KB nativos",
+    tab1_name: "OCR local offline (O)",
+    tab2_name: "Difuminado privado (B)",
+    tab3_name: "Liquid Glass y rueda",
+    cmp_h_1: "Pensado para ser ligero,",
+    cmp_h_2: "cómo compara CaptureUltra.",
     cmp_metric: "Característica",
-    cmp_col_cloud: "Apps en la nube con anuncios",
+    cmp_col_cloud: "Apps en la nube / con anuncios",
     cmp_col_heavy: "Suites pesadas (80–200 MB)",
     cmp_col_os: "Recortes básicos del sistema",
     cmp_size: "Tamaño de la app",
-    cmp_cloud: "100% local (sin nube/anuncios)",
+    cmp_cloud: "100% local (sin nube ni anuncios)",
     cmp_ocr: "OCR local sin internet",
     cmp_blur: "Difuminado / pixelado rápido",
     cmp_oss: "Código abierto (MIT)",
-    cmp_cu_size: "~230 KB",
+    cmp_cu_size: "227 KB",
     cmp_cloud_size: "3–15 MB",
     cmp_heavy_size: "80–200 MB",
     cmp_sn_size: "App del sistema",
     yes: "Sí",
     no: "No",
-    sug_heading: "Construido en abierto — dime qué mejorar",
-    sug_sub: "CaptureUltra mejora con tu feedback real. Comparte una idea, fallo o petición de plataforma.",
+    sug_h_1: "Construido en abierto,",
+    sug_h_2: "dime qué añadimos después.",
     story_title: "Por qué creé CaptureUltra",
     story_body:
-      "Buscaba un capturador que abriese al instante al pulsar Imp Pant, pesase menos de 250 KB, difuminase datos privados con un clic, transcribiese texto por OCR sin internet y no subiese nada a la nube. Como no encontraba nada así sin peso extra ni anuncios, decidí crearlo.",
+      "Buscaba un capturador que abriese al instante al pulsar Imp Pant, pesase menos de 250 KB, difuminase secretos con un trazo, copiase texto offline con OCR y no subiese nada a internet. Como nada reunía todo eso sin peso ni anuncios, decidí crearlo.",
     roadmap_label: "Próximo en la hoja de ruta",
     rm_1: "macOS nativo (Swift + Vision OCR)",
     rm_2: "Linux nativo (X11/Wayland)",
     rm_3: "Pasos numerados (1-2-3)",
     rm_4: "Captura con temporizador",
     sug_form_title: "Enviar sugerencia",
-    sug_form_sub: "Lleva 10 segundos. Llega directo al correo de CaptureUltra.",
+    sug_form_sub: "Lleva 10 segundos. Llega directo al buzón de CaptureUltra.",
     sug_type_label: "Tema",
     sug_t_idea: "Nueva idea o mejora",
     sug_t_bug: "Reportar un fallo",
@@ -206,31 +276,34 @@ const I18N = {
     sug_direct: "O escribe a info@captureultra.com",
     sug_empty: "Escribe primero tu sugerencia.",
     sug_ok: "¡Gracias! Tu sugerencia ya llegó al buzón de CaptureUltra.",
-    sug_ok_mail: "Abriendo tu correo dirigido a info@captureultra.com (también puedes abrir un Issue en GitHub).",
+    sug_ok_mail: "Abriendo tu correo dirigido a info@captureultra.com.",
     sug_err: "No se pudo enviar ahora mismo. Escribe directo a info@captureultra.com.",
-    support_heading: "Ayuda a mantener CaptureUltra 100% gratis",
+    support_heading: "Ayuda a mantener CaptureUltra gratis e independiente",
     support_body:
-      "CaptureUltra no tiene anuncios, ni suscripciones, ni vende tus datos. Si te ahorra tiempo cada día, puedes invitar a un café al creador por Stripe.",
-    support_btn_ready: "Apoyar al creador ♥",
-    support_btn_soon: "Enlace de Stripe pronto ♥",
-    support_note_soon: "El enlace de Stripe Payment Link se activará aquí · ¡También puedes darnos estrella en GitHub!",
+      "Sin anuncios, sin rastreo dentro de la app ni suscripciones. Si CaptureUltra te ahorra tiempo cada día, puedes invitar a un café al creador por Stripe.",
+    support_btn_ready: "Apoyar al creador",
+    support_btn_soon: "Enlace de Stripe pronto",
     support_note_ready: "Aporte único con Stripe (tarjeta, Apple Pay, Google Pay)",
-    faq_heading: "Preguntas rápidas y transparencia",
-    faq_sub: "Código abierto desde el primer día para que puedas revisar o compilar tú mismo el ejecutable.",
-    q1_t: "¿Por qué Windows SmartScreen puede avisar la primera vez?",
+    support_note_soon: "Aporte único vía Stripe",
+    faq_h_1: "Respuestas rápidas y",
+    faq_h_2: "transparencia total.",
+    q1_t: "¿Cuál es el capturador local más ligero con OCR offline para Windows?",
     q1_b:
-      "Al ser software libre nuevo sin certificado comercial anual de pago, SmartScreen pide confirmación hasta ganar descargas. Puedes revisar el código completo en GitHub, verificar el SHA-256 o compilarlo en 3 segundos con native-csharp/build.ps1.",
-    q2_t: "¿Sube mis capturas a algún servidor?",
-    q2_b: "Nunca. Todo ocurre en tu PC: copia al portapapeles, guardado PNG, difuminado y OCR local.",
-    q3_t: "¿Funciona con la tecla Imp Pant automáticamente?",
-    q3_b: "Sí. Ábrelo una vez (o ejecuta el instalador del ZIP para añadirlo al Menú Inicio e inicio con Windows) y pulsa Imp Pant en cualquier momento.",
+      "CaptureUltra se compila en un único ejecutable nativo de 227 KB para Windows 10 y 11, con OCR local automático, difuminado gaussiano y atajo global en Imp Pant sin subir capturas a la nube.",
+    q2_t: "¿Sube mis capturas o envía telemetría desde la app?",
+    q2_b:
+      "Nunca. Toda la aplicación de Windows funciona estrictamente en tu PC: copia PNG, guardado, difuminado y OCR local. Solo esta web usa analítica básica anónima de visitas.",
+    q3_t: "¿Por qué Windows SmartScreen puede avisar la primera vez?",
+    q3_b:
+      "Al ser software libre nuevo sin firma comercial anual, SmartScreen pide confirmación hasta ganar reputación. Puedes comprobar SHA256SUMS.txt en GitHub o compilarlo en 3 segundos con native-csharp/build.ps1.",
     q4_t: "¿Habrá versión gratuita para macOS y Linux?",
-    q4_b: "Sí, ambas como apps nativas ligeras y gratuitas de código abierto en cuanto estabilicemos Windows v1.0.",
+    q4_b:
+      "Sí, ambas como aplicaciones nativas ligeras y gratuitas de código abierto (Swift + Vision OCR en macOS; X11/Wayland + Tesseract en Linux).",
     footer_note: "Creado por Diego Galmarini · Licencia MIT · captureultra.com",
     modal_title: "Descargando CaptureUltra para Windows",
-    modal_intro: "La descarga de ~230 KB comenzará automáticamente. También puedes bajar el ZIP con el instalador rápido o ver las versiones en GitHub:",
+    modal_intro: "La descarga de 227 KB comenzará automáticamente. También puedes bajar el ZIP con instalador o verificar el SHA-256:",
     modal_s1: "Ejecuta CaptureUltra.exe (o descomprime el ZIP y abre Instalar-CaptureUltra.cmd para dejarlo en Menú Inicio).",
-    modal_s2: "Si sale aviso de SmartScreen en la primera versión sin firma comercial, pulsa 'Más información' → 'Ejecutar de todas formas' o revisa el SHA-256.",
+    modal_s2: "Si sale aviso de SmartScreen en la primera versión sin firma comercial, pulsa 'Más información' → 'Ejecutar de todas formas' o revisa SHA256SUMS.txt.",
     modal_s3: "Pulsa Imp Pant en cualquier pantalla. Arrastra, dibuja o difumina, y pulsa O (OCR) o Ctrl+C (copiar).",
     modal_zip: "Descargar ZIP con instalador",
     modal_sha: "Ver SHA-256",
@@ -238,10 +311,55 @@ const I18N = {
   }
 };
 
+let activeFeatureTab = 0;
+
+function initGA4() {
+  const id = (SITE_CONFIG.GA4_MEASUREMENT_ID || "").trim();
+  if (!id || window.__cuGaLoaded) return;
+  window.__cuGaLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", id, { anonymize_ip: true });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.appendChild(script);
+}
+
+function trackEvent(eventName, params) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, params || {});
+  }
+}
+
 function currentLang() {
   const saved = localStorage.getItem("captureultra_lang");
   if (saved === "es" || saved === "en") return saved;
   return (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+function renderFeatureTab(lang, idx) {
+  const list = FEATURE_TABS[lang] || FEATURE_TABS.en;
+  const item = list[idx] || list[0];
+  activeFeatureTab = idx;
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    const isThis = Number(btn.getAttribute("data-tab")) === idx;
+    btn.classList.toggle("is-active", isThis);
+    btn.setAttribute("aria-selected", isThis ? "true" : "false");
+  });
+  const setTxt = function (id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setTxt("tab-title", item.title);
+  setTxt("tab-body", item.body);
+  setTxt("tab-b1", item.b1);
+  setTxt("tab-b2", item.b2);
+  setTxt("tab-b3", item.b3);
+  setTxt("tab-metric", item.metric);
+  setTxt("tab-metric-cap", item.metricCap);
+  setTxt("tab-shortcut", item.shortcut);
 }
 
 function applyLang(lang) {
@@ -260,6 +378,7 @@ function applyLang(lang) {
   if (toggleBtn) {
     toggleBtn.textContent = lang === "es" ? "EN / ES" : "ES / EN";
   }
+  renderFeatureTab(lang, activeFeatureTab);
   configureSupportLinks(dict);
 }
 
@@ -271,7 +390,7 @@ function configureSupportLinks(dict) {
       btn.setAttribute("href", SITE_CONFIG.STRIPE_SUPPORT_URL);
       btn.setAttribute("target", "_blank");
       btn.setAttribute("rel", "noopener");
-      btn.textContent = dict.support_btn_ready;
+      btn.textContent = btn.id === "nav-support-btn" ? dict.nav_support : dict.support_btn_ready;
     } else {
       btn.setAttribute("href", "#support");
       btn.removeAttribute("target");
@@ -297,6 +416,7 @@ function setPreviewTheme(theme) {
     btnLight.classList.add("is-active");
     btnDark.classList.remove("is-active");
   }
+  trackEvent("preview_theme_switch", { theme: theme });
 }
 
 function openDownloadModal() {
@@ -384,6 +504,7 @@ async function handleSuggestionSubmit(ev, getLang) {
     if (res.ok && data && data.success) {
       form.reset();
       setFormStatus(dict.sug_ok, false);
+      trackEvent("suggestion_submit", { topic: typeLabel });
     } else {
       setFormStatus(dict.sug_err, true);
     }
@@ -422,6 +543,7 @@ async function hydrateLatestRelease() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  initGA4();
   let activeLang = currentLang();
   applyLang(activeLang);
 
@@ -431,8 +553,17 @@ document.addEventListener("DOMContentLoaded", function () {
       activeLang = activeLang === "es" ? "en" : "es";
       localStorage.setItem("captureultra_lang", activeLang);
       applyLang(activeLang);
+      trackEvent("lang_switch", { lang: activeLang });
     });
   }
+
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const idx = Number(btn.getAttribute("data-tab")) || 0;
+      renderFeatureTab(activeLang, idx);
+      trackEvent("feature_tab_click", { tab_index: idx });
+    });
+  });
 
   const btnLight = document.getElementById("btn-light");
   const btnDark = document.getElementById("btn-dark");
@@ -442,12 +573,25 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-download-exe]").forEach(function (el) {
     el.href = SITE_CONFIG.DOWNLOAD_EXE_URL;
     el.addEventListener("click", function () {
+      trackEvent("download_exe", { platform: "windows_x64" });
       openDownloadModal();
     });
   });
 
   const zipLink = document.getElementById("modal-zip-link");
-  if (zipLink) zipLink.href = SITE_CONFIG.DOWNLOAD_ZIP_URL;
+  if (zipLink) {
+    zipLink.href = SITE_CONFIG.DOWNLOAD_ZIP_URL;
+    zipLink.addEventListener("click", function () {
+      trackEvent("download_zip", { platform: "windows_x64" });
+    });
+  }
+
+  document.querySelectorAll("[data-support-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      trackEvent("support_stripe_click", { location: btn.id || "page" });
+    });
+  });
+
   const shaLink = document.getElementById("modal-sha-link");
   if (shaLink) shaLink.href = SITE_CONFIG.SHA256_URL;
   document.querySelectorAll("[data-github-link]").forEach(function (el) {

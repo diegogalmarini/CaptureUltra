@@ -3,22 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CaptureUltra — ~230 KB Fast Local Screenshots &amp; OCR</title>
-  <meta name="description" content="I couldn't find the perfect screenshot tool, so I built CaptureUltra: ~230 KB native Windows app with Liquid Glass bars, privacy blur, offline OCR, and zero ads.">
-  <meta property="og:title" content="CaptureUltra — ~230 KB Fast Local Screenshots &amp; OCR">
-  <meta property="og:description" content="Press PrintScreen, annotate in Liquid Glass, blur private data, or transcribe text locally with OCR. ~230 KB, open source, zero cloud.">
+  <title>CaptureUltra — 227 KB Local Windows Screenshot &amp; Offline OCR Tool</title>
+  <meta name="description" content="I couldn't find the perfect screenshot tool, so I built CaptureUltra: 227 KB native Windows app with Liquid Glass bars, Gaussian privacy blur, offline OCR, and zero cloud uploads.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://captureultra.com/">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://captureultra.com/llms.txt">
+
+  <meta property="og:site_name" content="CaptureUltra">
+  <meta property="og:title" content="CaptureUltra — 227 KB Local Windows Screenshot &amp; Offline OCR">
+  <meta property="og:description" content="Press PrintScreen, annotate in Liquid Glass, blur private data, or extract text offline via OCR. One 227 KB MIT open-source executable.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://captureultra.com/">
   <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CaptureUltra — 227 KB Local Screenshots &amp; Offline OCR">
+  <meta name="twitter:description" content="Fast, private Windows screenshot &amp; OCR tool in 227 KB. Zero ads, zero cloud uploads.">
+  <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
+
   <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://captureultra.com/#website",
+        "url": "https://captureultra.com/",
+        "name": "CaptureUltra",
+        "inLanguage": ["en", "es"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://captureultra.com/#app",
+        "name": "CaptureUltra",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11",
+        "softwareVersion": "1.0.0",
+        "fileSize": "227KB",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://captureultra.com/",
+        "downloadUrl": "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe",
+        "screenshot": [
+          "https://captureultra.com/assets/preview-light.png",
+          "https://captureultra.com/assets/preview-dark.png"
+        ],
+        "description": "Free open-source 227 KB native Windows screenshot utility with offline local OCR, Gaussian/pixelate privacy blur, scroll-wheel stroke sizing, and translucent floating tools.",
+        "author": {
+          "@type": "Person",
+          "name": "Diego Galmarini",
+          "url": "https://www.diegogalmarini.com"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://captureultra.com/#faqpage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the lightest local screenshot tool with offline OCR for Windows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CaptureUltra is a native Windows 10 and 11 screenshot and annotation utility compiled to a single 227 KB executable. It includes offline local OCR with automatic language detection, Gaussian privacy blur, and global PrintScreen support with zero cloud uploads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does CaptureUltra upload screenshots or use telemetry?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. The CaptureUltra Windows application runs strictly offline on your PC for clipboard copies, PNG exports, Gaussian/pixelate blurring, and Windows local OCR with zero telemetry."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why might Windows SmartScreen ask once on first run?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "New unsigned open-source executables trigger a one-time SmartScreen confirmation until download reputation grows. You can verify the SHA-256 checksum on GitHub or build the binary yourself from source in seconds."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are macOS and Linux versions of CaptureUltra planned?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Lightweight, free open-source native builds for macOS (Swift + Apple Vision OCR) and Linux (X11/Wayland) are next on the roadmap."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top">
-        <img src="assets/logo.png" alt="CaptureUltra octopus logo">
+        <img src="assets/logo.png" alt="CaptureUltra logo">
         <span>CaptureUltra</span>
       </a>
       <nav class="nav-links">
@@ -28,53 +119,51 @@
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
       <div class="nav-actions">
-        <a id="nav-support-btn" class="btn btn-support" href="#support" data-support-btn data-i18n="nav_support">Support ♥</a>
+        <a id="nav-support-btn" class="nav-text-link" href="#support" data-support-btn data-i18n="nav_support">Support</a>
         <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">ES / EN</button>
+        <a class="btn btn-dark btn-nav" href="#" data-download-exe data-i18n="nav_download">Download</a>
       </div>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="pill-badge" data-i18n="hero_badge">~230 KB Native Windows App · 100% Local · No Cloud</div>
-          <h1>
-            <span data-i18n="hero_title_1">I couldn't find the perfect screenshot tool,</span><br>
-            <span class="accent" data-i18n="hero_title_accent">so I built it.</span>
-          </h1>
-          <p class="hero-lead" data-i18n="hero_lead">
-            Press PrintScreen, select any area, annotate with Liquid Glass tools, blur sensitive data, or transcribe text locally with built-in OCR. One ~230 KB executable. Zero ads, zero tracking, zero cloud uploads.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#" data-download-exe data-i18n="btn_download_win">Download for Windows (Free)</a>
-            <a class="btn btn-secondary" href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="btn_github">View on GitHub</a>
-          </div>
-          <div class="hero-meta">
-            <span data-i18n="meta_size">~230 KB single EXE</span>
-            <span data-i18n="meta_ocr">Built-in local OCR</span>
-            <span data-i18n="meta_oss">MIT Open Source</span>
-          </div>
-          <div class="platform-row">
-            <span class="os-chip active" data-i18n="os_win">Windows 10 / 11 (x64) · Ready</span>
-            <span class="os-chip" data-i18n="os_mac">macOS (Swift) · Free OSS soon</span>
-            <span class="os-chip" data-i18n="os_linux">Linux (X11/Wayland) · Free OSS soon</span>
-          </div>
+      <div class="container">
+        <div class="eyebrow">
+          <i class="eyebrow-dot" aria-hidden="true"></i>
+          <span data-i18n="hero_badge">Windows 10/11 · 227 KB Native EXE · 100% Local · MIT</span>
         </div>
 
-        <div class="preview-card">
-          <div class="preview-header">
-            <div class="preview-dots"><i></i><i></i><i></i></div>
+        <h1>
+          <span data-i18n="hero_title_1">I couldn't find the perfect screenshot tool,</span>
+          <span class="emphasis" data-i18n="hero_title_accent">so I built it.</span>
+        </h1>
+
+        <p class="hero-lead" data-i18n="hero_lead">
+          Press PrintScreen, select any region, annotate with Liquid Glass tools, blur sensitive data, or transcribe text offline via local OCR. Zero ads, zero cloud uploads.
+        </p>
+
+        <div class="hero-cta-pill">
+          <span class="hero-pill-meta" data-i18n="hero_pill_meta">227 KB for Windows 10/11 · Free &amp; Open Source</span>
+          <a class="btn btn-dark" href="#" data-download-exe data-i18n="btn_download_win">Download free →</a>
+        </div>
+
+        <div class="hero-links">
+          <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="link_github">Source on GitHub</a>
+          <span aria-hidden="true">·</span>
+          <span data-i18n="os_roadmap">macOS &amp; Linux (free OSS) next on roadmap</span>
+        </div>
+
+        <div class="stage">
+          <div class="stage-bar">
+            <span class="stage-title" data-i18n="preview_caption">Apple Liquid Glass floating bars · Scroll-wheel brush circle · Offline blur &amp; OCR</span>
             <div class="theme-toggle" role="group" aria-label="Preview background">
               <button id="btn-light" class="is-active" type="button" data-i18n="toggle_light">Light</button>
               <button id="btn-dark" type="button" data-i18n="toggle_dark">Dark</button>
             </div>
           </div>
-          <div class="preview-frame">
-            <img id="preview-img" src="assets/preview-light.png" alt="CaptureUltra Liquid Glass screenshot overlay preview">
-          </div>
-          <div class="preview-caption" data-i18n="preview_caption">
-            Liquid Glass floating bars + scroll-wheel stroke width circle + local blur.
+          <div class="stage-frame">
+            <img id="preview-img" src="assets/preview-light.png" alt="CaptureUltra screenshot overlay with Liquid Glass floating toolbars">
           </div>
         </div>
       </div>
@@ -82,51 +171,61 @@
 
     <section id="features">
       <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="feat_heading">Everything you need on PrintScreen, nothing you don't.</h2>
-          <p data-i18n="feat_sub">Built in native Windows C# so it starts instantly and uses almost zero RAM or disk.</p>
+        <div class="section-head-left">
+          <h2>
+            <span data-i18n="feat_h_1">Everything you use on PrintScreen,</span>
+            <span class="emphasis" data-i18n="feat_h_2">under a quarter of a megabyte.</span>
+          </h2>
+          <p data-i18n="feat_sub">Four focused workflows engineered natively in C# so the overlay opens the instant you press the key.</p>
         </div>
-        <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-icon">⚡</div>
-            <h3 data-i18n="f1_title">~230 KB Native Footprint</h3>
-            <p data-i18n="f1_body">Under a quarter of a megabyte — 15× lighter than typical screenshot apps. No Electron, no browser engine, no bloat.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">Aa</div>
-            <h3 data-i18n="f2_title">Local OCR Transcription (O)</h3>
-            <p data-i18n="f2_body">Extract text from any region with Windows' local OCR engine and auto language detection. Auto-copied to your clipboard.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">💧</div>
-            <h3 data-i18n="f3_title">Privacy Blur &amp; Pixelate (B)</h3>
-            <p data-i18n="f3_body">Hide tokens, emails, and passwords in one drag using smooth Gaussian blur or block pixelation.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">✦</div>
-            <h3 data-i18n="f4_title">Apple Liquid Glass Bars</h3>
-            <p data-i18n="f4_body">Clean translucent L-shaped floating bars with Pencil (P), Line (L), Arrow (A), Rect (R), Text (T), and Undo (Ctrl+Z).</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">◎</div>
-            <h3 data-i18n="f5_title">Scroll Wheel Brush Sizing</h3>
-            <p data-i18n="f5_body">Roll your mouse wheel while annotating to resize stroke or blur diameter live with a clean cursor circle.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">⌨</div>
-            <h3 data-i18n="f6_title">Global PrintScreen Hook</h3>
-            <p data-i18n="f6_body">Replaces Windows' default capture key cleanly, plus optional secondary shortcut (Ctrl+Shift+4) and instant PNG copy.</p>
-          </article>
+
+        <div class="tab-strip" role="tablist">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="0">
+            <span class="tab-num">01</span>
+            <span class="tab-label" data-i18n="tab0_name">227 KB Native Speed</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="1">
+            <span class="tab-num">02</span>
+            <span class="tab-label" data-i18n="tab1_name">Offline Local OCR (O)</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
+            <span class="tab-num">03</span>
+            <span class="tab-label" data-i18n="tab2_name">Privacy Blur (B)</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
+            <span class="tab-num">04</span>
+            <span class="tab-label" data-i18n="tab3_name">Liquid Glass &amp; Wheel</span>
+          </button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel">
+          <div>
+            <h3 id="tab-title">Zero bloat, instant cold start</h3>
+            <p id="tab-body">Compiled directly with native Windows GDI+ and WinRT APIs. No Electron runtime, no web browser engine, no background updater eating RAM.</p>
+            <ul class="tab-bullets">
+              <li id="tab-b1">Single 227 KB executable (~15× smaller than typical apps)</li>
+              <li id="tab-b2">Global PrintScreen hook + optional Ctrl+Shift+4</li>
+              <li id="tab-b3">Multi-monitor HiDPI crisp scaling built in</li>
+            </ul>
+          </div>
+          <div class="tab-metric-box">
+            <div id="tab-metric" class="tab-metric-val">227 KB</div>
+            <div id="tab-metric-cap" class="tab-metric-caption">Total executable footprint on disk</div>
+            <span id="tab-shortcut" class="tab-shortcut-line">PrintScreen / Ctrl+Shift+4</span>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="compare">
       <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="cmp_heading">How CaptureUltra compares</h2>
-          <p data-i18n="cmp_sub">Instant everyday speed, strict local privacy, and under a quarter of a megabyte.</p>
+        <div class="section-head-left">
+          <h2>
+            <span data-i18n="cmp_h_1">Built for clarity,</span>
+            <span class="emphasis" data-i18n="cmp_h_2">how CaptureUltra compares.</span>
+          </h2>
         </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -134,20 +233,20 @@
                 <th data-i18n="cmp_metric">Feature</th>
                 <th class="col-cu">CaptureUltra</th>
                 <th data-i18n="cmp_col_cloud">Cloud / Ad-Supported Apps</th>
-                <th data-i18n="cmp_col_heavy">Heavy All-in-One Suites</th>
+                <th data-i18n="cmp_col_heavy">Heavy Suites (80–200 MB)</th>
                 <th data-i18n="cmp_col_os">Basic OS Snipping</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td data-i18n="cmp_size">App size</td>
-                <td class="col-cu" data-i18n="cmp_cu_size">~230 KB</td>
+                <td class="col-cu" data-i18n="cmp_cu_size">227 KB</td>
                 <td data-i18n="cmp_cloud_size">3–15 MB</td>
                 <td data-i18n="cmp_heavy_size">80–200 MB</td>
                 <td data-i18n="cmp_sn_size">System app</td>
               </tr>
               <tr>
-                <td data-i18n="cmp_cloud">100% Local (no cloud/ads)</td>
+                <td data-i18n="cmp_cloud">100% Local (zero cloud/ads)</td>
                 <td class="col-cu" data-i18n="yes">Yes</td>
                 <td data-i18n="no">No</td>
                 <td data-i18n="yes">Yes</td>
@@ -182,18 +281,20 @@
 
     <section id="suggestions">
       <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="sug_heading">Built in the open — tell me what to improve next</h2>
-          <p data-i18n="sug_sub">CaptureUltra evolves with real everyday feedback. Share an idea, bug, or platform request.</p>
+        <div class="section-head-left">
+          <h2>
+            <span data-i18n="sug_h_1">Built in the open,</span>
+            <span class="emphasis" data-i18n="sug_h_2">tell me what to ship next.</span>
+          </h2>
         </div>
 
         <div class="suggest-grid">
           <article class="story-card">
             <h3 data-i18n="story_title">Why I created CaptureUltra</h3>
             <p data-i18n="story_body">
-              I wanted a screenshot app that opens the instant you hit PrintScreen, fits in under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Since nothing combined all of that without bloat or ads, I built it from scratch.
+              I wanted a screenshot app that opens the instant you hit PrintScreen, fits under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Nothing combined all of that without bloat or ads, so I built it from scratch.
             </p>
-            <div class="roadmap-label" data-i18n="roadmap_label">Coming next on the roadmap</div>
+            <div class="roadmap-label" data-i18n="roadmap_label">On the roadmap next</div>
             <div class="roadmap-pills">
               <span class="roadmap-pill" data-i18n="rm_1">macOS native (Swift + Vision OCR)</span>
               <span class="roadmap-pill" data-i18n="rm_2">Linux native (X11/Wayland)</span>
@@ -236,7 +337,7 @@
                 <span class="form-direct">
                   <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Suggestion" data-i18n="sug_direct">Or email info@captureultra.com</a>
                 </span>
-                <button id="sug-submit" class="btn btn-primary" type="submit" data-i18n="sug_submit">Send suggestion</button>
+                <button id="sug-submit" class="btn btn-dark" type="submit" data-i18n="sug_submit">Send suggestion</button>
               </div>
             </form>
           </article>
@@ -247,16 +348,16 @@
     <section id="support">
       <div class="container">
         <div class="support-card">
-          <img src="assets/logo.png" alt="CaptureUltra mascot">
+          <img src="assets/logo.png" alt="CaptureUltra octopus logo">
           <div>
-            <h2 data-i18n="support_heading">Keep CaptureUltra 100% free &amp; ad-free</h2>
+            <h2 data-i18n="support_heading">Keep CaptureUltra free and independent</h2>
             <p data-i18n="support_body">
-              CaptureUltra has no ads, no tracking, and no paid subscriptions. If it saves you time every day, you can buy the creator a coffee with Stripe.
+              No ads, no tracking inside the app, and no subscriptions. If CaptureUltra saves you time every day, you can buy the creator a coffee with Stripe.
             </p>
           </div>
           <div class="support-actions">
-            <a class="btn btn-primary" href="#support" data-support-btn data-i18n="support_btn_soon">Stripe link coming soon ♥</a>
-            <span id="support-note" class="support-note" data-i18n="support_note_soon">Tip jar will open via Stripe Payment Link · Or star us on GitHub for free!</span>
+            <a class="btn btn-accent" href="#support" data-support-btn data-i18n="support_btn_ready">Support the creator</a>
+            <span id="support-note" class="support-note" data-i18n="support_note_ready">One-time Stripe tip (card, Apple Pay, Google Pay)</span>
           </div>
         </div>
       </div>
@@ -264,28 +365,37 @@
 
     <section id="faq">
       <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="faq_heading">Quick answers &amp; security transparency</h2>
-          <p data-i18n="faq_sub">Open-source from day one so you can inspect every line before running it.</p>
+        <div class="section-head-left">
+          <h2>
+            <span data-i18n="faq_h_1">Quick answers &amp;</span>
+            <span class="emphasis" data-i18n="faq_h_2">security transparency.</span>
+          </h2>
         </div>
-        <div class="faq-grid">
+
+        <div class="faq-list">
           <article class="faq-item">
-            <h3 data-i18n="q1_t">Why might Windows SmartScreen ask once on first run?</h3>
+            <h3 data-i18n="q1_t">What is the lightest local screenshot tool with offline OCR for Windows?</h3>
             <p data-i18n="q1_b">
-              SmartScreen warns on any new unsigned open-source EXE until enough downloads build reputation (EV/commercial code signing costs hundreds per year). You can inspect the full C# source on GitHub, check SHA-256, or build it yourself in 3 seconds with native-csharp/build.ps1.
+              CaptureUltra compiles to a single 227 KB native Windows executable and includes offline local OCR with automatic language detection, Gaussian privacy blur, and global PrintScreen support without cloud uploads.
             </p>
           </article>
           <article class="faq-item">
-            <h3 data-i18n="q2_t">Does CaptureUltra upload my screenshots anywhere?</h3>
-            <p data-i18n="q2_b">Never. Everything happens strictly on your PC — clipboard PNGs, saved files, blurring, and Windows local OCR.</p>
+            <h3 data-i18n="q2_t">Does CaptureUltra upload my screenshots or use telemetry?</h3>
+            <p data-i18n="q2_b">
+              Never. Everything in the Windows app runs strictly on your PC: clipboard PNG copies, saved files, blurring, and Windows local OCR. Only this website uses basic privacy-friendly page analytics.
+            </p>
           </article>
           <article class="faq-item">
-            <h3 data-i18n="q3_t">Does the PrintScreen key work automatically?</h3>
-            <p data-i18n="q3_b">Yes. Run CaptureUltra once (or use the installer in the ZIP to add it to Start Menu and Windows Startup) and press PrintScreen anytime.</p>
+            <h3 data-i18n="q3_t">Why might Windows SmartScreen ask once on first run?</h3>
+            <p data-i18n="q3_b">
+              SmartScreen prompts on any new unsigned open-source EXE until download reputation builds. You can verify SHA256SUMS.txt on GitHub or compile it yourself in 3 seconds with native-csharp/build.ps1.
+            </p>
           </article>
           <article class="faq-item">
             <h3 data-i18n="q4_t">Are macOS and Linux versions planned?</h3>
-            <p data-i18n="q4_b">Yes — both as free, lightweight open-source native builds once Windows reaches v1.0.</p>
+            <p data-i18n="q4_b">
+              Yes — both as free, lightweight open-source native builds (Swift + Vision OCR on macOS; X11/Wayland + Tesseract on Linux).
+            </p>
           </article>
         </div>
       </div>
@@ -299,7 +409,8 @@
         <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Contact">info@captureultra.com</a>
         <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link>GitHub</a>
         <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="#support" data-i18n="nav_support">Support ♥</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="#support" data-i18n="nav_support">Support</a>
       </div>
     </div>
   </footer>
@@ -313,10 +424,10 @@
         </h3>
         <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
       </div>
-      <p data-i18n="modal_intro">Your ~230 KB download should start automatically. You can also grab the ZIP with installer or check Releases below:</p>
+      <p data-i18n="modal_intro">Your 227 KB download should start automatically. You can also grab the ZIP with installer or verify the SHA-256 checksum:</p>
       <ol class="modal-steps">
         <li data-i18n="modal_s1">Run CaptureUltra.exe (or unzip &amp; run Instalar-CaptureUltra.cmd to add Start Menu + auto-start).</li>
-        <li data-i18n="modal_s2">If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify the SHA-256 on GitHub.</li>
+        <li data-i18n="modal_s2">If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify SHA256SUMS.txt on GitHub.</li>
         <li data-i18n="modal_s3">Press PrintScreen anytime. Drag an area, draw/blur, press O for OCR or Ctrl+C to copy.</li>
       </ol>
       <div class="modal-box">
@@ -324,8 +435,8 @@
         <a id="modal-sha-link" href="#" target="_blank" rel="noopener" data-i18n="modal_sha">Check SHA-256</a>
       </div>
       <div class="modal-actions">
-        <a class="btn btn-support" href="#support" data-support-btn data-i18n="support_btn_soon">Stripe link coming soon ♥</a>
-        <button id="modal-close-footer" class="btn btn-secondary" type="button" data-i18n="modal_close">Close</button>
+        <a class="btn btn-accent" href="#support" data-support-btn data-i18n="support_btn_ready">Support the creator</a>
+        <button id="modal-close-footer" class="btn btn-ghost" type="button" data-i18n="modal_close">Close</button>
       </div>
     </div>
   </div>
