@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaptureUltra — ~230 KB Fast Local Screenshots &amp; OCR</title>
-  <meta name="description" content="CaptureUltra is a ~230 KB native Windows screenshot &amp; OCR tool inspired by LightShot: Liquid Glass bars, privacy blur, scroll brush sizing, zero ads, 100% local.">
+  <meta name="description" content="I couldn't find the perfect screenshot tool, so I built CaptureUltra: ~230 KB native Windows app with Liquid Glass bars, privacy blur, offline OCR, and zero ads.">
   <meta property="og:title" content="CaptureUltra — ~230 KB Fast Local Screenshots &amp; OCR">
   <meta property="og:description" content="Press PrintScreen, annotate in Liquid Glass, blur private data, or transcribe text locally with OCR. ~230 KB, open source, zero cloud.">
   <meta property="og:type" content="website">
@@ -24,6 +24,7 @@
       <nav class="nav-links">
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#compare" data-i18n="nav_compare">Compare</a>
+        <a href="#suggestions" data-i18n="nav_suggest">Suggestions</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
       <div class="nav-actions">
@@ -39,15 +40,15 @@
         <div>
           <div class="pill-badge" data-i18n="hero_badge">~230 KB Native Windows App · 100% Local · No Cloud</div>
           <h1>
-            <span data-i18n="hero_title_1">Screenshots as fast as LightShot,</span><br>
-            <span class="accent" data-i18n="hero_title_accent">without the bloat.</span>
+            <span data-i18n="hero_title_1">I couldn't find the perfect screenshot tool,</span><br>
+            <span class="accent" data-i18n="hero_title_accent">so I built it.</span>
           </h1>
           <p class="hero-lead" data-i18n="hero_lead">
             Press PrintScreen, select any area, annotate with Liquid Glass tools, blur sensitive data, or transcribe text locally with built-in OCR. One ~230 KB executable. Zero ads, zero tracking, zero cloud uploads.
           </p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="#" data-download-exe data-i18n="btn_download_win">Download for Windows (Free)</a>
-            <a class="btn btn-secondary" href="https://github.com/diegogalmarini/captureultra" target="_blank" rel="noopener" data-github-link data-i18n="btn_github">View on GitHub</a>
+            <a class="btn btn-secondary" href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="btn_github">View on GitHub</a>
           </div>
           <div class="hero-meta">
             <span data-i18n="meta_size">~230 KB single EXE</span>
@@ -89,7 +90,7 @@
           <article class="feature-card">
             <div class="feature-icon">⚡</div>
             <h3 data-i18n="f1_title">~230 KB Native Footprint</h3>
-            <p data-i18n="f1_body">15× smaller than LightShot (~3.5 MB). No Electron, no web browser engine, no background updater bloat.</p>
+            <p data-i18n="f1_body">Under a quarter of a megabyte — 15× lighter than typical screenshot apps. No Electron, no browser engine, no bloat.</p>
           </article>
           <article class="feature-card">
             <div class="feature-icon">Aa</div>
@@ -124,7 +125,7 @@
       <div class="container">
         <div class="section-head">
           <h2 data-i18n="cmp_heading">How CaptureUltra compares</h2>
-          <p data-i18n="cmp_sub">Focused speed like LightShot, strict local privacy, and under a quarter of a megabyte.</p>
+          <p data-i18n="cmp_sub">Instant everyday speed, strict local privacy, and under a quarter of a megabyte.</p>
         </div>
         <div class="table-wrap">
           <table>
@@ -132,17 +133,17 @@
               <tr>
                 <th data-i18n="cmp_metric">Feature</th>
                 <th class="col-cu">CaptureUltra</th>
-                <th>LightShot</th>
-                <th>ShareX</th>
-                <th>Windows Snipping Tool</th>
+                <th data-i18n="cmp_col_cloud">Cloud / Ad-Supported Apps</th>
+                <th data-i18n="cmp_col_heavy">Heavy All-in-One Suites</th>
+                <th data-i18n="cmp_col_os">Basic OS Snipping</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td data-i18n="cmp_size">App size</td>
                 <td class="col-cu" data-i18n="cmp_cu_size">~230 KB</td>
-                <td data-i18n="cmp_ls_size">~3.5 MB</td>
-                <td data-i18n="cmp_sx_size">~90 MB</td>
+                <td data-i18n="cmp_cloud_size">3–15 MB</td>
+                <td data-i18n="cmp_heavy_size">80–200 MB</td>
                 <td data-i18n="cmp_sn_size">System app</td>
               </tr>
               <tr>
@@ -175,6 +176,70 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="suggestions">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="sug_heading">Built in the open — tell me what to improve next</h2>
+          <p data-i18n="sug_sub">CaptureUltra evolves with real everyday feedback. Share an idea, bug, or platform request.</p>
+        </div>
+
+        <div class="suggest-grid">
+          <article class="story-card">
+            <h3 data-i18n="story_title">Why I created CaptureUltra</h3>
+            <p data-i18n="story_body">
+              I wanted a screenshot app that opens the instant you hit PrintScreen, fits in under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Since nothing combined all of that without bloat or ads, I built it from scratch.
+            </p>
+            <div class="roadmap-label" data-i18n="roadmap_label">Coming next on the roadmap</div>
+            <div class="roadmap-pills">
+              <span class="roadmap-pill" data-i18n="rm_1">macOS native (Swift + Vision OCR)</span>
+              <span class="roadmap-pill" data-i18n="rm_2">Linux native (X11/Wayland)</span>
+              <span class="roadmap-pill" data-i18n="rm_3">Numbered steps (1-2-3)</span>
+              <span class="roadmap-pill" data-i18n="rm_4">Delayed timer capture</span>
+            </div>
+          </article>
+
+          <article class="suggest-card">
+            <h3 data-i18n="sug_form_title">Send a suggestion</h3>
+            <p class="suggest-sub" data-i18n="sug_form_sub">Takes 10 seconds. Sent straight to CaptureUltra inbox.</p>
+
+            <form id="suggest-form" class="suggest-form" novalidate>
+              <input class="hp-field" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off">
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="sug-type" data-i18n="sug_type_label">Topic</label>
+                  <select id="sug-type" name="topic">
+                    <option value="idea" data-i18n="sug_t_idea">New feature idea</option>
+                    <option value="bug" data-i18n="sug_t_bug">Report a bug</option>
+                    <option value="platform" data-i18n="sug_t_platform">macOS / Linux request</option>
+                    <option value="other" data-i18n="sug_t_other">Other</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="sug-email" data-i18n="sug_email_label">Your email (optional)</label>
+                  <input id="sug-email" name="email" type="email" data-i18n-placeholder="sug_email_ph" placeholder="Only if you want a reply">
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="sug-msg" data-i18n="sug_msg_label">Your suggestion</label>
+                <textarea id="sug-msg" name="message" required data-i18n-placeholder="sug_msg_ph" placeholder="Example: I would love numbered step stamps (1, 2, 3) or a 3-second timer..."></textarea>
+              </div>
+
+              <div id="sug-status" class="form-status" role="status" aria-live="polite"></div>
+
+              <div class="form-footer">
+                <span class="form-direct">
+                  <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Suggestion" data-i18n="sug_direct">Or email info@captureultra.com</a>
+                </span>
+                <button id="sug-submit" class="btn btn-primary" type="submit" data-i18n="sug_submit">Send suggestion</button>
+              </div>
+            </form>
+          </article>
         </div>
       </div>
     </section>
@@ -231,8 +296,9 @@
     <div class="container footer-inner">
       <span data-i18n="footer_note">Built by Diego Galmarini · MIT License · captureultra.com</span>
       <div class="footer-links">
-        <a href="https://github.com/diegogalmarini/captureultra" target="_blank" rel="noopener" data-github-link>GitHub</a>
-        <a href="https://github.com/diegogalmarini/captureultra/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Contact">info@captureultra.com</a>
+        <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link>GitHub</a>
+        <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener">Releases</a>
         <a href="#support" data-i18n="nav_support">Support ♥</a>
       </div>
     </div>
@@ -247,7 +313,7 @@
         </h3>
         <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
       </div>
-      <p data-i18n="modal_intro">Your ~230 KB download should start automatically. If GitHub Release v1.0 isn't published yet, grab the latest release or ZIP installer below:</p>
+      <p data-i18n="modal_intro">Your ~230 KB download should start automatically. You can also grab the ZIP with installer or check Releases below:</p>
       <ol class="modal-steps">
         <li data-i18n="modal_s1">Run CaptureUltra.exe (or unzip &amp; run Instalar-CaptureUltra.cmd to add Start Menu + auto-start).</li>
         <li data-i18n="modal_s2">If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify the SHA-256 on GitHub.</li>

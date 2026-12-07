@@ -5,13 +5,14 @@
 <h1 align="center">CaptureUltra</h1>
 
 <p align="center">
-  <strong>~230 KB native screenshot, Liquid Glass annotation &amp; local OCR utility for Windows.</strong><br>
-  Inspired by classic LightShot speed — 100% local, zero ads, zero tracking, MIT open source.
+  <strong>I couldn't find the perfect ~230 KB local screenshot &amp; OCR utility — so I built it.</strong><br>
+  100% local, zero ads, zero tracking, Apple Liquid Glass tools, MIT open source.
 </p>
 
 <p align="center">
   <a href="https://captureultra.com">Website (captureultra.com)</a> ·
-  <a href="https://github.com/diegogalmarini/captureultra/releases/latest">Download Latest Release</a> ·
+  <a href="https://github.com/diegogalmarini/CaptureUltra/releases/latest">Download Latest Release</a> ·
+  <a href="https://captureultra.com/#suggestions">Suggestions</a> ·
   <a href="https://captureultra.com/#support">Support the Creator</a>
 </p>
 
@@ -23,7 +24,7 @@
 
 ## Why CaptureUltra?
 
-- **Tiny native footprint (~230 KB)**: Single Windows executable compiled directly with `csc.exe`. 15× smaller than LightShot (~3.5 MB).
+- **Tiny native footprint (~230 KB)**: Single Windows executable compiled directly with `csc.exe`. Under a quarter of a megabyte — 15× lighter than typical screenshot apps, with zero Electron or background updater bloat.
 - **100% private & offline**: Never uploads screenshots to the cloud.
 - **Built-in local OCR (`O`)**: Uses Windows' native offline OCR engine with automatic language detection (`es`, `en`, etc.) and auto-copy to clipboard.
 - **Instant privacy blur (`B`)**: Gaussian blur or block pixelation (right-click icon to toggle).
@@ -33,7 +34,7 @@
 
 ## Install on Windows 10 / 11
 
-1. Download **`CaptureUltra.exe`** (standalone portable) or **`CaptureUltra-Windows-x64.zip`** from [Releases](https://github.com/diegogalmarini/captureultra/releases/latest).
+1. Download **`CaptureUltra.exe`** (standalone portable) or **`CaptureUltra-Windows-x64.zip`** from [Releases](https://github.com/diegogalmarini/CaptureUltra/releases/latest).
 2. To install into Start Menu and auto-start with Windows, extract the ZIP and run **`Instalar-CaptureUltra.cmd`**.
 3. Press **`PrintScreen` (`Imp Pant`)** anytime.
 
@@ -52,11 +53,12 @@ Get-Content .\native-csharp\selftest_report.txt
 
 The repository also retains the original Python + PySide6 reference prototype under `capturultra/` (`pytest` suite) and the Cloudflare Pages static site under `website/`.
 
-## Roadmap
+## Roadmap & Feedback
 
 - **Windows 10 / 11 (x64)**: Ready (~230 KB native C#).
 - **macOS (Apple Silicon / Intel)**: Planned — lightweight native Swift + AppKit + Apple Vision local OCR (free open-source).
 - **Linux (X11 / Wayland)**: Planned — lightweight native build with Tesseract OCR (free open-source).
+- Have an idea or feature request? Send it at [captureultra.com/#suggestions](https://captureultra.com/#suggestions) or email `info@captureultra.com`.
 
 ## License
 
