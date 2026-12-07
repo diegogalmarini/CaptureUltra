@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 
   <script type="application/ld+json">
   {
@@ -169,20 +169,7 @@
             <div class="laptop-lid">
               <span class="laptop-cam" aria-hidden="true"></span>
               <div class="laptop-screen">
-                <img id="preview-img" src="assets/preview-light.png" alt="CaptureUltra screenshot overlay with Liquid Glass floating toolbars">
-                <div class="laptop-taskbar" aria-hidden="true">
-                  <div class="tb-apps">
-                    <span class="tb-win"><i></i><i></i><i></i><i></i></span>
-                    <span class="tb-pill"></span>
-                    <span class="tb-pill"></span>
-                  </div>
-                  <div class="tb-tray">
-                    <span class="tb-cu-badge">
-                      <img src="assets/logo.png" alt="">
-                    </span>
-                    <span class="tb-clock">16:30</span>
-                  </div>
-                </div>
+                <img id="preview-img" src="assets/preview-light.png" alt="CaptureUltra screenshot overlay on Windows 11 desktop">
               </div>
             </div>
             <div class="laptop-base" aria-hidden="true">
@@ -318,7 +305,7 @@
               <div class="code-window">
                 <div class="code-head">
                   <span class="code-dots"><i></i><i></i><i></i></span>
-                  <span class="code-file">CaptureUltra.cs · 227 KB</span>
+                  <span class="code-file">CaptureUltra.cs · 226 KB</span>
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
@@ -326,24 +313,13 @@ Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm"
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>
-              <div class="mascot-desk">
-                <div class="octopus-avatar">
-                  <img src="assets/logo.png" alt="CaptureUltra octopus coding with glasses">
-                  <svg class="octopus-glasses" viewBox="0 0 120 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="30" cy="23" r="19" fill="rgba(255,255,255,0.14)" stroke="#18181b" stroke-width="5"/>
-                    <circle cx="88" cy="23" r="19" fill="rgba(255,255,255,0.14)" stroke="#18181b" stroke-width="5"/>
-                    <path d="M49 21 Q59 15 69 21" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
-                    <path d="M21 15 L29 11" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M79 15 L87 11" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
-                  </svg>
+              <div class="story-badge-row">
+                <img class="story-badge-logo" src="assets/logo.png" alt="">
+                <div class="story-badge-meta">
+                  <strong>CaptureUltra</strong>
+                  <span>Windows C# nativo · 226 KB · MIT</span>
                 </div>
-                <svg class="desk-mouse" viewBox="0 0 46 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M6 12 Q12 4 21 6" stroke="#f25c05" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
-                  <path d="M38 10 Q32 4 26 7" stroke="#f25c05" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-                  <rect x="9" y="13" width="28" height="42" rx="14" fill="#ffffff" stroke="#18181b" stroke-width="2.2"/>
-                  <line x1="23" y1="13" x2="23" y2="30" stroke="rgba(24,24,27,0.18)" stroke-width="1.6"/>
-                  <rect x="20.5" y="19" width="5" height="9" rx="2.5" fill="#f25c05"/>
-                </svg>
+                <span class="story-badge-pill">100% local</span>
               </div>
             </div>
             <h3 data-i18n="story_title">Why I created CaptureUltra</h3>
@@ -497,6 +473,6 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

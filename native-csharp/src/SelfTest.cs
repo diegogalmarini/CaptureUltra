@@ -97,94 +97,73 @@ namespace CapturUltra
             return bmp;
         }
 
-        private static void RenderLiquidGlassSamples(string cardPath, string lightOut, string darkOut)
+        private static void RenderLiquidGlassSamples(string rootDir, string cardPath, string lightOut, string darkOut)
         {
-            // Vista clara estilo documento/navegador
-            using (Bitmap lightBg = new Bitmap(1000, 620, PixelFormat.Format32bppArgb))
+            string realLight = Path.Combine(rootDir, "samples", "desktop_light_real.png");
+            string realDark = Path.Combine(rootDir, "samples", "desktop_dark_real.png");
+
+            if (File.Exists(realLight))
             {
-                using (Graphics g = Graphics.FromImage(lightBg))
+                using (Bitmap lightBg = new Bitmap(realLight))
                 {
-                    g.Clear(Color.FromArgb(244, 246, 250));
-                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                    g.TextRenderingHint = TextRenderingHint.AntiAlias;
-                    using (SolidBrush top = new SolidBrush(Color.White))
-                        g.FillRectangle(top, 0, 0, 1000, 46);
-                    using (Font tf = new Font("Segoe UI", 18f, FontStyle.Bold, GraphicsUnit.Pixel))
-                    using (Font bf = new Font("Segoe UI", 14f, FontStyle.Regular, GraphicsUnit.Pixel))
-                    using (SolidBrush ink = new SolidBrush(Color.FromArgb(15, 23, 42)))
-                    using (SolidBrush muted = new SolidBrush(Color.FromArgb(51, 65, 85)))
-                    {
-                        g.DrawString("Documento local — Vista clara Liquid Glass", tf, ink, 24, 12);
-                        using (SolidBrush cardBr = new SolidBrush(Color.White))
-                        using (Pen cardPen = new Pen(Color.FromArgb(226, 232, 240), 1f))
-                        {
-                            g.FillRectangle(cardBr, 60, 80, 880, 480);
-                            g.DrawRectangle(cardPen, 60, 80, 880, 480);
-                        }
-                        g.DrawString("Resumen de acceso y credenciales locales", tf, ink, 92, 108);
-                        g.DrawString("1. Selecciona el área exacta que quieres compartir o transcribir.", bf, muted, 92, 158);
-                        g.DrawString("2. Marca el detalle con una flecha o difumina datos sensibles:", bf, muted, 92, 194);
-                        g.DrawString("   Token privado: cu-local-8841-SECRETO-2026", bf, muted, 92, 230);
-                        g.DrawString("   Correo personal: diego.privado@ejemplo.com", bf, muted, 92, 266);
-                        g.DrawString("3. Pulsa O para transcribir, Ctrl+C para copiar o Ctrl+S para guardar.", bf, muted, 92, 302);
-                        using (SolidBrush btnBr = new SolidBrush(Color.FromArgb(2, 132, 199)))
-                            g.FillRectangle(btnBr, 92, 358, 210, 42);
-                        using (SolidBrush wBr = new SolidBrush(Color.White))
-                            g.DrawString("Confirmar operación", bf, wBr, 124, 370);
-                    }
+                    Rectangle sel = new Rectangle(716, 300, 496, 358);
+                    List<AnnotationItem> anns = new List<AnnotationItem>();
+                    AnnotationItem blur = new AnnotationItem();
+                    blur.Kind = ToolKind.Blur; blur.BlurMode = BlurKind.Gaussian; blur.Strength = 2;
+                    blur.Bounds = new Rectangle(746, 392, 444, 134);
+                    anns.Add(blur);
+                    AnnotationItem arrow = new AnnotationItem();
+                    arrow.Kind = ToolKind.Arrow; arrow.ColorHex = "#F25C05"; arrow.StrokeWidthPx = 6;
+                    arrow.StartPoint = new Point(1026, 594); arrow.EndPoint = new Point(956, 566);
+                    anns.Add(arrow);
+
+                    CaptureOverlayForm.RenderLiquidGlassPreview(lightBg, sel, anns, lightOut, new Point(1105, 594), 14);
                 }
-                Rectangle sel = new Rectangle(200, 140, 470, 315);
-                List<AnnotationItem> anns = new List<AnnotationItem>();
-                AnnotationItem blur = new AnnotationItem();
-                blur.Kind = ToolKind.Blur; blur.BlurMode = BlurKind.Gaussian; blur.Strength = 2;
-                blur.Bounds = new Rectangle(218, 224, 380, 74);
-                anns.Add(blur);
-                AnnotationItem arrow = new AnnotationItem();
-                arrow.Kind = ToolKind.Arrow; arrow.ColorHex = "#F25C05"; arrow.Strength = 2;
-                arrow.StartPoint = new Point(380, 330); arrow.EndPoint = new Point(290, 374);
-                anns.Add(arrow);
-
-                AnnotationItem lineAnn = new AnnotationItem();
-                lineAnn.Kind = ToolKind.Line; lineAnn.ColorHex = "#0A84FF"; lineAnn.StrokeWidthPx = 6;
-                lineAnn.StartPoint = new Point(220, 184); lineAnn.EndPoint = new Point(450, 184);
-                anns.Add(lineAnn);
-
-                CaptureOverlayForm.RenderLiquidGlassPreview(lightBg, sel, anns, lightOut, new Point(430, 360), 14);
+            }
+            else
+            {
+                using (Bitmap lightBg = new Bitmap(1000, 620, PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(lightBg)) { g.Clear(Color.FromArgb(244, 246, 250)); }
+                    CaptureOverlayForm.RenderLiquidGlassPreview(lightBg, new Rectangle(200, 140, 470, 315), new List<AnnotationItem>(), lightOut, new Point(430, 360), 14);
+                }
             }
 
-            // Vista oscura con la tarjeta real
-            using (Bitmap darkBg = new Bitmap(1220, 720, PixelFormat.Format32bppArgb))
-            using (Bitmap card = new Bitmap(cardPath))
+            if (File.Exists(realDark))
             {
-                using (Graphics g = Graphics.FromImage(darkBg))
+                using (Bitmap darkBg = new Bitmap(realDark))
                 {
-                    g.Clear(Color.FromArgb(16, 22, 36));
-                    using (SolidBrush block = new SolidBrush(Color.FromArgb(24, 33, 52)))
-                    {
-                        g.FillRectangle(block, 40, 72, 280, 240);
-                        g.FillRectangle(block, 900, 96, 280, 260);
-                    }
-                    int cx = (darkBg.Width - card.Width) / 2;
-                    int cy = 100;
-                    g.DrawImage(card, cx, cy, card.Width, card.Height);
-                }
-                Rectangle sel = new Rectangle((darkBg.Width - card.Width) / 2, 100, card.Width, card.Height);
-                List<AnnotationItem> anns = new List<AnnotationItem>();
-                AnnotationItem blur = new AnnotationItem();
-                blur.Kind = ToolKind.Blur; blur.BlurMode = BlurKind.Gaussian; blur.Strength = 2;
-                blur.Bounds = new Rectangle(sel.Left + 60, sel.Top + 286, sel.Width - 120, 135);
-                anns.Add(blur);
-                AnnotationItem rectAnn = new AnnotationItem();
-                rectAnn.Kind = ToolKind.Rect; rectAnn.ColorHex = "#FF3B30"; rectAnn.Strength = 2;
-                rectAnn.Bounds = new Rectangle(sel.Left + 474, sel.Top + 46, 276, 58);
-                anns.Add(rectAnn);
-                AnnotationItem arrow = new AnnotationItem();
-                arrow.Kind = ToolKind.Arrow; arrow.ColorHex = "#FF3B30"; arrow.Strength = 2;
-                arrow.StartPoint = new Point(sel.Left + 470, sel.Top + 155);
-                arrow.EndPoint = new Point(sel.Left + 592, sel.Top + 92);
-                anns.Add(arrow);
+                    Rectangle sel = new Rectangle(716, 300, 496, 358);
+                    List<AnnotationItem> anns = new List<AnnotationItem>();
+                    AnnotationItem blur = new AnnotationItem();
+                    blur.Kind = ToolKind.Blur; blur.BlurMode = BlurKind.Gaussian; blur.Strength = 2;
+                    blur.Bounds = new Rectangle(746, 392, 444, 134);
+                    anns.Add(blur);
+                    AnnotationItem rectAnn = new AnnotationItem();
+                    rectAnn.Kind = ToolKind.Rect; rectAnn.ColorHex = "#F25C05"; rectAnn.StrokeWidthPx = 4;
+                    rectAnn.Bounds = new Rectangle(750, 546, 204, 44);
+                    anns.Add(rectAnn);
+                    AnnotationItem arrow = new AnnotationItem();
+                    arrow.Kind = ToolKind.Arrow; arrow.ColorHex = "#F25C05"; arrow.StrokeWidthPx = 6;
+                    arrow.StartPoint = new Point(1026, 594); arrow.EndPoint = new Point(960, 570);
+                    anns.Add(arrow);
 
-                CaptureOverlayForm.RenderLiquidGlassPreview(darkBg, sel, anns, darkOut);
+                    CaptureOverlayForm.RenderLiquidGlassPreview(darkBg, sel, anns, darkOut);
+                }
+            }
+            else
+            {
+                using (Bitmap darkBg = new Bitmap(1220, 720, PixelFormat.Format32bppArgb))
+                using (Bitmap card = new Bitmap(cardPath))
+                {
+                    using (Graphics g = Graphics.FromImage(darkBg))
+                    {
+                        g.Clear(Color.FromArgb(16, 22, 36));
+                        g.DrawImage(card, (darkBg.Width - card.Width) / 2, 100, card.Width, card.Height);
+                    }
+                    Rectangle sel = new Rectangle((darkBg.Width - card.Width) / 2, 100, card.Width, card.Height);
+                    CaptureOverlayForm.RenderLiquidGlassPreview(darkBg, sel, new List<AnnotationItem>(), darkOut);
+                }
             }
         }
 
@@ -357,7 +336,7 @@ namespace CapturUltra
                 // 8. Generar vistas previas Liquid Glass sobre fondo claro y oscuro
                 string lightPreviewOut = Path.Combine(rootDir, "samples", "csharp_liquid_glass_claro.png");
                 string darkPreviewOut = Path.Combine(rootDir, "samples", "csharp_liquid_glass_oscuro.png");
-                RenderLiquidGlassSamples(sampleBefore, lightPreviewOut, darkPreviewOut);
+                RenderLiquidGlassSamples(rootDir, sampleBefore, lightPreviewOut, darkPreviewOut);
                 Assert(File.Exists(lightPreviewOut) && File.Exists(darkPreviewOut), "Deben generarse las previews Liquid Glass");
                 log.AppendLine("8. Liquid Glass previews: OK");
 

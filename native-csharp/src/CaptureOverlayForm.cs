@@ -579,7 +579,7 @@ namespace CapturUltra
 
         private void DrawHintBanner(Graphics g)
         {
-            string msg = "Arrastra para seleccionar el área · Esc para cancelar";
+            string msg = "Arrastra para seleccionar · Doble clic: pantalla completa · Esc: cancelar";
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             using (Font f = new Font("Segoe UI", 10.5f, FontStyle.Bold))
             {
@@ -613,6 +613,27 @@ namespace CapturUltra
                 Math.Max(_selection.Top, Math.Min(p.Y, _selection.Bottom)));
         }
 
+        private void SelectFullMonitorAt(Point clientPoint)
+        {
+            if (_desktopBitmap == null) return;
+            Screen scr = Screen.FromPoint(PointToScreen(clientPoint));
+            Rectangle fullRect = AnnotationItem.ClampRect(
+                scr != null ? RectangleToClient(scr.Bounds) : new Rectangle(0, 0, _desktopBitmap.Width, _desktopBitmap.Height),
+                _desktopBitmap.Width,
+                _desktopBitmap.Height);
+            if (fullRect.Width < 16 || fullRect.Height < 16)
+            {
+                fullRect = new Rectangle(0, 0, _desktopBitmap.Width, _desktopBitmap.Height);
+            }
+            _dragMode = null;
+            _activeAnnotation = null;
+            _selection = fullRect;
+            _hasSelection = true;
+            InvalidateBlurCache();
+            PositionBars();
+            Invalidate();
+        }
+
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
@@ -641,6 +662,12 @@ namespace CapturUltra
             if (e.Button != MouseButtons.Left || _desktopBitmap == null) return;
             if (_textInput.Visible) CommitTextInput();
             if (_stylePopover.Visible) _stylePopover.Visible = false;
+
+            if (e.Clicks == 2)
+            {
+                SelectFullMonitorAt(e.Location);
+                return;
+            }
 
             Point p = e.Location;
             if (!_hasSelection)
@@ -965,6 +992,7 @@ namespace CapturUltra
                 return;
             }
 
+            if (e.Control && e.KeyCode == Keys.A) { SelectFullMonitorAt(PointToClient(Cursor.Position)); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.Z) { Undo(); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.Y) { Redo(); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.C) { CopyAndClose(); e.Handled = true; return; }
