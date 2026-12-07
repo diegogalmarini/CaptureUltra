@@ -443,32 +443,45 @@ function getOsUrl(osKey) {
 }
 
 function applyOsCopy(lang, osKey) {
+  window.__cuSelectedOs = osKey;
   const metaEl = document.getElementById("hero-pill-meta");
   const dlBtn = document.getElementById("hero-dl-btn");
+  const altEl = document.getElementById("hero-alt-link");
   if (metaEl && dlBtn) {
     if (osKey === "mac") {
-      metaEl.textContent = lang === "es"
-        ? "macOS 12+ Universal (Intel & Apple Silicon) · Apple Vision OCR"
-        : "macOS 12+ Universal (Intel & Apple Silicon) · Apple Vision OCR";
-      dlBtn.textContent = lang === "es" ? "Descargar para Mac (.zip) →" : "Download for Mac (.zip) →";
+      metaEl.textContent = "macOS 12+ · Universal Intel & Apple Silicon (1.57 MB)";
+      dlBtn.textContent = lang === "es" ? "Descargar para macOS →" : "Download for macOS →";
+      if (altEl) {
+        altEl.textContent = lang === "es" ? "Apple Vision OCR offline (guía de apertura)" : "Offline Apple Vision OCR (install guide)";
+        altEl.href = SITE_CONFIG.RELEASES_URL;
+      }
     } else if (osKey === "linux") {
       metaEl.textContent = lang === "es"
-        ? "Linux x64 (X11 & Wayland) · GTK3 nativo + Tesseract OCR"
-        : "Linux x64 (X11 & Wayland) · Native GTK3 + Tesseract OCR";
-      dlBtn.textContent = lang === "es" ? "Descargar para Linux (.deb) →" : "Download for Linux (.deb) →";
+        ? "Linux x64 (X11 / Wayland) · 157 KB .deb nativo"
+        : "Linux x64 (X11 / Wayland) · 157 KB native .deb";
+      dlBtn.textContent = lang === "es" ? "Descargar .deb para Linux →" : "Download .deb for Linux →";
+      if (altEl) {
+        altEl.textContent = lang === "es" ? "También portable .tar.gz (161 KB)" : "Also portable .tar.gz (161 KB)";
+        altEl.href = SITE_CONFIG.DOWNLOAD_LINUX_TAR_URL;
+      }
     } else {
       metaEl.textContent = lang === "es"
-        ? "Windows 10/11 · EXE de ~240 KB + ZIP instalador"
-        : "Windows 10/11 · ~240 KB EXE + Installer ZIP";
-      dlBtn.textContent = lang === "es" ? "Descargar ZIP gratis →" : "Download ZIP free →";
+        ? "Windows 10/11 · 241 KB nativo + ZIP instalador"
+        : "Windows 10/11 · 241 KB native + Installer ZIP";
+      dlBtn.textContent = lang === "es" ? "Descargar para Windows →" : "Download for Windows →";
+      if (altEl) {
+        altEl.textContent = lang === "es" ? ".exe portable (241 KB)" : "Portable .exe (241 KB)";
+        altEl.href = SITE_CONFIG.DOWNLOAD_EXE_URL;
+      }
     }
   }
   document.querySelectorAll("[data-download-auto]").forEach(function (el) {
     el.href = getOsUrl(osKey);
   });
-  document.querySelectorAll("[data-os-dl]").forEach(function (el) {
-    const k = el.getAttribute("data-os-dl");
-    el.classList.toggle("is-detected", k === osKey);
+  document.querySelectorAll("[data-os-tab]").forEach(function (tab) {
+    const isSel = tab.getAttribute("data-os-tab") === osKey;
+    tab.classList.toggle("is-active", isSel);
+    tab.setAttribute("aria-selected", isSel ? "true" : "false");
   });
 }
 
@@ -639,10 +652,7 @@ async function hydrateLatestRelease() {
     if (exeLink) exeLink.href = SITE_CONFIG.DOWNLOAD_EXE_URL;
     if (macLink) macLink.href = SITE_CONFIG.DOWNLOAD_MAC_URL;
     if (linLink) linLink.href = SITE_CONFIG.DOWNLOAD_LINUX_DEB_URL;
-    document.querySelectorAll("[data-os-dl]").forEach(function (el) {
-      el.href = getOsUrl(el.getAttribute("data-os-dl"));
-    });
-    applyOsCopy(currentLang(), detectVisitorOs());
+    applyOsCopy(currentLang(), window.__cuSelectedOs || detectVisitorOs());
   } catch (e) {
     // Silent fallback
   }
@@ -651,9 +661,9 @@ async function hydrateLatestRelease() {
 document.addEventListener("DOMContentLoaded", function () {
   initGA4();
   let activeLang = currentLang();
-  const detectedOs = detectVisitorOs();
+  let selectedOs = detectVisitorOs();
   applyLang(activeLang);
-  applyOsCopy(activeLang, detectedOs);
+  applyOsCopy(activeLang, selectedOs);
 
   const langBtn = document.getElementById("lang-toggle");
   if (langBtn) {
@@ -661,10 +671,18 @@ document.addEventListener("DOMContentLoaded", function () {
       activeLang = activeLang === "es" ? "en" : "es";
       localStorage.setItem("captureultra_lang", activeLang);
       applyLang(activeLang);
-      applyOsCopy(activeLang, detectedOs);
+      applyOsCopy(activeLang, selectedOs);
       trackEvent("lang_switch", { lang: activeLang });
     });
   }
+
+  document.querySelectorAll("[data-os-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      selectedOs = tab.getAttribute("data-os-tab") || "win";
+      applyOsCopy(activeLang, selectedOs);
+      trackEvent("os_tab_switch", { platform: selectedOs });
+    });
+  });
 
   document.querySelectorAll(".tab-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -680,21 +698,24 @@ document.addEventListener("DOMContentLoaded", function () {
   if (btnDark) btnDark.addEventListener("click", function () { setPreviewTheme("dark"); });
 
   document.querySelectorAll("[data-download-zip]").forEach(function (el) {
-    el.href = getOsUrl(detectedOs);
+    el.href = getOsUrl(selectedOs);
     el.addEventListener("click", function () {
-      trackEvent("download_zip", { platform: detectedOs });
-      openDownloadModal(detectedOs);
+      trackEvent("download_zip", { platform: selectedOs });
+      openDownloadModal(selectedOs);
     });
   });
 
-  document.querySelectorAll("[data-os-dl]").forEach(function (el) {
-    const osKey = el.getAttribute("data-os-dl");
-    el.href = getOsUrl(osKey);
-    el.addEventListener("click", function () {
-      trackEvent("download_os_pill", { platform: osKey });
-      openDownloadModal(osKey);
+  const altLink = document.getElementById("hero-alt-link");
+  if (altLink) {
+    altLink.addEventListener("click", function (ev) {
+      if (selectedOs === "mac") {
+        ev.preventDefault();
+        openDownloadModal("mac");
+      } else if (selectedOs === "linux") {
+        openDownloadModal("linux-tar");
+      }
     });
-  });
+  }
 
   const exeLink = document.getElementById("modal-exe-link");
   if (exeLink) {

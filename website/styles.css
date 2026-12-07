@@ -279,7 +279,7 @@ a {
   background: #fff;
   border: 1px solid rgba(24, 24, 27, 0.11);
   box-shadow: 0 14px 40px rgba(242, 92, 5, 0.14), 0 2px 10px rgba(24, 24, 27, 0.06);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .hero-pill-meta {
@@ -289,48 +289,74 @@ a {
   padding-right: 8px;
 }
 
-.os-pills {
+.os-switch-wrap {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.os-pill {
+.os-switch {
   display: inline-flex;
   align-items: center;
-  padding: 6px 13px;
+  gap: 3px;
+  padding: 4px;
   border-radius: 999px;
-  font-size: 0.81rem;
-  font-weight: 600;
-  color: var(--body);
   background: var(--sand);
   border: 1px solid var(--line);
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
-.os-pill:hover {
-  background: var(--sand-hover);
-  border-color: var(--line-strong);
+.os-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 7px 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.os-tab svg {
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.os-tab:hover {
   color: var(--ink);
 }
 
-.os-pill.is-detected {
-  background: var(--accent-soft);
-  border-color: rgba(242, 92, 5, 0.35);
-  color: var(--accent-ink);
+.os-tab:hover svg {
+  opacity: 0.95;
+}
+
+.os-tab.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(17, 17, 19, 0.08), 0 0 0 1px rgba(24, 24, 27, 0.06);
+}
+
+.os-tab.is-active svg {
+  opacity: 1;
+  color: var(--accent);
 }
 
 .hero-links {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 14px;
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--muted);
-  margin-bottom: 44px;
+  margin-bottom: 38px;
 }
 
 .hero-links a:hover {
@@ -1260,6 +1286,11 @@ footer {
     border-radius: 20px;
     padding: 12px;
     width: 100%;
+  }
+  .os-tab {
+    font-size: 0.8rem;
+    padding: 7px 12px;
+    gap: 5px;
   }
   .hero-pill-meta {
     padding-right: 0;
