@@ -1,0 +1,18 @@
+# Virtual environments & Python build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Compiled binaries & test reports (built via CI for Releases)
+native-csharp/dist/
+native-csharp/selftest_report.txt
+samples/csharp_ejemplo_exportada.png
+samples/logo_*.png
+logs/
+*.user
+*.suo

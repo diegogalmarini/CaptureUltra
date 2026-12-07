@@ -1,0 +1,26 @@
+[project]
+name = "capturultra"
+version = "1.0.0"
+description = "CapturUltra - Herramienta local de capturas de pantalla para Windows con anotaciones, difuminado y OCR"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6-Essentials>=6.7.0",
+    "Pillow>=10.4.0",
+    "mss>=9.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["capturultra*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
