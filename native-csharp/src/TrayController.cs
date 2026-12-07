@@ -260,6 +260,7 @@ namespace CapturUltra
                 _transcriptionForm.Dispose();
             }
             _transcriptionForm = new TranscriptionForm(_config, croppedBmp, outcome, copied);
+            _transcriptionForm.SelectNewRegionRequested += delegate { TriggerSoon(delegate { TriggerCapture(true); }); };
             _transcriptionForm.Show();
             _transcriptionForm.BringToFront();
             _transcriptionForm.Activate();

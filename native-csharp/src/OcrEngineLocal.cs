@@ -151,17 +151,64 @@ namespace CapturUltra
             return tags;
         }
 
+        private static Color SampleEdgeBackground(Bitmap bmp)
+        {
+            int w = bmp.Width;
+            int h = bmp.Height;
+            if (w < 2 || h < 2) return Color.White;
+            Color[] corners = new Color[]
+            {
+                bmp.GetPixel(0, 0),
+                bmp.GetPixel(w - 1, 0),
+                bmp.GetPixel(0, h - 1),
+                bmp.GetPixel(w - 1, h - 1)
+            };
+            int r = (corners[0].R + corners[1].R + corners[2].R + corners[3].R) / 4;
+            int g = (corners[0].G + corners[1].G + corners[2].G + corners[3].G) / 4;
+            int b = (corners[0].B + corners[1].B + corners[2].B + corners[3].B) / 4;
+            return Color.FromArgb(255, r, g, b);
+        }
+
         private static Bitmap Preprocess(Bitmap source)
         {
-            int w = source.Width;
-            int h = source.Height;
-            int targetW = (w < 500 || h < 250) ? w * 2 : w;
-            int targetH = (w < 500 || h < 250) ? h * 2 : h;
-            Bitmap res = new Bitmap(targetW, targetH, PixelFormat.Format32bppPArgb);
+            int w = Math.Max(1, source.Width);
+            int h = Math.Max(1, source.Height);
+            int maxDim = 2600;
+            try
+            {
+                uint engineMax = OcrEngine.MaxImageDimension;
+                if (engineMax >= 1000 && engineMax <= 4096)
+                {
+                    maxDim = (int)engineMax - 48;
+                }
+            }
+            catch { }
+
+            double scale = 1.0;
+            int minSide = Math.Min(w, h);
+            int maxSide = Math.Max(w, h);
+            if (minSide < 80) scale = 2.5;
+            else if (maxSide <= 1400) scale = 2.0;
+
+            double maxScaleW = (double)Math.Max(1, maxDim - 40) / w;
+            double maxScaleH = (double)Math.Max(1, maxDim - 40) / h;
+            double cappedScale = Math.Min(scale, Math.Min(maxScaleW, maxScaleH));
+            if (cappedScale < 1.0 && Math.Max(w, h) <= maxDim) cappedScale = 1.0;
+
+            int scaledW = Math.Max(1, (int)Math.Round(w * cappedScale));
+            int scaledH = Math.Max(1, (int)Math.Round(h * cappedScale));
+            int pad = (scaledW + 40 <= maxDim && scaledH + 40 <= maxDim) ? 20 : 0;
+
+            Bitmap res = new Bitmap(scaledW + pad * 2, scaledH + pad * 2, PixelFormat.Format32bppPArgb);
+            res.SetResolution(96f, 96f);
+            Color bgCol = SampleEdgeBackground(source);
             using (Graphics g = Graphics.FromImage(res))
             {
+                g.Clear(bgCol);
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.DrawImage(source, 0, 0, targetW, targetH);
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.SmoothingMode = SmoothingMode.HighQuality;
+                g.DrawImage(source, new Rectangle(pad, pad, scaledW, scaledH), new Rectangle(0, 0, w, h), GraphicsUnit.Pixel);
             }
             return res;
         }
@@ -241,13 +288,35 @@ namespace CapturUltra
             }
         }
 
-        private static string ExtractLines(OcrResult result)
+        private static string ExtractLines(OcrResult result, string langTag)
         {
             if (result == null || result.Lines == null) return "";
+            string baseLang = "";
+            if (!string.IsNullOrEmpty(langTag))
+            {
+                int dash = langTag.IndexOf('-');
+                baseLang = (dash > 0 ? langTag.Substring(0, dash) : langTag).ToLowerInvariant();
+            }
+            bool isCjk = (baseLang == "zh" || baseLang == "ja" || baseLang == "ko");
             List<string> lines = new List<string>();
             for (int i = 0; i < result.Lines.Count; i++)
             {
-                string t = result.Lines[i].Text;
+                OcrLine line = result.Lines[i];
+                string t = "";
+                if (!isCjk && line.Words != null && line.Words.Count > 0)
+                {
+                    List<string> words = new List<string>();
+                    for (int j = 0; j < line.Words.Count; j++)
+                    {
+                        string wt = line.Words[j].Text;
+                        if (!string.IsNullOrEmpty(wt)) words.Add(wt);
+                    }
+                    t = string.Join(" ", words.ToArray());
+                }
+                else
+                {
+                    t = line.Text ?? "";
+                }
                 if (!string.IsNullOrEmpty(t)) lines.Add(t.TrimEnd());
             }
             return string.Join(Environment.NewLine, lines.ToArray()).Trim();
@@ -271,7 +340,7 @@ namespace CapturUltra
                             Candidate c = new Candidate();
                             c.Tag = lang.LanguageTag;
                             c.Name = lang.DisplayName;
-                            c.Text = ExtractLines(ocrRes);
+                            c.Text = ExtractLines(ocrRes, lang.LanguageTag);
                             candidates.Add(c);
                         }
                     }
@@ -310,7 +379,7 @@ namespace CapturUltra
                         Candidate c = new Candidate();
                         c.Tag = usedTag;
                         c.Name = usedName;
-                        c.Text = ExtractLines(ocrRes);
+                        c.Text = ExtractLines(ocrRes, usedTag);
                         candidates.Add(c);
                     }
                 }

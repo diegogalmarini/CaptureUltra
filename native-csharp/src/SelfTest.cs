@@ -416,6 +416,59 @@ namespace CapturUltra
                     Assert(orangePx > 100, "El icono de pulpo debe contener >100 pixeles naranja");
                 }
 
+                // 10. Mover anotaciones + precisión OCR web + layout HiDPI TranscriptionForm
+                AnnotationItem moveRect = new AnnotationItem();
+                moveRect.Kind = ToolKind.Rect;
+                moveRect.Bounds = new Rectangle(100, 100, 120, 40);
+                AnnotationItem rectSnap = moveRect.SnapshotGeometry();
+                moveRect.Translate(25, -15);
+                Assert(moveRect.Bounds.X == 125 && moveRect.Bounds.Y == 85 && moveRect.Bounds.Width == 120, "Translate Rect");
+                moveRect.RestoreGeometry(rectSnap);
+                Assert(moveRect.Bounds.X == 100 && moveRect.Bounds.Y == 100, "RestoreGeometry Rect");
+
+                AnnotationItem moveArrow = new AnnotationItem();
+                moveArrow.Kind = ToolKind.Arrow;
+                moveArrow.StartPoint = new Point(10, 20);
+                moveArrow.EndPoint = new Point(50, 60);
+                moveArrow.Translate(15, 30);
+                Assert(moveArrow.StartPoint.X == 25 && moveArrow.StartPoint.Y == 50 && moveArrow.EndPoint.X == 65 && moveArrow.EndPoint.Y == 90, "Translate Arrow");
+
+                AnnotationItem moveFree = new AnnotationItem();
+                moveFree.Kind = ToolKind.Freehand;
+                moveFree.Points = new List<Point> { new Point(10, 10), new Point(20, 25) };
+                moveFree.Translate(-4, 6);
+                Assert(moveFree.Points[0].X == 6 && moveFree.Points[0].Y == 16 && moveFree.Points[1].X == 16 && moveFree.Points[1].Y == 31, "Translate Freehand");
+
+                AnnotationItem moveTxt = new AnnotationItem();
+                moveTxt.Kind = ToolKind.Text;
+                moveTxt.StartPoint = new Point(200, 300);
+                moveTxt.TextValue = "Nota";
+                moveTxt.Translate(10, -20);
+                Assert(moveTxt.StartPoint.X == 210 && moveTxt.StartPoint.Y == 280, "Translate Text");
+
+                if (hasEsTop)
+                {
+                    using (Bitmap webBmp = RenderSyntheticText(new string[] { "CaptureUltra", "No encontraba el capturador perfecto, así que lo creé." }))
+                    {
+                        OcrOutcome webOcr = OcrEngineLocal.TranscribeWithLanguage(webBmp, "es-ES");
+                        log.AppendLine(string.Format("10a. OCR texto web: {0}", webOcr.Text.Replace("\r\n", " | ")));
+                        string low = webOcr.Text.ToLowerInvariant();
+                        Assert(low.Contains("captureultra"), "OCR web debe leer CaptureUltra sin cortar borde");
+                        Assert(low.Contains("así que") || low.Contains("asi que"), "OCR web debe leer 'así que' con espacio");
+                    }
+                }
+                else
+                {
+                    log.AppendLine("10a. OCR texto web: SKIP (es-ES OCR no instalado en este entorno)");
+                }
+
+                OcrOutcome dummyOutcome = new OcrOutcome("Texto de prueba para seleccionar", "es-ES", "Español (España)", true);
+                using (TranscriptionForm tf = new TranscriptionForm(new AppConfig(), null, dummyOutcome, true))
+                {
+                    Assert(tf.VerifyLayoutNoClip(), "TranscriptionForm botones deben caber sin recorte");
+                }
+                log.AppendLine("10b. Translate/Restore + TranscriptionForm HiDPI layout: OK");
+
                 log.AppendLine("ALL_SELFTESTS_PASSED");
                 if (!string.IsNullOrEmpty(reportPath))
                 {

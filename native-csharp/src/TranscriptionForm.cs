@@ -23,58 +23,108 @@ namespace CapturUltra
         private readonly Label _langDetectedBadge;
         private readonly ComboBox _langCombo;
         private readonly Button _btnRetry;
+        private readonly Button _btnNewZone;
         private readonly TextBox _editor;
         private readonly Label _countLabel;
         private readonly Button _btnCopy;
+
+        public event Action SelectNewRegionRequested;
 
         public TranscriptionForm(AppConfig config, Bitmap sourceImage, OcrOutcome outcome, bool autoCopied)
         {
             _config = config;
             _sourceImage = sourceImage;
 
+            AutoScaleMode = AutoScaleMode.Dpi;
             Text = "Texto transcrito (OCR local) — CaptureUltra";
             Icon = Icons.LoadAppIcon();
             BackColor = Color.FromArgb(250, 248, 246);
             ForeColor = Color.FromArgb(24, 24, 27);
             Font = new Font("Segoe UI", 9.5f);
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(744, 430);
-            MinimumSize = new Size(680, 390);
+            ClientSize = new Size(780, 460);
+            MinimumSize = new Size(700, 400);
+
+            Panel topBar = new Panel();
+            topBar.Dock = DockStyle.Top;
+            topBar.Height = 56;
+            topBar.Padding = new Padding(14, 10, 14, 8);
+            topBar.BackColor = BackColor;
+
+            FlowLayoutPanel topLeft = new FlowLayoutPanel();
+            topLeft.Dock = DockStyle.Left;
+            topLeft.AutoSize = true;
+            topLeft.WrapContents = false;
+            topLeft.FlowDirection = FlowDirection.LeftToRight;
+            topLeft.Margin = new Padding(0);
+            topLeft.Padding = new Padding(0);
 
             PictureBox mascotBox = new PictureBox();
             _mascotBitmap = Icons.LoadAppBitmap(48);
             mascotBox.Image = _mascotBitmap;
             mascotBox.SizeMode = PictureBoxSizeMode.Zoom;
             mascotBox.BackColor = Color.Transparent;
-            mascotBox.Bounds = new Rectangle(16, 12, 36, 36);
+            mascotBox.Size = new Size(34, 34);
+            mascotBox.Margin = new Padding(0, 1, 8, 0);
 
             _statusBadge = new Label();
             _statusBadge.AutoSize = true;
             _statusBadge.BackColor = Color.FromArgb(255, 237, 213);
             _statusBadge.ForeColor = Color.FromArgb(154, 52, 18);
             _statusBadge.Padding = new Padding(9, 5, 9, 5);
-            _statusBadge.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            _statusBadge.Location = new Point(60, 16);
+            _statusBadge.Font = new Font("Segoe UI", 9.2f, FontStyle.Bold);
+            _statusBadge.Margin = new Padding(0, 4, 0, 0);
+
+            topLeft.Controls.Add(mascotBox);
+            topLeft.Controls.Add(_statusBadge);
+
+            FlowLayoutPanel topRight = new FlowLayoutPanel();
+            topRight.Dock = DockStyle.Right;
+            topRight.AutoSize = true;
+            topRight.WrapContents = false;
+            topRight.FlowDirection = FlowDirection.LeftToRight;
+            topRight.Margin = new Padding(0);
+            topRight.Padding = new Padding(0);
 
             Label ocrLbl = new Label();
             ocrLbl.Text = "OCR:";
             ocrLbl.AutoSize = true;
             ocrLbl.ForeColor = Color.FromArgb(63, 63, 70);
-            ocrLbl.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            ocrLbl.Location = new Point(ClientSize.Width - 365, 21);
+            ocrLbl.Margin = new Padding(0, 8, 6, 0);
 
             _langCombo = new ComboBox();
             _langCombo.DropDownStyle = ComboBoxStyle.DropDownList;
             _langCombo.BackColor = Color.White;
             _langCombo.ForeColor = Color.FromArgb(24, 24, 27);
             _langCombo.FlatStyle = FlatStyle.Flat;
-            _langCombo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            _langCombo.Bounds = new Rectangle(ClientSize.Width - 322, 17, 195, 28);
+            _langCombo.Width = 178;
+            _langCombo.Margin = new Padding(0, 4, 8, 0);
 
-            _btnRetry = CreateLightButton("Re-transcribir", new Rectangle(ClientSize.Width - 120, 16, 104, 29));
-            _btnRetry.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _btnRetry = CreateLightButton("Re-transcribir");
             _btnRetry.Enabled = (_sourceImage != null);
+            _btnRetry.Margin = new Padding(0, 2, 6, 0);
             _btnRetry.Click += delegate { Retranscribe(); };
+
+            _btnNewZone = CreateLightButton("Otra zona OCR");
+            _btnNewZone.Margin = new Padding(0, 2, 0, 0);
+            _btnNewZone.Click += delegate
+            {
+                Close();
+                if (SelectNewRegionRequested != null) SelectNewRegionRequested();
+            };
+
+            topRight.Controls.Add(ocrLbl);
+            topRight.Controls.Add(_langCombo);
+            topRight.Controls.Add(_btnRetry);
+            topRight.Controls.Add(_btnNewZone);
+
+            topBar.Controls.Add(topRight);
+            topBar.Controls.Add(topLeft);
+
+            Panel editorWrap = new Panel();
+            editorWrap.Dock = DockStyle.Fill;
+            editorWrap.Padding = new Padding(14, 4, 14, 8);
+            editorWrap.BackColor = BackColor;
 
             _editor = new TextBox();
             _editor.Multiline = true;
@@ -83,9 +133,26 @@ namespace CapturUltra
             _editor.ForeColor = Color.FromArgb(24, 24, 27);
             _editor.BorderStyle = BorderStyle.FixedSingle;
             _editor.Font = new Font("Segoe UI", 10.5f);
-            _editor.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            _editor.Bounds = new Rectangle(16, 58, ClientSize.Width - 32, ClientSize.Height - 118);
-            _editor.TextChanged += delegate { UpdateCounts(); };
+            _editor.HideSelection = false;
+            _editor.Dock = DockStyle.Fill;
+            _editor.TextChanged += delegate { UpdateCounts(); UpdateCopyButtonLabel(); };
+            _editor.MouseUp += delegate { UpdateCopyButtonLabel(); };
+            _editor.KeyUp += delegate { UpdateCopyButtonLabel(); };
+            editorWrap.Controls.Add(_editor);
+
+            Panel bottomBar = new Panel();
+            bottomBar.Dock = DockStyle.Bottom;
+            bottomBar.Height = 56;
+            bottomBar.Padding = new Padding(14, 8, 14, 12);
+            bottomBar.BackColor = BackColor;
+
+            FlowLayoutPanel botLeft = new FlowLayoutPanel();
+            botLeft.Dock = DockStyle.Left;
+            botLeft.AutoSize = true;
+            botLeft.WrapContents = false;
+            botLeft.FlowDirection = FlowDirection.LeftToRight;
+            botLeft.Margin = new Padding(0);
+            botLeft.Padding = new Padding(0);
 
             _langDetectedBadge = new Label();
             _langDetectedBadge.AutoSize = true;
@@ -93,52 +160,74 @@ namespace CapturUltra
             _langDetectedBadge.ForeColor = Color.FromArgb(63, 63, 70);
             _langDetectedBadge.Padding = new Padding(8, 5, 8, 5);
             _langDetectedBadge.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-            _langDetectedBadge.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            _langDetectedBadge.Location = new Point(16, ClientSize.Height - 44);
+            _langDetectedBadge.Margin = new Padding(0, 3, 10, 0);
 
             _countLabel = new Label();
             _countLabel.AutoSize = true;
             _countLabel.ForeColor = Color.FromArgb(113, 113, 122);
             _countLabel.Font = new Font("Segoe UI", 8.5f);
-            _countLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            _countLabel.Location = new Point(220, ClientSize.Height - 39);
+            _countLabel.Margin = new Padding(0, 9, 0, 0);
 
-            Button btnSaveTxt = CreateLightButton("Guardar .txt", new Rectangle(ClientSize.Width - 344, ClientSize.Height - 46, 106, 32));
-            btnSaveTxt.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            botLeft.Controls.Add(_langDetectedBadge);
+            botLeft.Controls.Add(_countLabel);
+
+            FlowLayoutPanel botRight = new FlowLayoutPanel();
+            botRight.Dock = DockStyle.Right;
+            botRight.AutoSize = true;
+            botRight.WrapContents = false;
+            botRight.FlowDirection = FlowDirection.LeftToRight;
+            botRight.Margin = new Padding(0);
+            botRight.Padding = new Padding(0);
+
+            Button btnSaveTxt = CreateLightButton("Guardar .txt");
+            btnSaveTxt.Margin = new Padding(0, 0, 8, 0);
             btnSaveTxt.Click += delegate { SaveTxt(); };
 
-            _btnCopy = CreateLightButton("Copiar texto", new Rectangle(ClientSize.Width - 230, ClientSize.Height - 46, 118, 32));
+            _btnCopy = CreateLightButton("Copiar texto");
             _btnCopy.BackColor = Color.FromArgb(242, 92, 5);
             _btnCopy.ForeColor = Color.White;
             _btnCopy.FlatAppearance.BorderColor = Color.FromArgb(194, 65, 12);
-            _btnCopy.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            _btnCopy.Margin = new Padding(0, 0, 8, 0);
             _btnCopy.Click += delegate { CopyText(); };
 
-            Button btnClose = CreateLightButton("Cerrar", new Rectangle(ClientSize.Width - 104, ClientSize.Height - 46, 88, 32));
-            btnClose.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            Button btnClose = CreateLightButton("Cerrar");
+            btnClose.Margin = new Padding(0);
             btnClose.Click += delegate { Close(); };
 
-            Controls.Add(mascotBox);
-            Controls.Add(_statusBadge);
-            Controls.Add(ocrLbl);
-            Controls.Add(_langCombo);
-            Controls.Add(_btnRetry);
-            Controls.Add(_editor);
-            Controls.Add(_langDetectedBadge);
-            Controls.Add(_countLabel);
-            Controls.Add(btnSaveTxt);
-            Controls.Add(_btnCopy);
-            Controls.Add(btnClose);
+            botRight.Controls.Add(btnSaveTxt);
+            botRight.Controls.Add(_btnCopy);
+            botRight.Controls.Add(btnClose);
+
+            bottomBar.Controls.Add(botRight);
+            bottomBar.Controls.Add(botLeft);
+
+            Controls.Add(editorWrap);
+            Controls.Add(topBar);
+            Controls.Add(bottomBar);
 
             PopulateLanguages();
             ApplyOutcome(outcome, autoCopied);
+            UpdateCopyButtonLabel();
         }
 
-        private static Button CreateLightButton(string text, Rectangle bounds)
+        public bool VerifyLayoutNoClip()
+        {
+            CreateControl();
+            PerformLayout();
+            bool retryOk = _btnRetry.Width >= _btnRetry.PreferredSize.Width;
+            bool newOk = _btnNewZone.Width >= _btnNewZone.PreferredSize.Width;
+            bool copyOk = _btnCopy.Width >= _btnCopy.PreferredSize.Width;
+            return retryOk && newOk && copyOk;
+        }
+
+        private static Button CreateLightButton(string text)
         {
             Button b = new Button();
             b.Text = text;
-            b.Bounds = bounds;
+            b.AutoSize = true;
+            b.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            b.Padding = new Padding(10, 4, 10, 4);
+            b.MinimumSize = new Size(84, 31);
             b.FlatStyle = FlatStyle.Flat;
             b.BackColor = Color.White;
             b.ForeColor = Color.FromArgb(24, 24, 27);
@@ -147,6 +236,12 @@ namespace CapturUltra
             b.FlatAppearance.BorderColor = Color.FromArgb(226, 219, 212);
             b.Cursor = Cursors.Hand;
             return b;
+        }
+
+        private void UpdateCopyButtonLabel()
+        {
+            if (_btnCopy == null || _editor == null) return;
+            _btnCopy.Text = _editor.SelectionLength > 0 ? "Copiar selección" : "Copiar texto";
         }
 
         private void PopulateLanguages()
@@ -196,7 +291,7 @@ namespace CapturUltra
                 }
             }
             UpdateCounts();
-            _countLabel.Left = _langDetectedBadge.Visible ? _langDetectedBadge.Right + 12 : 16;
+            UpdateCopyButtonLabel();
         }
 
         private void UpdateCounts()
@@ -213,16 +308,17 @@ namespace CapturUltra
 
         private void CopyText()
         {
-            if (!string.IsNullOrEmpty(_editor.Text))
+            string payload = _editor.SelectionLength > 0 ? _editor.SelectedText : _editor.Text;
+            if (!string.IsNullOrEmpty(payload))
             {
-                Clipboard.SetText(_editor.Text);
+                Clipboard.SetText(payload);
             }
             _btnCopy.Text = "¡Copiado!";
             Timer t = new Timer();
             t.Interval = 1300;
             t.Tick += delegate
             {
-                _btnCopy.Text = "Copiar texto";
+                UpdateCopyButtonLabel();
                 t.Stop();
                 t.Dispose();
             };

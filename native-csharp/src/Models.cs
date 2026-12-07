@@ -14,7 +14,8 @@ namespace CapturUltra
         Arrow = 2,
         Rect = 3,
         Blur = 4,
-        Text = 5
+        Text = 5,
+        Select = 6
     }
 
     public enum BlurKind
@@ -85,6 +86,95 @@ namespace CapturUltra
                 return !string.IsNullOrEmpty(TextValue) && TextValue.Trim().Length > 0;
             }
             return false;
+        }
+
+        public void Translate(int dx, int dy)
+        {
+            if (Kind == ToolKind.Arrow || Kind == ToolKind.Line)
+            {
+                StartPoint = new Point(StartPoint.X + dx, StartPoint.Y + dy);
+                EndPoint = new Point(EndPoint.X + dx, EndPoint.Y + dy);
+            }
+            else if (Kind == ToolKind.Rect || Kind == ToolKind.Blur)
+            {
+                Bounds = new Rectangle(Bounds.X + dx, Bounds.Y + dy, Bounds.Width, Bounds.Height);
+            }
+            else if (Kind == ToolKind.Freehand)
+            {
+                if (Points != null)
+                {
+                    for (int i = 0; i < Points.Count; i++)
+                    {
+                        Points[i] = new Point(Points[i].X + dx, Points[i].Y + dy);
+                    }
+                }
+            }
+            else if (Kind == ToolKind.Text)
+            {
+                StartPoint = new Point(StartPoint.X + dx, StartPoint.Y + dy);
+            }
+        }
+
+        public AnnotationItem SnapshotGeometry()
+        {
+            AnnotationItem copy = new AnnotationItem();
+            copy.Kind = Kind;
+            copy.Bounds = Bounds;
+            copy.StartPoint = StartPoint;
+            copy.EndPoint = EndPoint;
+            copy.Points = new List<Point>();
+            if (Points != null)
+            {
+                for (int i = 0; i < Points.Count; i++)
+                {
+                    copy.Points.Add(Points[i]);
+                }
+            }
+            return copy;
+        }
+
+        public void RestoreGeometry(AnnotationItem snap)
+        {
+            if (snap == null) return;
+            Bounds = snap.Bounds;
+            StartPoint = snap.StartPoint;
+            EndPoint = snap.EndPoint;
+            Points = new List<Point>();
+            if (snap.Points != null)
+            {
+                for (int i = 0; i < snap.Points.Count; i++)
+                {
+                    Points.Add(snap.Points[i]);
+                }
+            }
+        }
+
+        public Rectangle GetVisualBounds()
+        {
+            if (Kind == ToolKind.Rect || Kind == ToolKind.Blur)
+            {
+                return Bounds;
+            }
+            if (Kind == ToolKind.Arrow || Kind == ToolKind.Line)
+            {
+                return NormalizeRect(StartPoint.X, StartPoint.Y, EndPoint.X, EndPoint.Y);
+            }
+            if (Kind == ToolKind.Freehand && Points != null && Points.Count > 0)
+            {
+                int minX = Points[0].X;
+                int minY = Points[0].Y;
+                int maxX = minX;
+                int maxY = minY;
+                for (int i = 1; i < Points.Count; i++)
+                {
+                    if (Points[i].X < minX) minX = Points[i].X;
+                    if (Points[i].Y < minY) minY = Points[i].Y;
+                    if (Points[i].X > maxX) maxX = Points[i].X;
+                    if (Points[i].Y > maxY) maxY = Points[i].Y;
+                }
+                return new Rectangle(minX, minY, Math.Max(4, maxX - minX), Math.Max(4, maxY - minY));
+            }
+            return new Rectangle(StartPoint.X, StartPoint.Y - 16, 40, 20);
         }
     }
 

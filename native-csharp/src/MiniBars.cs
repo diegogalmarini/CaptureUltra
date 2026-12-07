@@ -422,10 +422,11 @@ namespace CapturUltra
             Width = 44;
             int y = 6;
 
-            ToolKind[] order = new ToolKind[] { ToolKind.Freehand, ToolKind.Line, ToolKind.Arrow, ToolKind.Rect, ToolKind.Blur, ToolKind.Text };
-            string[] names = new string[] { "freehand", "line", "arrow", "rect", "blur", "text" };
+            ToolKind[] order = new ToolKind[] { ToolKind.Select, ToolKind.Freehand, ToolKind.Line, ToolKind.Arrow, ToolKind.Rect, ToolKind.Blur, ToolKind.Text };
+            string[] names = new string[] { "select", "freehand", "line", "arrow", "rect", "blur", "text" };
             string[] tips = new string[]
             {
+                "Mover / Seleccionar (V)",
                 "Lápiz (P)",
                 "Línea (L) · Shift: recta o 45°",
                 "Flecha (A) · Shift: recta o 45°",
@@ -572,6 +573,7 @@ namespace CapturUltra
         private readonly ToolTip _tip = new ToolTip();
 
         public event Action TranscribeRequested;
+        public event Action TranscribeSubRegionRequested;
         public event Action CopyRequested;
         public event Action SaveRequested;
         public event Action CloseRequested;
@@ -589,7 +591,8 @@ namespace CapturUltra
                 Color.FromArgb(115, 234, 88, 12));
             btnOcr.Location = new Point(x, 5);
             btnOcr.Click += delegate { if (TranscribeRequested != null) TranscribeRequested(); };
-            _tip.SetToolTip(btnOcr, "Transcribir texto — OCR local (O)");
+            btnOcr.RightClicked += delegate { if (TranscribeSubRegionRequested != null) TranscribeSubRegionRequested(); };
+            _tip.SetToolTip(btnOcr, "Transcribir selección (O) · Clic derecho: elegir solo una parte");
             Controls.Add(btnOcr);
             x += 37;
 

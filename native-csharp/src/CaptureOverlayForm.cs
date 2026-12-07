@@ -35,6 +35,11 @@ namespace CapturUltra
         private readonly List<AnnotationItem> _annotations = new List<AnnotationItem>();
         private readonly Stack<AnnotationItem> _redoStack = new Stack<AnnotationItem>();
         private AnnotationItem _activeAnnotation;
+        private AnnotationItem _selectedAnnotation;
+        private AnnotationItem _origAnnSnap;
+        private AnnotationItem _editingTextAnnotation;
+        private bool _ocrSubRegionMode;
+        private Rectangle _ocrSubRect;
 
         private Bitmap _blurCache;
         private string _blurCacheKey;
@@ -98,6 +103,7 @@ namespace CapturUltra
             _toolsBar.UndoRequested += Undo;
 
             _actionsBar.TranscribeRequested += TranscribeAndClose;
+            _actionsBar.TranscribeSubRegionRequested += EnterOcrSubRegionMode;
             _actionsBar.CopyRequested += CopyAndClose;
             _actionsBar.SaveRequested += SaveAndClose;
             _actionsBar.CloseRequested += CancelCapture;
@@ -133,6 +139,11 @@ namespace CapturUltra
             _annotations.Clear();
             _redoStack.Clear();
             _activeAnnotation = null;
+            _selectedAnnotation = null;
+            _origAnnSnap = null;
+            _editingTextAnnotation = null;
+            _ocrSubRegionMode = false;
+            _ocrSubRect = Rectangle.Empty;
             InvalidateBlurCache();
 
             _textInput.Visible = false;
@@ -165,6 +176,24 @@ namespace CapturUltra
             _config.default_color = hex;
             _toolsBar.SetColor(hex);
             _stylePopover.SetColor(hex);
+            if (_selectedAnnotation != null && _selectedAnnotation.Kind != ToolKind.Blur)
+            {
+                _selectedAnnotation.ColorHex = hex;
+                Invalidate();
+            }
+        }
+
+        private void EnterOcrSubRegionMode()
+        {
+            if (_textInput.Visible) CommitTextInput();
+            if (_stylePopover.Visible) _stylePopover.Visible = false;
+            _ocrSubRegionMode = true;
+            _ocrSubRect = Rectangle.Empty;
+            _selectedAnnotation = null;
+            _dragMode = null;
+            HideBars();
+            Cursor = Cursors.Cross;
+            Invalidate();
         }
 
         private void SetSize(int size)
@@ -426,6 +455,152 @@ namespace CapturUltra
             return Cursors.Cross;
         }
 
+        private static double DistPointToSegment(Point p, Point a, Point b)
+        {
+            double dx = b.X - a.X;
+            double dy = b.Y - a.Y;
+            double lenSq = dx * dx + dy * dy;
+            if (lenSq < 1.0)
+            {
+                double ex = p.X - a.X;
+                double ey = p.Y - a.Y;
+                return Math.Sqrt(ex * ex + ey * ey);
+            }
+            double t = ((p.X - a.X) * dx + (p.Y - a.Y) * dy) / lenSq;
+            if (t < 0.0) t = 0.0;
+            else if (t > 1.0) t = 1.0;
+            double projX = a.X + t * dx;
+            double projY = a.Y + t * dy;
+            double distX = p.X - projX;
+            double distY = p.Y - projY;
+            return Math.Sqrt(distX * distX + distY * distY);
+        }
+
+        private Rectangle GetTextBounds(AnnotationItem ann)
+        {
+            if (ann == null || string.IsNullOrEmpty(ann.TextValue))
+            {
+                return Rectangle.Empty;
+            }
+            int fsize = ann.StrokeWidthPx >= 2
+                ? Math.Max(12, Math.Min(48, 12 + ann.StrokeWidthPx * 2))
+                : Renderer.StrengthToFontSize(ann.Strength);
+            using (Bitmap tmp = new Bitmap(1, 1))
+            using (Graphics g = Graphics.FromImage(tmp))
+            using (Font font = new Font("Segoe UI", fsize, FontStyle.Bold, GraphicsUnit.Pixel))
+            {
+                SizeF sz = g.MeasureString(ann.TextValue, font);
+                return new Rectangle(
+                    ann.StartPoint.X - 2,
+                    ann.StartPoint.Y - fsize - 2,
+                    Math.Max(20, (int)Math.Ceiling(sz.Width) + 6),
+                    Math.Max(fsize + 4, (int)Math.Ceiling(sz.Height) + 4));
+            }
+        }
+
+        private Rectangle GetAnnotationBounds(AnnotationItem ann)
+        {
+            if (ann == null) return Rectangle.Empty;
+            if (ann.Kind == ToolKind.Text) return GetTextBounds(ann);
+            return ann.GetVisualBounds();
+        }
+
+        private Dictionary<string, Rectangle> GetAnnotationHandles(AnnotationItem ann)
+        {
+            Dictionary<string, Rectangle> map = new Dictionary<string, Rectangle>();
+            if (ann == null) return map;
+            int hs = 8;
+            int half = hs / 2;
+            if (ann.Kind == ToolKind.Rect || ann.Kind == ToolKind.Blur)
+            {
+                Rectangle r = ann.Bounds;
+                map["tl"] = new Rectangle(r.Left - half, r.Top - half, hs, hs);
+                map["tr"] = new Rectangle(r.Right - half, r.Top - half, hs, hs);
+                map["bl"] = new Rectangle(r.Left - half, r.Bottom - half, hs, hs);
+                map["br"] = new Rectangle(r.Right - half, r.Bottom - half, hs, hs);
+            }
+            else if (ann.Kind == ToolKind.Arrow || ann.Kind == ToolKind.Line)
+            {
+                int ps = 9;
+                int ph = ps / 2;
+                map["start"] = new Rectangle(ann.StartPoint.X - ph, ann.StartPoint.Y - ph, ps, ps);
+                map["end"] = new Rectangle(ann.EndPoint.X - ph, ann.EndPoint.Y - ph, ps, ps);
+            }
+            return map;
+        }
+
+        private string HitTestAnnotationHandle(AnnotationItem ann, Point p)
+        {
+            if (ann == null) return null;
+            foreach (KeyValuePair<string, Rectangle> kv in GetAnnotationHandles(ann))
+            {
+                Rectangle hit = Rectangle.Inflate(kv.Value, 5, 5);
+                if (hit.Contains(p)) return kv.Key;
+            }
+            return null;
+        }
+
+        private bool HitTestAnnotation(AnnotationItem ann, Point p)
+        {
+            if (ann == null) return false;
+            int stroke = ann.StrokeWidthPx >= 2 ? ann.StrokeWidthPx : Renderer.StrengthToStroke(ann.Strength);
+            double tol = Math.Max(10.0, stroke / 2.0 + 6.0);
+
+            if (ann.Kind == ToolKind.Blur)
+            {
+                return Rectangle.Inflate(ann.Bounds, 4, 4).Contains(p);
+            }
+            if (ann.Kind == ToolKind.Rect)
+            {
+                Rectangle outer = Rectangle.Inflate(ann.Bounds, (int)tol, (int)tol);
+                if (!outer.Contains(p)) return false;
+                if (_currentTool == ToolKind.Select) return true;
+                int inset = (int)Math.Max(6, tol);
+                Rectangle inner = Rectangle.Inflate(ann.Bounds, -inset, -inset);
+                if (inner.Width > 4 && inner.Height > 4 && inner.Contains(p)) return false;
+                return true;
+            }
+            if (ann.Kind == ToolKind.Arrow || ann.Kind == ToolKind.Line)
+            {
+                return DistPointToSegment(p, ann.StartPoint, ann.EndPoint) <= tol;
+            }
+            if (ann.Kind == ToolKind.Freehand)
+            {
+                if (ann.Points == null || ann.Points.Count < 2) return false;
+                for (int i = 1; i < ann.Points.Count; i++)
+                {
+                    if (DistPointToSegment(p, ann.Points[i - 1], ann.Points[i]) <= tol) return true;
+                }
+                return false;
+            }
+            if (ann.Kind == ToolKind.Text)
+            {
+                return Rectangle.Inflate(GetTextBounds(ann), 6, 6).Contains(p);
+            }
+            return false;
+        }
+
+        private AnnotationItem HitTestTopAnnotation(Point p)
+        {
+            for (int i = _annotations.Count - 1; i >= 0; i--)
+            {
+                if (HitTestAnnotation(_annotations[i], p))
+                {
+                    return _annotations[i];
+                }
+            }
+            return null;
+        }
+
+        private bool HitTestSelectionBorder(Point p)
+        {
+            if (!_hasSelection || _selection.Width < 12 || _selection.Height < 12) return false;
+            if (HitTestHandle(p) != null) return false;
+            Rectangle outer = Rectangle.Inflate(_selection, 6, 6);
+            Rectangle inner = Rectangle.Inflate(_selection, -6, -6);
+            return outer.Contains(p) && !inner.Contains(p);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             if (_desktopBitmap == null) return;
@@ -521,13 +696,78 @@ namespace CapturUltra
                 }
             }
 
+            // Marco de selección de la anotación activa (solo visual en overlay, nunca al exportar)
+            if (_selectedAnnotation != null && _annotations.Contains(_selectedAnnotation))
+            {
+                DrawSelectedAnnotationOverlay(g, _selectedAnnotation);
+            }
+
             if (_toolsBar.Visible) DrawSoftBarShadow(g, _toolsBar.Bounds);
             if (_actionsBar.Visible) DrawSoftBarShadow(g, _actionsBar.Bounds);
+
+            if (_ocrSubRegionMode)
+            {
+                DrawOcrSubRegionOverlay(g);
+            }
 
             if (_showWidthPreview)
             {
                 DrawWidthPreviewCircle(g, _lastMousePos);
             }
+        }
+
+        private void DrawSelectedAnnotationOverlay(Graphics g, AnnotationItem ann)
+        {
+            g.SmoothingMode = SmoothingMode.HighQuality;
+            Rectangle box = GetAnnotationBounds(ann);
+            if (box.Width > 0 && box.Height > 0 && (ann.Kind == ToolKind.Freehand || ann.Kind == ToolKind.Text))
+            {
+                using (Pen dp = new Pen(Color.FromArgb(220, 242, 92, 5), 1.3f))
+                {
+                    dp.DashStyle = DashStyle.Dash;
+                    Rectangle inf = Rectangle.Inflate(box, 4, 4);
+                    g.DrawRectangle(dp, inf);
+                }
+            }
+
+            Dictionary<string, Rectangle> handles = GetAnnotationHandles(ann);
+            if (handles.Count > 0)
+            {
+                using (SolidBrush fill = new SolidBrush(Color.White))
+                using (Pen border = new Pen(Color.FromArgb(234, 88, 12), 1.6f))
+                {
+                    foreach (Rectangle hr in handles.Values)
+                    {
+                        if (ann.Kind == ToolKind.Arrow || ann.Kind == ToolKind.Line)
+                        {
+                            g.FillEllipse(fill, hr);
+                            g.DrawEllipse(border, hr);
+                        }
+                        else
+                        {
+                            g.FillRectangle(fill, hr);
+                            g.DrawRectangle(border, hr);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void DrawOcrSubRegionOverlay(Graphics g)
+        {
+            if (_ocrSubRect.Width >= 2 && _ocrSubRect.Height >= 2)
+            {
+                using (SolidBrush tint = new SolidBrush(Color.FromArgb(32, 242, 92, 5)))
+                using (Pen darkP = new Pen(Color.FromArgb(220, 17, 19, 24), 2f))
+                using (Pen dashP = new Pen(Color.FromArgb(255, 242, 92, 5), 2f))
+                {
+                    dashP.DashPattern = new float[] { 5f, 4f };
+                    g.FillRectangle(tint, _ocrSubRect);
+                    g.DrawRectangle(darkP, _ocrSubRect);
+                    g.DrawRectangle(dashP, _ocrSubRect);
+                }
+            }
+            DrawTopBannerText(g, "Modo OCR: arrastra solo el texto que quieres transcribir · Esc: volver", true);
         }
 
         private void DrawWidthPreviewCircle(Graphics g, Point center)
@@ -579,7 +819,14 @@ namespace CapturUltra
 
         private void DrawHintBanner(Graphics g)
         {
-            string msg = "Arrastra para seleccionar · Doble clic: pantalla completa · Esc: cancelar";
+            string msg = _autoTranscribe
+                ? "Modo OCR: arrastra solo el texto que quieres transcribir · Esc: cancelar"
+                : "Arrastra para seleccionar · Doble clic: pantalla completa · Esc: cancelar";
+            DrawTopBannerText(g, msg, _autoTranscribe);
+        }
+
+        private void DrawTopBannerText(Graphics g, string msg, bool highlightOcr)
+        {
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             using (Font f = new Font("Segoe UI", 10.5f, FontStyle.Bold))
             {
@@ -590,9 +837,11 @@ namespace CapturUltra
                 float cx = area.Left + area.Width / 2f;
                 float ty = area.Top + 18f;
                 RectangleF rect = new RectangleF(cx - bw / 2f, ty, bw, bh);
+                Color bgCol = highlightOcr ? Color.FromArgb(238, 154, 52, 18) : Color.FromArgb(224, 24, 24, 27);
+                Color bdCol = highlightOcr ? Color.FromArgb(230, 255, 237, 213) : Color.FromArgb(110, 255, 138, 51);
                 using (GraphicsPath gp = Renderer.CreateRoundedRect(rect.X, rect.Y, rect.Width, rect.Height, 8f))
-                using (SolidBrush bg = new SolidBrush(Color.FromArgb(224, 24, 24, 27)))
-                using (Pen bd = new Pen(Color.FromArgb(110, 255, 138, 51), 1f))
+                using (SolidBrush bg = new SolidBrush(bgCol))
+                using (Pen bd = new Pen(bdCol, 1.2f))
                 using (SolidBrush fg = new SolidBrush(Color.White))
                 {
                     g.FillPath(bg, gp);
@@ -639,6 +888,15 @@ namespace CapturUltra
             base.OnMouseDown(e);
             if (e.Button == MouseButtons.Right)
             {
+                if (_ocrSubRegionMode)
+                {
+                    _ocrSubRegionMode = false;
+                    _ocrSubRect = Rectangle.Empty;
+                    _dragMode = null;
+                    PositionBars();
+                    Invalidate();
+                    return;
+                }
                 if (_hasSelection)
                 {
                     _hasSelection = false;
@@ -646,6 +904,9 @@ namespace CapturUltra
                     _annotations.Clear();
                     _redoStack.Clear();
                     _activeAnnotation = null;
+                    _selectedAnnotation = null;
+                    _origAnnSnap = null;
+                    _editingTextAnnotation = null;
                     InvalidateBlurCache();
                     HideBars();
                     _textInput.Visible = false;
@@ -663,21 +924,51 @@ namespace CapturUltra
             if (_textInput.Visible) CommitTextInput();
             if (_stylePopover.Visible) _stylePopover.Visible = false;
 
-            if (e.Clicks == 2)
+            Point p = e.Location;
+
+            if (_ocrSubRegionMode)
             {
-                SelectFullMonitorAt(e.Location);
+                _dragMode = "ocr_sub";
+                _dragOrigin = p;
+                _ocrSubRect = new Rectangle(p.X, p.Y, 0, 0);
+                Invalidate();
                 return;
             }
 
-            Point p = e.Location;
+            if (e.Clicks == 2)
+            {
+                AnnotationItem dblHit = _hasSelection ? HitTestTopAnnotation(p) : null;
+                if (dblHit != null && dblHit.Kind == ToolKind.Text)
+                {
+                    _selectedAnnotation = dblHit;
+                    OpenTextInputForEdit(dblHit);
+                    return;
+                }
+                if (!_autoTranscribe)
+                {
+                    SelectFullMonitorAt(p);
+                }
+                return;
+            }
+
             if (!_hasSelection)
             {
                 _dragMode = "select";
                 _dragOrigin = p;
                 _selection = new Rectangle(p.X, p.Y, 0, 0);
                 _hasSelection = true;
+                _selectedAnnotation = null;
                 HideBars();
                 Invalidate();
+                return;
+            }
+
+            string annHandle = HitTestAnnotationHandle(_selectedAnnotation, p);
+            if (annHandle != null)
+            {
+                _dragMode = "ann_handle:" + annHandle;
+                _dragOrigin = p;
+                _origAnnSnap = _selectedAnnotation.SnapshotGeometry();
                 return;
             }
 
@@ -691,21 +982,20 @@ namespace CapturUltra
                 return;
             }
 
-            if (!_selection.Contains(p))
+            AnnotationItem hitAnn = HitTestTopAnnotation(p);
+            if (hitAnn != null)
             {
-                if (_annotations.Count == 0)
-                {
-                    _dragMode = "select";
-                    _dragOrigin = p;
-                    _selection = new Rectangle(p.X, p.Y, 0, 0);
-                    HideBars();
-                    Invalidate();
-                }
+                _selectedAnnotation = hitAnn;
+                _origAnnSnap = hitAnn.SnapshotGeometry();
+                _dragOrigin = p;
+                _dragMode = "ann_move";
+                Invalidate();
                 return;
             }
 
-            if ((ModifierKeys & Keys.Alt) == Keys.Alt)
+            if (HitTestSelectionBorder(p) || ((ModifierKeys & Keys.Alt) == Keys.Alt && _selection.Contains(p)) || (_currentTool == ToolKind.Select && _selection.Contains(p)))
             {
+                _selectedAnnotation = null;
                 _dragMode = "move";
                 _dragOrigin = p;
                 _origSelection = _selection;
@@ -713,12 +1003,35 @@ namespace CapturUltra
                 return;
             }
 
+            if (!_selection.Contains(p))
+            {
+                _selectedAnnotation = null;
+                if (_annotations.Count == 0)
+                {
+                    _dragMode = "select";
+                    _dragOrigin = p;
+                    _selection = new Rectangle(p.X, p.Y, 0, 0);
+                    HideBars();
+                }
+                Invalidate();
+                return;
+            }
+
+            if (_currentTool == ToolKind.Select)
+            {
+                _selectedAnnotation = null;
+                Invalidate();
+                return;
+            }
+
             if (_currentTool == ToolKind.Text)
             {
+                _selectedAnnotation = null;
                 OpenTextInput(p);
                 return;
             }
 
+            _selectedAnnotation = null;
             _dragMode = "draw";
             Point cp = ClampToSelection(p);
             _dragOrigin = cp;
@@ -759,12 +1072,24 @@ namespace CapturUltra
 
             if (_dragMode == null)
             {
-                if (_hasSelection)
+                if (_ocrSubRegionMode)
                 {
-                    string h = HitTestHandle(p);
-                    if (h != null) Cursor = CursorForHandle(h);
-                    else if (_selection.Contains(p)) Cursor = Cursors.Cross;
-                    else Cursor = Cursors.Default;
+                    Cursor = Cursors.Cross;
+                }
+                else if (_hasSelection)
+                {
+                    string ah = HitTestAnnotationHandle(_selectedAnnotation, p);
+                    if (ah == "tl" || ah == "br") Cursor = Cursors.SizeNWSE;
+                    else if (ah == "tr" || ah == "bl") Cursor = Cursors.SizeNESW;
+                    else if (ah == "start" || ah == "end") Cursor = Cursors.Hand;
+                    else
+                    {
+                        string h = HitTestHandle(p);
+                        if (h != null) Cursor = CursorForHandle(h);
+                        else if (HitTestTopAnnotation(p) != null || HitTestSelectionBorder(p)) Cursor = Cursors.SizeAll;
+                        else if (_selection.Contains(p)) Cursor = (_currentTool == ToolKind.Select) ? Cursors.SizeAll : Cursors.Cross;
+                        else Cursor = Cursors.Default;
+                    }
                 }
                 else
                 {
@@ -774,7 +1099,14 @@ namespace CapturUltra
                 return;
             }
 
-            if (_dragMode == "select")
+            if (_dragMode == "ocr_sub")
+            {
+                _ocrSubRect = AnnotationItem.ClampRect(
+                    AnnotationItem.NormalizeRect(_dragOrigin.X, _dragOrigin.Y, p.X, p.Y),
+                    Width, Height);
+                Invalidate();
+            }
+            else if (_dragMode == "select")
             {
                 _selection = AnnotationItem.ClampRect(
                     AnnotationItem.NormalizeRect(_dragOrigin.X, _dragOrigin.Y, p.X, p.Y),
@@ -789,6 +1121,19 @@ namespace CapturUltra
                 int ny = Math.Max(0, Math.Min(_origSelection.Y + dy, Height - _origSelection.Height));
                 _selection = new Rectangle(nx, ny, _origSelection.Width, _origSelection.Height);
                 InvalidateBlurCache();
+                Invalidate();
+            }
+            else if (_dragMode == "ann_move" && _selectedAnnotation != null && _origAnnSnap != null)
+            {
+                _selectedAnnotation.RestoreGeometry(_origAnnSnap);
+                _selectedAnnotation.Translate(p.X - _dragOrigin.X, p.Y - _dragOrigin.Y);
+                if (_selectedAnnotation.Kind == ToolKind.Blur) InvalidateBlurCache();
+                Invalidate();
+            }
+            else if (_dragMode.StartsWith("ann_handle:") && _selectedAnnotation != null && _origAnnSnap != null)
+            {
+                ResizeAnnotationHandle(_dragMode.Substring(11), p);
+                if (_selectedAnnotation.Kind == ToolKind.Blur) InvalidateBlurCache();
                 Invalidate();
             }
             else if (_dragMode.StartsWith("resize:"))
@@ -826,6 +1171,44 @@ namespace CapturUltra
             }
         }
 
+        private void ResizeAnnotationHandle(string handle, Point p)
+        {
+            if (_selectedAnnotation == null || _origAnnSnap == null) return;
+            _selectedAnnotation.RestoreGeometry(_origAnnSnap);
+            Point cp = ClampToSelection(p);
+
+            if (_selectedAnnotation.Kind == ToolKind.Rect || _selectedAnnotation.Kind == ToolKind.Blur)
+            {
+                Rectangle r = _origAnnSnap.Bounds;
+                int left = r.Left;
+                int top = r.Top;
+                int right = r.Right;
+                int bottom = r.Bottom;
+                if (handle.IndexOf('l') >= 0) left = Math.Min(cp.X, right - 6);
+                if (handle.IndexOf('r') >= 0) right = Math.Max(cp.X, left + 6);
+                if (handle.IndexOf('t') >= 0) top = Math.Min(cp.Y, bottom - 6);
+                if (handle.IndexOf('b') >= 0) bottom = Math.Max(cp.Y, top + 6);
+                _selectedAnnotation.Bounds = new Rectangle(left, top, right - left, bottom - top);
+            }
+            else if (_selectedAnnotation.Kind == ToolKind.Arrow || _selectedAnnotation.Kind == ToolKind.Line)
+            {
+                if (handle == "start")
+                {
+                    Point target = (ModifierKeys & Keys.Shift) == Keys.Shift
+                        ? ClampToSelection(SnapPoint45(_origAnnSnap.EndPoint, cp))
+                        : cp;
+                    _selectedAnnotation.StartPoint = target;
+                }
+                else if (handle == "end")
+                {
+                    Point target = (ModifierKeys & Keys.Shift) == Keys.Shift
+                        ? ClampToSelection(SnapPoint45(_origAnnSnap.StartPoint, cp))
+                        : cp;
+                    _selectedAnnotation.EndPoint = target;
+                }
+            }
+        }
+
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
@@ -833,7 +1216,20 @@ namespace CapturUltra
             string mode = _dragMode;
             _dragMode = null;
 
-            if (mode == "select")
+            if (mode == "ocr_sub")
+            {
+                _ocrSubRegionMode = false;
+                Rectangle sub = _ocrSubRect;
+                _ocrSubRect = Rectangle.Empty;
+                if (sub.Width >= 8 && sub.Height >= 8)
+                {
+                    TranscribeRectAndClose(sub);
+                    return;
+                }
+                PositionBars();
+                Invalidate();
+            }
+            else if (mode == "select")
             {
                 if (_selection.Width < 8 || _selection.Height < 8)
                 {
@@ -860,6 +1256,15 @@ namespace CapturUltra
                 }
                 Invalidate();
             }
+            else if (mode == "ann_move" || mode.StartsWith("ann_handle:"))
+            {
+                _origAnnSnap = null;
+                if (_selectedAnnotation != null && _selectedAnnotation.Kind == ToolKind.Blur)
+                {
+                    InvalidateBlurCache();
+                }
+                Invalidate();
+            }
             else if (mode == "draw" && _activeAnnotation != null)
             {
                 AnnotationItem item = _activeAnnotation;
@@ -867,6 +1272,7 @@ namespace CapturUltra
                 if (item.IsMeaningful())
                 {
                     _annotations.Add(item);
+                    _selectedAnnotation = item;
                     _redoStack.Clear();
                     _toolsBar.SetHistoryState(_annotations.Count > 0);
                     if (item.Kind == ToolKind.Blur) InvalidateBlurCache();
@@ -926,6 +1332,7 @@ namespace CapturUltra
 
         private void OpenTextInput(Point p)
         {
+            _editingTextAnnotation = null;
             _textAnchor = ClampToSelection(p);
             _textInput.Text = "";
             int x = Math.Max(4, Math.Min(p.X, Width - _textInput.Width - 4));
@@ -934,6 +1341,21 @@ namespace CapturUltra
             _textInput.Visible = true;
             _textInput.BringToFront();
             _textInput.Focus();
+        }
+
+        private void OpenTextInputForEdit(AnnotationItem ann)
+        {
+            if (ann == null) return;
+            _editingTextAnnotation = ann;
+            _textAnchor = ann.StartPoint;
+            _textInput.Text = ann.TextValue ?? "";
+            int x = Math.Max(4, Math.Min(ann.StartPoint.X, Width - _textInput.Width - 4));
+            int y = Math.Max(4, Math.Min(ann.StartPoint.Y - 22, Height - _textInput.Height - 4));
+            _textInput.Location = new Point(x, y);
+            _textInput.Visible = true;
+            _textInput.BringToFront();
+            _textInput.Focus();
+            _textInput.SelectAll();
         }
 
         private void OnTextBoxKeyDown(object sender, KeyEventArgs e)
@@ -947,6 +1369,7 @@ namespace CapturUltra
             {
                 e.SuppressKeyPress = true;
                 _textInput.Visible = false;
+                _editingTextAnnotation = null;
                 Focus();
             }
         }
@@ -956,7 +1379,23 @@ namespace CapturUltra
             if (!_textInput.Visible) return;
             string txt = _textInput.Text.Trim();
             _textInput.Visible = false;
-            if (txt.Length > 0)
+            if (_editingTextAnnotation != null)
+            {
+                if (txt.Length > 0)
+                {
+                    _editingTextAnnotation.TextValue = txt;
+                    _selectedAnnotation = _editingTextAnnotation;
+                }
+                else
+                {
+                    _annotations.Remove(_editingTextAnnotation);
+                    if (_selectedAnnotation == _editingTextAnnotation) _selectedAnnotation = null;
+                    _toolsBar.SetHistoryState(_annotations.Count > 0);
+                }
+                _editingTextAnnotation = null;
+                Invalidate();
+            }
+            else if (txt.Length > 0)
             {
                 AnnotationItem item = new AnnotationItem();
                 item.Kind = ToolKind.Text;
@@ -966,6 +1405,7 @@ namespace CapturUltra
                 item.Strength = _currentSize;
                 item.StrokeWidthPx = _strokeWidthPx;
                 _annotations.Add(item);
+                _selectedAnnotation = item;
                 _redoStack.Clear();
                 _toolsBar.SetHistoryState(true);
                 Invalidate();
@@ -980,7 +1420,23 @@ namespace CapturUltra
                 if (_textInput.Visible)
                 {
                     _textInput.Visible = false;
+                    _editingTextAnnotation = null;
                     Focus();
+                    return;
+                }
+                if (_ocrSubRegionMode)
+                {
+                    _ocrSubRegionMode = false;
+                    _ocrSubRect = Rectangle.Empty;
+                    _dragMode = null;
+                    PositionBars();
+                    Invalidate();
+                    return;
+                }
+                if (_selectedAnnotation != null)
+                {
+                    _selectedAnnotation = null;
+                    Invalidate();
                     return;
                 }
                 CancelCapture();
@@ -992,22 +1448,89 @@ namespace CapturUltra
                 return;
             }
 
+            if ((e.KeyCode == Keys.Delete || e.KeyCode == Keys.Back) && _selectedAnnotation != null)
+            {
+                AnnotationItem rem = _selectedAnnotation;
+                if (_annotations.Remove(rem))
+                {
+                    _redoStack.Push(rem);
+                    if (rem.Kind == ToolKind.Blur) InvalidateBlurCache();
+                    _toolsBar.SetHistoryState(_annotations.Count > 0);
+                }
+                _selectedAnnotation = null;
+                Invalidate();
+                e.Handled = true;
+                return;
+            }
+
+            if (_selectedAnnotation != null &&
+                (e.KeyCode == Keys.Left || e.KeyCode == Keys.Right || e.KeyCode == Keys.Up || e.KeyCode == Keys.Down))
+            {
+                int step = e.Shift ? 10 : 1;
+                int ndx = e.KeyCode == Keys.Left ? -step : (e.KeyCode == Keys.Right ? step : 0);
+                int ndy = e.KeyCode == Keys.Up ? -step : (e.KeyCode == Keys.Down ? step : 0);
+                _selectedAnnotation.Translate(ndx, ndy);
+                if (_selectedAnnotation.Kind == ToolKind.Blur) InvalidateBlurCache();
+                Invalidate();
+                e.Handled = true;
+                return;
+            }
+
             if (e.Control && e.KeyCode == Keys.A) { SelectFullMonitorAt(PointToClient(Cursor.Position)); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.Z) { Undo(); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.Y) { Redo(); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.C) { CopyAndClose(); e.Handled = true; return; }
             if (e.Control && e.KeyCode == Keys.S) { SaveAndClose(); e.Handled = true; return; }
-            if (e.Control && e.Shift && e.KeyCode == Keys.T) { TranscribeAndClose(); e.Handled = true; return; }
+            if (e.Control && e.Shift && e.KeyCode == Keys.T)
+            {
+                if (!_hasSelection || _selection.Width < 8 || _selection.Height < 8)
+                {
+                    _autoTranscribe = true;
+                    Invalidate();
+                }
+                else
+                {
+                    TranscribeAndClose();
+                }
+                e.Handled = true;
+                return;
+            }
+            if (e.Shift && !e.Control && !e.Alt && e.KeyCode == Keys.O)
+            {
+                if (_hasSelection && _selection.Width >= 8 && _selection.Height >= 8)
+                {
+                    EnterOcrSubRegionMode();
+                }
+                else
+                {
+                    _autoTranscribe = true;
+                    Invalidate();
+                }
+                e.Handled = true;
+                return;
+            }
 
             if (!e.Control && !e.Alt)
             {
-                if (e.KeyCode == Keys.A) SetTool(ToolKind.Arrow);
+                if (e.KeyCode == Keys.V) SetTool(ToolKind.Select);
+                else if (e.KeyCode == Keys.A) SetTool(ToolKind.Arrow);
                 else if (e.KeyCode == Keys.L) SetTool(ToolKind.Line);
                 else if (e.KeyCode == Keys.B) SetTool(ToolKind.Blur);
                 else if (e.KeyCode == Keys.R) SetTool(ToolKind.Rect);
                 else if (e.KeyCode == Keys.P) SetTool(ToolKind.Freehand);
                 else if (e.KeyCode == Keys.T) SetTool(ToolKind.Text);
-                else if (e.KeyCode == Keys.O) TranscribeAndClose();
+                else if (e.KeyCode == Keys.O)
+                {
+                    if (!_hasSelection || _selection.Width < 8 || _selection.Height < 8)
+                    {
+                        _autoTranscribe = true;
+                        Invalidate();
+                    }
+                    else
+                    {
+                        TranscribeAndClose();
+                    }
+                }
                 else if (e.KeyCode == Keys.Enter) CopyAndClose();
             }
             base.OnKeyDown(e);
@@ -1018,6 +1541,7 @@ namespace CapturUltra
             if (_annotations.Count == 0) return;
             AnnotationItem item = _annotations[_annotations.Count - 1];
             _annotations.RemoveAt(_annotations.Count - 1);
+            if (_selectedAnnotation == item) _selectedAnnotation = null;
             _redoStack.Push(item);
             if (item.Kind == ToolKind.Blur) InvalidateBlurCache();
             _toolsBar.SetHistoryState(_annotations.Count > 0);
@@ -1029,6 +1553,7 @@ namespace CapturUltra
             if (_redoStack.Count == 0) return;
             AnnotationItem item = _redoStack.Pop();
             _annotations.Add(item);
+            _selectedAnnotation = item;
             if (item.Kind == ToolKind.Blur) InvalidateBlurCache();
             _toolsBar.SetHistoryState(_annotations.Count > 0);
             Invalidate();
@@ -1046,9 +1571,15 @@ namespace CapturUltra
 
         private void TranscribeAndClose()
         {
+            TranscribeRectAndClose(EffectiveCrop());
+        }
+
+        private void TranscribeRectAndClose(Rectangle targetRect)
+        {
             if (_textInput.Visible) CommitTextInput();
             if (_desktopBitmap == null) return;
-            Rectangle crop = EffectiveCrop();
+            Rectangle crop = AnnotationItem.ClampRect(targetRect, _desktopBitmap.Width, _desktopBitmap.Height);
+            if (crop.Width < 2 || crop.Height < 2) crop = EffectiveCrop();
             Bitmap cropped = Renderer.ApplyBlursToCrop(_desktopBitmap, crop, _annotations);
             CleanupAndHide();
             if (TranscribeRequested != null) TranscribeRequested(cropped);

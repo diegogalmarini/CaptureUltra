@@ -157,7 +157,21 @@ namespace CapturUltra
                         pen.EndCap = LineCap.Round;
                         pen.LineJoin = LineJoin.Round;
 
-                        if (name == "freehand")
+                        if (name == "select")
+                        {
+                            PointF[] ptr = new PointF[]
+                            {
+                                new PointF(s * 0.26f, s * 0.16f),
+                                new PointF(s * 0.26f, s * 0.78f),
+                                new PointF(s * 0.43f, s * 0.62f),
+                                new PointF(s * 0.56f, s * 0.84f),
+                                new PointF(s * 0.67f, s * 0.79f),
+                                new PointF(s * 0.54f, s * 0.57f),
+                                new PointF(s * 0.76f, s * 0.57f)
+                            };
+                            g.DrawPolygon(pen, ptr);
+                        }
+                        else if (name == "freehand")
                         {
                             // Lápiz diagonal limpio con punta definida
                             PointF[] body = new PointF[]
