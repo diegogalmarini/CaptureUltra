@@ -408,11 +408,11 @@ function setPreviewTheme(theme) {
   const btnDark = document.getElementById("btn-dark");
   if (!img || !btnLight || !btnDark) return;
   if (theme === "dark") {
-    img.src = "assets/preview-dark.png";
+    img.src = "assets/preview-dark.png?v=5";
     btnDark.classList.add("is-active");
     btnLight.classList.remove("is-active");
   } else {
-    img.src = "assets/preview-light.png";
+    img.src = "assets/preview-light.png?v=5";
     btnLight.classList.add("is-active");
     btnDark.classList.remove("is-active");
   }
