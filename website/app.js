@@ -116,8 +116,8 @@ const I18N = {
     hero_title_accent: "so I built it.",
     hero_lead:
       "Press PrintScreen, select any region, annotate with Liquid Glass tools, blur sensitive data, or transcribe text offline via local OCR. Zero ads, zero cloud uploads.",
-    hero_pill_meta: "227 KB for Windows 10/11 · Free & Open Source",
-    btn_download_win: "Download free →",
+    hero_pill_meta: "Windows 10/11 · ~230 KB ZIP (Installer + Portable EXE)",
+    btn_download_win: "Download ZIP free →",
     link_github: "Source on GitHub",
     os_roadmap: "macOS & Linux (free OSS) next on roadmap",
     toggle_light: "Light",
@@ -198,11 +198,12 @@ const I18N = {
       "Yes — both as free, lightweight open-source native builds (Swift + Vision OCR on macOS; X11/Wayland + Tesseract on Linux).",
     footer_note: "Built by Diego Galmarini · MIT License · captureultra.com",
     modal_title: "Downloading CaptureUltra for Windows",
-    modal_intro: "Your 227 KB download should start automatically. You can also grab the ZIP with installer or verify the SHA-256 checksum:",
-    modal_s1: "Run CaptureUltra.exe (or unzip & run Instalar-CaptureUltra.cmd to add Start Menu + auto-start).",
+    modal_intro: "Your ~230 KB ZIP (Instalar-CaptureUltra.cmd + portable CaptureUltra.exe) should start downloading now. You can also grab the standalone EXE or verify SHA-256:",
+    modal_s1: "Unzip the folder and double-click Instalar-CaptureUltra.cmd (adds Start Menu + auto-start), or run CaptureUltra.exe directly.",
     modal_s2: "If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify SHA256SUMS.txt on GitHub.",
     modal_s3: "Press PrintScreen anytime. Drag an area, draw/blur, press O for OCR or Ctrl+C to copy.",
-    modal_zip: "Download Full ZIP (with Installer)",
+    modal_exe: "Standalone portable .exe",
+    modal_releases: "All releases",
     modal_sha: "Check SHA-256",
     modal_close: "Close"
   },
@@ -219,8 +220,8 @@ const I18N = {
     hero_title_accent: "así que lo creé.",
     hero_lead:
       "Pulsa Imp Pant, selecciona cualquier zona, anota con barras Liquid Glass, difumina datos privados o transcribe texto offline con OCR local. Cero anuncios, cero subidas a la nube.",
-    hero_pill_meta: "227 KB para Windows 10/11 · Gratis y código abierto",
-    btn_download_win: "Descargar gratis →",
+    hero_pill_meta: "Windows 10/11 · ZIP de ~230 KB (Instalador + EXE portable)",
+    btn_download_win: "Descargar ZIP gratis →",
     link_github: "Código en GitHub",
     os_roadmap: "macOS y Linux (open-source gratis) próximamente",
     toggle_light: "Claro",
@@ -301,11 +302,12 @@ const I18N = {
       "Sí, ambas como aplicaciones nativas ligeras y gratuitas de código abierto (Swift + Vision OCR en macOS; X11/Wayland + Tesseract en Linux).",
     footer_note: "Creado por Diego Galmarini · Licencia MIT · captureultra.com",
     modal_title: "Descargando CaptureUltra para Windows",
-    modal_intro: "La descarga de 227 KB comenzará automáticamente. También puedes bajar el ZIP con instalador o verificar el SHA-256:",
-    modal_s1: "Ejecuta CaptureUltra.exe (o descomprime el ZIP y abre Instalar-CaptureUltra.cmd para dejarlo en Menú Inicio).",
+    modal_intro: "La descarga del ZIP de ~230 KB (Instalar-CaptureUltra.cmd + CaptureUltra.exe portable) comenzará ahora. También puedes bajar el .exe suelto o comprobar el SHA-256:",
+    modal_s1: "Descomprime el ZIP y haz doble clic en Instalar-CaptureUltra.cmd (Menú Inicio + arranque automático), o ejecuta CaptureUltra.exe directo.",
     modal_s2: "Si sale aviso de SmartScreen en la primera versión sin firma comercial, pulsa 'Más información' → 'Ejecutar de todas formas' o revisa SHA256SUMS.txt.",
     modal_s3: "Pulsa Imp Pant en cualquier pantalla. Arrastra, dibuja o difumina, y pulsa O (OCR) o Ctrl+C (copiar).",
-    modal_zip: "Descargar ZIP con instalador",
+    modal_exe: "Descargar .exe portable",
+    modal_releases: "Ver releases",
     modal_sha: "Ver SHA-256",
     modal_close: "Cerrar"
   }
@@ -408,11 +410,11 @@ function setPreviewTheme(theme) {
   const btnDark = document.getElementById("btn-dark");
   if (!img || !btnLight || !btnDark) return;
   if (theme === "dark") {
-    img.src = "assets/preview-dark.png?v=5";
+    img.src = "assets/preview-dark.png?v=6";
     btnDark.classList.add("is-active");
     btnLight.classList.remove("is-active");
   } else {
-    img.src = "assets/preview-light.png?v=5";
+    img.src = "assets/preview-light.png?v=6";
     btnLight.classList.add("is-active");
     btnDark.classList.remove("is-active");
   }
@@ -528,14 +530,14 @@ async function hydrateLatestRelease() {
     const assets = Array.isArray(data.assets) ? data.assets : [];
     const exeAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".exe"); });
     const zipAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".zip"); });
-    if (exeAsset && exeAsset.browser_download_url) {
-      document.querySelectorAll("[data-download-exe]").forEach(function (a) {
-        a.href = exeAsset.browser_download_url;
+    if (zipAsset && zipAsset.browser_download_url) {
+      document.querySelectorAll("[data-download-zip]").forEach(function (a) {
+        a.href = zipAsset.browser_download_url;
       });
     }
-    if (zipAsset && zipAsset.browser_download_url) {
-      const z = document.getElementById("modal-zip-link");
-      if (z) z.href = zipAsset.browser_download_url;
+    if (exeAsset && exeAsset.browser_download_url) {
+      const exeLink = document.getElementById("modal-exe-link");
+      if (exeLink) exeLink.href = exeAsset.browser_download_url;
     }
   } catch (e) {
     // Silent fallback
@@ -570,19 +572,19 @@ document.addEventListener("DOMContentLoaded", function () {
   if (btnLight) btnLight.addEventListener("click", function () { setPreviewTheme("light"); });
   if (btnDark) btnDark.addEventListener("click", function () { setPreviewTheme("dark"); });
 
-  document.querySelectorAll("[data-download-exe]").forEach(function (el) {
-    el.href = SITE_CONFIG.DOWNLOAD_EXE_URL;
+  document.querySelectorAll("[data-download-zip]").forEach(function (el) {
+    el.href = SITE_CONFIG.DOWNLOAD_ZIP_URL;
     el.addEventListener("click", function () {
-      trackEvent("download_exe", { platform: "windows_x64" });
+      trackEvent("download_zip", { platform: "windows_x64" });
       openDownloadModal();
     });
   });
 
-  const zipLink = document.getElementById("modal-zip-link");
-  if (zipLink) {
-    zipLink.href = SITE_CONFIG.DOWNLOAD_ZIP_URL;
-    zipLink.addEventListener("click", function () {
-      trackEvent("download_zip", { platform: "windows_x64" });
+  const exeLink = document.getElementById("modal-exe-link");
+  if (exeLink) {
+    exeLink.href = SITE_CONFIG.DOWNLOAD_EXE_URL;
+    exeLink.addEventListener("click", function () {
+      trackEvent("download_exe", { platform: "windows_x64" });
     });
   }
 

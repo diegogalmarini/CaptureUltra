@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 
   <script type="application/ld+json">
   {
@@ -45,11 +45,11 @@
         "name": "CaptureUltra",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows 10, Windows 11",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.0.1",
         "fileSize": "227KB",
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://captureultra.com/",
-        "downloadUrl": "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe",
+        "downloadUrl": "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip",
         "screenshot": [
           "https://captureultra.com/assets/preview-light.png",
           "https://captureultra.com/assets/preview-dark.png"
@@ -124,7 +124,7 @@
       <div class="nav-actions">
         <a id="nav-support-btn" class="nav-text-link" href="#support" data-support-btn data-i18n="nav_support">Support</a>
         <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">ES / EN</button>
-        <a class="btn btn-dark btn-nav" href="#" data-download-exe data-i18n="nav_download">Download</a>
+        <a class="btn btn-dark btn-nav" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip" data-download-zip data-i18n="nav_download">Download</a>
       </div>
     </div>
   </header>
@@ -147,13 +147,13 @@
         </p>
 
         <div class="hero-cta-pill">
-          <span class="hero-pill-meta" data-i18n="hero_pill_meta">227 KB for Windows 10/11 · Free &amp; Open Source</span>
-          <a class="btn btn-dark" href="#" data-download-exe data-i18n="btn_download_win">Download free →</a>
+          <span class="hero-pill-meta" data-i18n="hero_pill_meta">Windows 10/11 · ~230 KB ZIP (Installer + Portable EXE)</span>
+          <a class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip" data-download-zip data-i18n="btn_download_win">Download ZIP free →</a>
         </div>
 
         <div class="hero-links">
           <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="link_github">Source on GitHub</a>
-          <span aria-hidden="true">·</span>
+          <span class="hero-sep" aria-hidden="true">·</span>
           <span data-i18n="os_roadmap">macOS &amp; Linux (free OSS) next on roadmap</span>
         </div>
 
@@ -169,7 +169,7 @@
             <div class="laptop-lid">
               <span class="laptop-cam" aria-hidden="true"></span>
               <div class="laptop-screen">
-                <img id="preview-img" src="assets/preview-light.png?v=5" alt="CaptureUltra screenshot overlay on Windows 11 desktop">
+                <img id="preview-img" src="assets/preview-light.png?v=6" alt="CaptureUltra screenshot overlay on Windows 11 desktop">
               </div>
             </div>
             <div class="laptop-base" aria-hidden="true">
@@ -456,15 +456,16 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
         </h3>
         <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
       </div>
-      <p data-i18n="modal_intro">Your 227 KB download should start automatically. You can also grab the ZIP with installer or verify the SHA-256 checksum:</p>
+      <p data-i18n="modal_intro">Your ~230 KB ZIP (Instalar-CaptureUltra.cmd + portable CaptureUltra.exe) should start downloading now. You can also grab the standalone EXE or verify SHA-256:</p>
       <ol class="modal-steps">
-        <li data-i18n="modal_s1">Run CaptureUltra.exe (or unzip &amp; run Instalar-CaptureUltra.cmd to add Start Menu + auto-start).</li>
+        <li data-i18n="modal_s1">Unzip the folder and double-click Instalar-CaptureUltra.cmd (adds Start Menu + auto-start), or run CaptureUltra.exe directly.</li>
         <li data-i18n="modal_s2">If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify SHA256SUMS.txt on GitHub.</li>
         <li data-i18n="modal_s3">Press PrintScreen anytime. Drag an area, draw/blur, press O for OCR or Ctrl+C to copy.</li>
       </ol>
       <div class="modal-box">
-        <a id="modal-zip-link" href="#" data-i18n="modal_zip">Download Full ZIP (with Installer)</a> ·
-        <a id="modal-sha-link" href="#" target="_blank" rel="noopener" data-i18n="modal_sha">Check SHA-256</a>
+        <a id="modal-exe-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe" data-i18n="modal_exe">Standalone portable .exe</a> ·
+        <a id="modal-sha-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener" data-i18n="modal_sha">Check SHA-256</a> ·
+        <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener" data-i18n="modal_releases">All releases</a>
       </div>
       <div class="modal-actions">
         <a class="btn btn-accent" href="#support" data-support-btn data-i18n="support_btn_ready">Support the creator</a>
@@ -473,6 +474,6 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

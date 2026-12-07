@@ -27,7 +27,7 @@ jobs:
           $exe = (Resolve-Path .\native-csharp\dist\CaptureUltra.exe).Path
           $report = Join-Path $PWD "native-csharp\selftest_report.txt"
           $p = Start-Process -FilePath $exe -ArgumentList "--self-test", $report -Wait -PassThru
-          Get-Content $report
+          if (Test-Path $report) { Get-Content $report }
           if ($p.ExitCode -ne 0) { throw "Self-test failed with code $($p.ExitCode)" }
 
       - name: Package release ZIP and SHA256SUMS
@@ -45,6 +45,24 @@ jobs:
           Copy-Item .\assets\capturultra.png (Join-Path $sub "captureultra-pulpo.png") -Force
           Copy-Item .\Instalar-CaptureUltra.cmd (Join-Path $stage "Instalar-CaptureUltra.cmd") -Force
           Copy-Item .\Desinstalar-CaptureUltra.cmd (Join-Path $stage "Desinstalar-CaptureUltra.cmd") -Force
+
+          @(
+            "CaptureUltra for Windows 10/11 (~230 KB Native C#, MIT)",
+            "======================================================",
+            "",
+            "1. INSTALAR EN WINDOWS (Menú Inicio + arranque automático):",
+            "   Haz doble clic en Instalar-CaptureUltra.cmd",
+            "",
+            "2. MODO PORTABLE (sin instalar nada):",
+            "   Ejecuta directamente CaptureUltra.exe",
+            "",
+            "3. ATAJOS:",
+            "   - Imp Pant (o Ctrl+Shift+4): abrir captura",
+            "   - Doble clic sobre el monitor: seleccionar pantalla completa",
+            "   - O: OCR local offline | B: Difuminado/Pixelado | Rueda: grosor",
+            "",
+            "Web y código fuente: https://captureultra.com | https://github.com/diegogalmarini/CaptureUltra"
+          ) | Set-Content (Join-Path $stage "LEEME.txt") -Encoding UTF8
 
           New-Item -ItemType Directory -Path .\release-assets -Force | Out-Null
           Copy-Item .\native-csharp\dist\CaptureUltra.exe .\release-assets\CaptureUltra.exe -Force

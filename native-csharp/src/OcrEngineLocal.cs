@@ -136,6 +136,21 @@ namespace CapturUltra
             return list;
         }
 
+        public static List<string> GetInstalledLanguageTags()
+        {
+            List<string> tags = new List<string>();
+            try
+            {
+                IReadOnlyList<Language> langs = OcrEngine.AvailableRecognizerLanguages;
+                for (int i = 0; i < langs.Count; i++)
+                {
+                    tags.Add(langs[i].LanguageTag);
+                }
+            }
+            catch { }
+            return tags;
+        }
+
         private static Bitmap Preprocess(Bitmap source)
         {
             int w = source.Width;
