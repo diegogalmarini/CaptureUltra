@@ -1,0 +1,188 @@
+name: Release CaptureUltra (Windows, macOS & Linux)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "native-csharp/**"
+      - "native-macos/**"
+      - "native-linux/**"
+      - ".github/workflows/release.yml"
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build native C# executable (~240 KB)
+        shell: pwsh
+        run: |
+          & .\native-csharp\build.ps1
+
+      - name: Run Windows self-tests
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path .\native-csharp\dist\CaptureUltra.exe).Path
+          $report = Join-Path $PWD "native-csharp\selftest_report.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--self-test", $report -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report }
+          if ($p.ExitCode -ne 0) { throw "Self-test failed with code $($p.ExitCode)" }
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          $stage = Join-Path $PWD "release-stage"
+          $sub = Join-Path $stage "native-csharp"
+          New-Item -ItemType Directory -Path $sub -Force | Out-Null
+
+          Copy-Item .\native-csharp\dist\CaptureUltra.exe (Join-Path $stage "CaptureUltra.exe") -Force
+          Copy-Item .\native-csharp\dist\CaptureUltra.exe (Join-Path $sub "CaptureUltra.exe") -Force
+          Copy-Item .\native-csharp\install.ps1 (Join-Path $sub "install.ps1") -Force
+          Copy-Item .\native-csharp\uninstall.ps1 (Join-Path $sub "uninstall.ps1") -Force
+          Copy-Item .\assets\capturultra.ico (Join-Path $sub "captureultra-pulpo.ico") -Force
+          Copy-Item .\assets\capturultra.png (Join-Path $sub "captureultra-pulpo.png") -Force
+          Copy-Item .\Instalar-CaptureUltra.cmd (Join-Path $stage "Instalar-CaptureUltra.cmd") -Force
+          Copy-Item .\Desinstalar-CaptureUltra.cmd (Join-Path $stage "Desinstalar-CaptureUltra.cmd") -Force
+
+          @(
+            "CaptureUltra for Windows 10/11 (~240 KB Native C#, MIT)",
+            "======================================================",
+            "",
+            "1. INSTALAR EN WINDOWS (Menu Inicio + arranque automatico):",
+            "   Haz doble clic en Instalar-CaptureUltra.cmd",
+            "",
+            "2. MODO PORTABLE (sin instalar nada):",
+            "   Ejecuta directamente CaptureUltra.exe",
+            "",
+            "3. ATAJOS:",
+            "   - Imp Pant (o Ctrl+Shift+4): abrir captura",
+            "   - Doble clic sobre el monitor: seleccionar pantalla completa",
+            "   - V: Mover/seleccionar dibujos | O: OCR offline | B: Difuminado | Rueda: grosor",
+            "",
+            "Web y codigo fuente: https://captureultra.com | https://github.com/diegogalmarini/CaptureUltra"
+          ) | Set-Content (Join-Path $stage "LEEME.txt") -Encoding UTF8
+
+          New-Item -ItemType Directory -Path .\release-assets -Force | Out-Null
+          Copy-Item .\native-csharp\dist\CaptureUltra.exe .\release-assets\CaptureUltra.exe -Force
+          Compress-Archive -Path "$stage\*" -DestinationPath .\release-assets\CaptureUltra-Windows-x64.zip -Force
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-assets
+          path: |
+            release-assets/CaptureUltra.exe
+            release-assets/CaptureUltra-Windows-x64.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Universal CaptureUltra.app and run Vision OCR self-tests
+        run: |
+          chmod +x ./native-macos/build.sh
+          ./native-macos/build.sh
+          cat ./native-macos/selftest_report.txt
+
+      - name: Package macOS Universal ZIP
+        run: |
+          mkdir -p release-stage-mac release-assets
+          cp -R ./native-macos/dist/CaptureUltra.app release-stage-mac/CaptureUltra.app
+          cat > release-stage-mac/LEEME-macOS.txt << 'EOF'
+          CaptureUltra para macOS (Universal: Intel Mac + Apple Silicon, MIT)
+          ===================================================================
+
+          1. INSTALAR:
+             Arrastra CaptureUltra.app a tu carpeta Aplicaciones.
+
+          2. PRIMER ARRANQUE (al ser software abierto sin firma anual de 99 USD):
+             - Haz clic derecho (Control+clic) sobre CaptureUltra.app -> Abrir.
+             - Si macOS bloquea la apertura, ve a:
+               Ajustes del Sistema -> Privacidad y seguridad -> "Abrir igualmente".
+
+          3. PERMISO DE CAPTURA DE PANTALLA:
+             Activa CaptureUltra en:
+             Ajustes del Sistema -> Privacidad y seguridad -> Grabacion de pantalla.
+
+          4. ATAJOS:
+             - Cmd + Shift + 6 (o el icono del pulpo en la barra superior) para capturar.
+             - V: Mover/editar dibujos | O: OCR Apple Vision offline | B: Difuminar | Rueda: grosor.
+
+          Web: https://captureultra.com | GitHub: https://github.com/diegogalmarini/CaptureUltra
+          EOF
+          ditto -c -k --sequesterRsrc --keepParent release-stage-mac/CaptureUltra.app ./release-assets/CaptureUltra-macOS-Universal.zip
+          zip -j ./release-assets/CaptureUltra-macOS-Universal.zip release-stage-mac/LEEME-macOS.txt
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-assets
+          path: release-assets/CaptureUltra-macOS-Universal.zip
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GTK3, Cairo, and Tesseract dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libgtk-3-dev libgdk-pixbuf-2.0-dev libcairo2-dev tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
+
+      - name: Build native Linux binary, run self-tests, and package .deb / .tar.gz
+        run: |
+          chmod +x ./native-linux/build.sh ./native-linux/Instalar-CaptureUltra.sh ./native-linux/Desinstalar-CaptureUltra.sh
+          ./native-linux/build.sh
+          cat ./native-linux/selftest_report.txt
+          mkdir -p release-assets
+          cp ./native-linux/dist/CaptureUltra-Linux-x64.deb ./release-assets/CaptureUltra-Linux-x64.deb
+          cp ./native-linux/dist/CaptureUltra-Linux-x64.tar.gz ./release-assets/CaptureUltra-Linux-x64.tar.gz
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-assets
+          path: |
+            release-assets/CaptureUltra-Linux-x64.deb
+            release-assets/CaptureUltra-Linux-x64.tar.gz
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-macos, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all OS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: all-assets
+          merge-multiple: true
+
+      - name: Generate unified SHA256SUMS.txt
+        run: |
+          cd all-assets
+          sha256sum CaptureUltra-Windows-x64.zip CaptureUltra.exe CaptureUltra-macOS-Universal.zip CaptureUltra-Linux-x64.deb CaptureUltra-Linux-x64.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            all-assets/CaptureUltra-Windows-x64.zip
+            all-assets/CaptureUltra.exe
+            all-assets/CaptureUltra-macOS-Universal.zip
+            all-assets/CaptureUltra-Linux-x64.deb
+            all-assets/CaptureUltra-Linux-x64.tar.gz
+            all-assets/SHA256SUMS.txt
+          generate_release_notes: true
