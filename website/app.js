@@ -7,6 +7,9 @@ const SITE_CONFIG = {
   GITHUB_REPO: "diegogalmarini/CaptureUltra",
   DOWNLOAD_EXE_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe",
   DOWNLOAD_ZIP_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip",
+  DOWNLOAD_MAC_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-macOS-Universal.zip",
+  DOWNLOAD_LINUX_DEB_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.deb",
+  DOWNLOAD_LINUX_TAR_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.tar.gz",
   RELEASES_URL: "https://github.com/diegogalmarini/CaptureUltra/releases",
   SHA256_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt",
   CONTACT_EMAIL: "info@captureultra.com",
@@ -111,15 +114,15 @@ const I18N = {
     nav_faq: "FAQ",
     nav_support: "Support",
     nav_download: "Download",
-    hero_badge: "Windows 10/11 · 227 KB Native EXE · 100% Local · MIT",
+    hero_badge: "Windows · macOS · Linux · 100% Local · MIT",
     hero_title_1: "I couldn't find the perfect screenshot tool,",
     hero_title_accent: "so I built it.",
     hero_lead:
       "Press PrintScreen, select any region, annotate with Liquid Glass tools, blur sensitive data, or transcribe text offline via local OCR. Zero ads, zero cloud uploads.",
-    hero_pill_meta: "Windows 10/11 · ~230 KB ZIP (Installer + Portable EXE)",
+    hero_pill_meta: "Windows 10/11 · ~240 KB EXE + Installer ZIP",
     btn_download_win: "Download ZIP free →",
     link_github: "Source on GitHub",
-    os_roadmap: "macOS & Linux (free OSS) next on roadmap",
+    os_roadmap: "Native builds ready for Windows, macOS & Linux",
     toggle_light: "Light",
     toggle_dark: "Dark",
     preview_caption: "Apple Liquid Glass floating bars · Scroll-wheel brush circle · Offline blur & OCR",
@@ -153,8 +156,8 @@ const I18N = {
     story_body:
       "I wanted a screenshot app that opens the instant you hit PrintScreen, fits under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Nothing combined all of that without bloat or ads, so I built it from scratch.",
     roadmap_label: "On the roadmap next",
-    rm_1: "macOS native (Swift + Vision OCR)",
-    rm_2: "Linux native (X11/Wayland)",
+    rm_1: "macOS Universal (Swift + Vision OCR) — Ready",
+    rm_2: "Linux X11/Wayland (GTK3 + Tesseract) — Ready",
     rm_3: "Numbered steps (1-2-3)",
     rm_4: "Delayed timer capture",
     sug_form_title: "Send a suggestion",
@@ -193,9 +196,9 @@ const I18N = {
     q3_t: "Why might Windows SmartScreen ask once on first run?",
     q3_b:
       "SmartScreen prompts on any new unsigned open-source EXE until download reputation builds. You can verify SHA256SUMS.txt on GitHub or compile it yourself in 3 seconds with native-csharp/build.ps1.",
-    q4_t: "Are macOS and Linux versions planned?",
+    q4_t: "Does CaptureUltra work on macOS and Linux?",
     q4_b:
-      "Yes — both as free, lightweight open-source native builds (Swift + Vision OCR on macOS; X11/Wayland + Tesseract on Linux).",
+      "Yes! Native, free open-source builds are available for Windows 10/11 (C#), macOS 12+ Universal Intel & Apple Silicon (Swift + Apple Vision OCR), and Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).",
     footer_note: "Built by Diego Galmarini · MIT License · captureultra.com",
     modal_title: "Downloading CaptureUltra for Windows",
     modal_intro: "Your ~230 KB ZIP (Instalar-CaptureUltra.cmd + portable CaptureUltra.exe) should start downloading now. You can also grab the standalone EXE or verify SHA-256:",
@@ -215,15 +218,15 @@ const I18N = {
     nav_faq: "Preguntas",
     nav_support: "Apoyar",
     nav_download: "Descargar",
-    hero_badge: "Windows 10/11 · EXE nativo de 227 KB · 100% local · MIT",
+    hero_badge: "Windows · macOS · Linux · 100% local · MIT",
     hero_title_1: "No encontraba el capturador perfecto,",
     hero_title_accent: "así que lo creé.",
     hero_lead:
       "Pulsa Imp Pant, selecciona cualquier zona, anota con barras Liquid Glass, difumina datos privados o transcribe texto offline con OCR local. Cero anuncios, cero subidas a la nube.",
-    hero_pill_meta: "Windows 10/11 · ZIP de ~230 KB (Instalador + EXE portable)",
+    hero_pill_meta: "Windows 10/11 · EXE de ~240 KB + ZIP instalador",
     btn_download_win: "Descargar ZIP gratis →",
     link_github: "Código en GitHub",
-    os_roadmap: "macOS y Linux (open-source gratis) próximamente",
+    os_roadmap: "Ya disponible en Windows, macOS y Linux",
     toggle_light: "Claro",
     toggle_dark: "Oscuro",
     preview_caption: "Barras Apple Liquid Glass · Círculo de grosor con la rueda · Difuminado y OCR offline",
@@ -257,8 +260,8 @@ const I18N = {
     story_body:
       "Buscaba un capturador que abriese al instante al pulsar Imp Pant, pesase menos de 250 KB, difuminase secretos con un trazo, copiase texto offline con OCR y no subiese nada a internet. Como nada reunía todo eso sin peso ni anuncios, decidí crearlo.",
     roadmap_label: "Próximo en la hoja de ruta",
-    rm_1: "macOS nativo (Swift + Vision OCR)",
-    rm_2: "Linux nativo (X11/Wayland)",
+    rm_1: "macOS Universal (Swift + Vision OCR) — Listo",
+    rm_2: "Linux X11/Wayland (GTK3 + Tesseract) — Listo",
     rm_3: "Pasos numerados (1-2-3)",
     rm_4: "Captura con temporizador",
     sug_form_title: "Enviar sugerencia",
@@ -297,9 +300,9 @@ const I18N = {
     q3_t: "¿Por qué Windows SmartScreen puede avisar la primera vez?",
     q3_b:
       "Al ser software libre nuevo sin firma comercial anual, SmartScreen pide confirmación hasta ganar reputación. Puedes comprobar SHA256SUMS.txt en GitHub o compilarlo en 3 segundos con native-csharp/build.ps1.",
-    q4_t: "¿Habrá versión gratuita para macOS y Linux?",
+    q4_t: "¿Funciona también en macOS y Linux?",
     q4_b:
-      "Sí, ambas como aplicaciones nativas ligeras y gratuitas de código abierto (Swift + Vision OCR en macOS; X11/Wayland + Tesseract en Linux).",
+      "¡Sí! Ya tienes versiones nativas, ligeras y de código abierto (MIT) para Windows 10/11 (C#), macOS 12+ Universal para Intel y Apple Silicon (Swift + Apple Vision OCR) y Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).",
     footer_note: "Creado por Diego Galmarini · Licencia MIT · captureultra.com",
     modal_title: "Descargando CaptureUltra para Windows",
     modal_intro: "La descarga del ZIP de ~230 KB (Instalar-CaptureUltra.cmd + CaptureUltra.exe portable) comenzará ahora. También puedes bajar el .exe suelto o comprobar el SHA-256:",
@@ -422,7 +425,97 @@ function setPreviewTheme(theme) {
   trackEvent("preview_theme_switch", { theme: theme });
 }
 
-function openDownloadModal() {
+function detectVisitorOs() {
+  const ua = (navigator.userAgent || "").toLowerCase();
+  const plat = (navigator.platform || "").toLowerCase();
+  if (ua.indexOf("mac") >= 0 || plat.indexOf("mac") >= 0) {
+    if (ua.indexOf("iphone") === -1 && ua.indexOf("ipad") === -1) return "mac";
+  }
+  if (ua.indexOf("linux") >= 0 && ua.indexOf("android") === -1) return "linux";
+  return "win";
+}
+
+function getOsUrl(osKey) {
+  if (osKey === "mac") return SITE_CONFIG.DOWNLOAD_MAC_URL;
+  if (osKey === "linux") return SITE_CONFIG.DOWNLOAD_LINUX_DEB_URL;
+  if (osKey === "linux-tar") return SITE_CONFIG.DOWNLOAD_LINUX_TAR_URL;
+  return SITE_CONFIG.DOWNLOAD_ZIP_URL;
+}
+
+function applyOsCopy(lang, osKey) {
+  const metaEl = document.getElementById("hero-pill-meta");
+  const dlBtn = document.getElementById("hero-dl-btn");
+  if (metaEl && dlBtn) {
+    if (osKey === "mac") {
+      metaEl.textContent = lang === "es"
+        ? "macOS 12+ Universal (Intel & Apple Silicon) · Apple Vision OCR"
+        : "macOS 12+ Universal (Intel & Apple Silicon) · Apple Vision OCR";
+      dlBtn.textContent = lang === "es" ? "Descargar para Mac (.zip) →" : "Download for Mac (.zip) →";
+    } else if (osKey === "linux") {
+      metaEl.textContent = lang === "es"
+        ? "Linux x64 (X11 & Wayland) · GTK3 nativo + Tesseract OCR"
+        : "Linux x64 (X11 & Wayland) · Native GTK3 + Tesseract OCR";
+      dlBtn.textContent = lang === "es" ? "Descargar para Linux (.deb) →" : "Download for Linux (.deb) →";
+    } else {
+      metaEl.textContent = lang === "es"
+        ? "Windows 10/11 · EXE de ~240 KB + ZIP instalador"
+        : "Windows 10/11 · ~240 KB EXE + Installer ZIP";
+      dlBtn.textContent = lang === "es" ? "Descargar ZIP gratis →" : "Download ZIP free →";
+    }
+  }
+  document.querySelectorAll("[data-download-auto]").forEach(function (el) {
+    el.href = getOsUrl(osKey);
+  });
+  document.querySelectorAll("[data-os-dl]").forEach(function (el) {
+    const k = el.getAttribute("data-os-dl");
+    el.classList.toggle("is-detected", k === osKey);
+  });
+}
+
+function openDownloadModal(osKey) {
+  const lang = currentLang();
+  const key = osKey || detectVisitorOs();
+  const titleEl = document.getElementById("modal-title-text");
+  const introEl = document.getElementById("modal-intro-text");
+  const s1 = document.getElementById("modal-step-1");
+  const s2 = document.getElementById("modal-step-2");
+  const s3 = document.getElementById("modal-step-3");
+  if (key === "mac") {
+    if (titleEl) titleEl.textContent = lang === "es" ? "Descargando CaptureUltra para macOS" : "Downloading CaptureUltra for macOS";
+    if (introEl) introEl.textContent = lang === "es"
+      ? "App Universal (Intel Mac + Apple Silicon) con Apple Vision OCR offline:"
+      : "Universal App (Intel Mac + Apple Silicon) with offline Apple Vision OCR:";
+    if (s1) s1.textContent = lang === "es"
+      ? "Descomprime el ZIP y arrastra CaptureUltra.app a tu carpeta Aplicaciones."
+      : "Unzip and drag CaptureUltra.app into your Applications folder.";
+    if (s2) s2.textContent = lang === "es"
+      ? "Al ser software abierto sin firma anual de Apple (99 $/año), haz clic derecho → Abrir (o Ajustes → Privacidad y seguridad → 'Abrir igualmente') y activa Grabación de pantalla."
+      : "Since it's unsigned OSS (no $99/yr Apple fee), right-click → Open (or Settings → Privacy & Security → 'Open Anyway') and allow Screen Recording.";
+    if (s3) s3.textContent = lang === "es"
+      ? "Pulsa Cmd + Shift + 6 (o el pulpo en la barra superior). V mueve dibujos; O ejecuta OCR."
+      : "Press Cmd + Shift + 6 (or the octopus in your menu bar). V moves drawings; O runs OCR.";
+  } else if (key === "linux" || key === "linux-tar") {
+    if (titleEl) titleEl.textContent = lang === "es" ? "Descargando CaptureUltra para Linux" : "Downloading CaptureUltra for Linux";
+    if (introEl) introEl.textContent = lang === "es"
+      ? "Binario nativo en C/GTK3 para X11 y Wayland con difuminado y Tesseract OCR:"
+      : "Native C/GTK3 binary for X11 & Wayland with Gaussian blur and Tesseract OCR:";
+    if (s1) s1.textContent = lang === "es"
+      ? "En Ubuntu/Debian ejecuta sudo apt install ./CaptureUltra-Linux-x64.deb (o descomprime el .tar.gz y ejecuta ./Instalar-CaptureUltra.sh)."
+      : "On Ubuntu/Debian run sudo apt install ./CaptureUltra-Linux-x64.deb (or unpack .tar.gz and run ./Instalar-CaptureUltra.sh).";
+    if (s2) s2.textContent = lang === "es"
+      ? "En Wayland instala grim si no lo tienes; para OCR offline instala tesseract-ocr tesseract-ocr-spa."
+      : "On Wayland install grim if needed; for offline OCR install tesseract-ocr tesseract-ocr-eng.";
+    if (s3) s3.textContent = lang === "es"
+      ? "Asigna ImprPant al comando captureultra en Ajustes de teclado del sistema."
+      : "Bind PrintScreen to captureultra in your desktop keyboard shortcuts.";
+  } else {
+    const dict = I18N[lang] || I18N.en;
+    if (titleEl) titleEl.textContent = dict.modal_title;
+    if (introEl) introEl.textContent = dict.modal_intro;
+    if (s1) s1.textContent = dict.modal_s1;
+    if (s2) s2.textContent = dict.modal_s2;
+    if (s3) s3.textContent = dict.modal_s3;
+  }
   const modal = document.getElementById("download-modal");
   if (modal) modal.classList.add("is-open");
 }
@@ -530,16 +623,26 @@ async function hydrateLatestRelease() {
     const data = await res.json();
     const assets = Array.isArray(data.assets) ? data.assets : [];
     const exeAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".exe"); });
-    const zipAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".zip"); });
-    if (zipAsset && zipAsset.browser_download_url) {
-      document.querySelectorAll("[data-download-zip]").forEach(function (a) {
-        a.href = zipAsset.browser_download_url;
-      });
-    }
-    if (exeAsset && exeAsset.browser_download_url) {
-      const exeLink = document.getElementById("modal-exe-link");
-      if (exeLink) exeLink.href = exeAsset.browser_download_url;
-    }
+    const winZipAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().indexOf("windows") >= 0 && a.name.toLowerCase().endsWith(".zip"); });
+    const macAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().indexOf("macos") >= 0 && a.name.toLowerCase().endsWith(".zip"); });
+    const debAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".deb"); });
+    const tarAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".tar.gz"); });
+    if (winZipAsset && winZipAsset.browser_download_url) SITE_CONFIG.DOWNLOAD_ZIP_URL = winZipAsset.browser_download_url;
+    if (exeAsset && exeAsset.browser_download_url) SITE_CONFIG.DOWNLOAD_EXE_URL = exeAsset.browser_download_url;
+    if (macAsset && macAsset.browser_download_url) SITE_CONFIG.DOWNLOAD_MAC_URL = macAsset.browser_download_url;
+    if (debAsset && debAsset.browser_download_url) SITE_CONFIG.DOWNLOAD_LINUX_DEB_URL = debAsset.browser_download_url;
+    if (tarAsset && tarAsset.browser_download_url) SITE_CONFIG.DOWNLOAD_LINUX_TAR_URL = tarAsset.browser_download_url;
+
+    const exeLink = document.getElementById("modal-exe-link");
+    const macLink = document.getElementById("modal-mac-link");
+    const linLink = document.getElementById("modal-linux-link");
+    if (exeLink) exeLink.href = SITE_CONFIG.DOWNLOAD_EXE_URL;
+    if (macLink) macLink.href = SITE_CONFIG.DOWNLOAD_MAC_URL;
+    if (linLink) linLink.href = SITE_CONFIG.DOWNLOAD_LINUX_DEB_URL;
+    document.querySelectorAll("[data-os-dl]").forEach(function (el) {
+      el.href = getOsUrl(el.getAttribute("data-os-dl"));
+    });
+    applyOsCopy(currentLang(), detectVisitorOs());
   } catch (e) {
     // Silent fallback
   }
@@ -548,7 +651,9 @@ async function hydrateLatestRelease() {
 document.addEventListener("DOMContentLoaded", function () {
   initGA4();
   let activeLang = currentLang();
+  const detectedOs = detectVisitorOs();
   applyLang(activeLang);
+  applyOsCopy(activeLang, detectedOs);
 
   const langBtn = document.getElementById("lang-toggle");
   if (langBtn) {
@@ -556,6 +661,7 @@ document.addEventListener("DOMContentLoaded", function () {
       activeLang = activeLang === "es" ? "en" : "es";
       localStorage.setItem("captureultra_lang", activeLang);
       applyLang(activeLang);
+      applyOsCopy(activeLang, detectedOs);
       trackEvent("lang_switch", { lang: activeLang });
     });
   }
@@ -574,10 +680,19 @@ document.addEventListener("DOMContentLoaded", function () {
   if (btnDark) btnDark.addEventListener("click", function () { setPreviewTheme("dark"); });
 
   document.querySelectorAll("[data-download-zip]").forEach(function (el) {
-    el.href = SITE_CONFIG.DOWNLOAD_ZIP_URL;
+    el.href = getOsUrl(detectedOs);
     el.addEventListener("click", function () {
-      trackEvent("download_zip", { platform: "windows_x64" });
-      openDownloadModal();
+      trackEvent("download_zip", { platform: detectedOs });
+      openDownloadModal(detectedOs);
+    });
+  });
+
+  document.querySelectorAll("[data-os-dl]").forEach(function (el) {
+    const osKey = el.getAttribute("data-os-dl");
+    el.href = getOsUrl(osKey);
+    el.addEventListener("click", function () {
+      trackEvent("download_os_pill", { platform: osKey });
+      openDownloadModal(osKey);
     });
   });
 

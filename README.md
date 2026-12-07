@@ -32,32 +32,37 @@
 - **Live scroll-wheel brush sizing**: Roll mouse wheel anytime to adjust stroke or blur diameter with a live circle indicator.
 - **Global `PrintScreen` hook** (`RegisterHotKey` + `WH_KEYBOARD_LL` fallback) + customizable secondary shortcut (`Ctrl+Shift+4`).
 
-## Install on Windows 10 / 11
+## Downloads (`Windows`, `macOS`, `Linux`)
 
-1. Download **`CaptureUltra.exe`** (standalone portable) or **`CaptureUltra-Windows-x64.zip`** from [Releases](https://github.com/diegogalmarini/CaptureUltra/releases/latest).
-2. To install into Start Menu and auto-start with Windows, extract the ZIP and run **`Instalar-CaptureUltra.cmd`**.
-3. Press **`PrintScreen` (`Imp Pant`)** anytime.
+- **Windows 10 / 11 (`x64`, ~241 KB native C#)**: Download [`CaptureUltra-Windows-x64.zip`](https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip) (or portable [`CaptureUltra.exe`](https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe)), extract, and run `Instalar-CaptureUltra.cmd`. Shortcut: `PrintScreen` / `Ctrl+Shift+4`.
+- **macOS 12+ Universal (`Intel & Apple Silicon`, Swift + Apple Vision OCR)**: Download [`CaptureUltra-macOS-Universal.zip`](https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-macOS-Universal.zip), drag `CaptureUltra.app` to Applications. First launch on unsigned OSS builds: right-click → Open (or Settings → Privacy & Security → *Open Anyway*) and allow Screen Recording. Shortcut: `Cmd+Shift+6`.
+- **Linux (`x64` X11 & Wayland, C11 + GTK3 + Tesseract OCR)**: Download [`CaptureUltra-Linux-x64.deb`](https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.deb) (`sudo apt install ./CaptureUltra-Linux-x64.deb`) or portable [`CaptureUltra-Linux-x64.tar.gz`](https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.tar.gz). Optional OCR packages: `tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng` (`grim` on Wayland).
 
-> **Note on SmartScreen**: Unsigned open-source builds may trigger a one-time SmartScreen prompt until reputation builds. Every release includes `SHA256SUMS.txt` and you can build from source in 3 seconds below.
+> **Note on SmartScreen & Gatekeeper**: Unsigned open-source builds do not carry paid commercial code-signing certificates yet. Every release publishes unified `SHA256SUMS.txt` and compiles directly from source in GitHub Actions (`release.yml`).
 
 ## Build & Verify from Source
 
 ```powershell
-# Compile ~230 KB native Windows executable
+# Windows (~241 KB native C#)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\native-csharp\build.ps1
-
-# Run automated verification (Gaussian/pixel blur, local WinRT OCR, hotkeys, icon checks)
 $p = Start-Process -FilePath .\native-csharp\dist\CaptureUltra.exe -ArgumentList "--self-test", ".\native-csharp\selftest_report.txt" -Wait -PassThru
 Get-Content .\native-csharp\selftest_report.txt
 ```
 
-The repository also retains the original Python + PySide6 reference prototype under `capturultra/` (`pytest` suite) and the Cloudflare Pages static site under `website/`.
+```bash
+# macOS Universal (arm64 + x86_64)
+./native-macos/build.sh
+
+# Linux (C11 + GTK3 + Cairo + Tesseract)
+./native-linux/build.sh
+```
+
+The repository also retains the original Python + PySide6 prototype under `capturultra/` (`pytest` suite) and the Cloudflare Pages site under `website/`.
 
 ## Roadmap & Feedback
 
-- **Windows 10 / 11 (x64)**: Ready (~230 KB native C#).
-- **macOS (Apple Silicon / Intel)**: Planned — lightweight native Swift + AppKit + Apple Vision local OCR (free open-source).
-- **Linux (X11 / Wayland)**: Planned — lightweight native build with Tesseract OCR (free open-source).
+- **Windows 10/11**, **macOS 12+ Universal**, **Linux X11/Wayland**: Ready (`v1.1.0`, MIT).
+- Next: numbered step stamps (`1-2-3`), delayed timer capture, and signed/notarized installers.
 - Have an idea or feature request? Send it at [captureultra.com/#suggestions](https://captureultra.com/#suggestions) or email `info@captureultra.com`.
 
 ## License

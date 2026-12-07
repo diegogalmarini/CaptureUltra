@@ -1,28 +1,27 @@
 # CaptureUltra
 
-> CaptureUltra is a free, MIT-licensed native Windows 10/11 desktop screenshot, annotation, privacy-blur, and offline OCR utility built in C# (.NET Framework / WinRT). It runs strictly locally in ~227 KB with zero ads, zero tracking, and zero cloud uploads.
+> CaptureUltra is a free, MIT-licensed cross-platform native desktop screenshot, annotation, privacy-blur, and offline OCR utility for Windows 10/11 (C# ~241 KB), macOS 12+ Universal (Swift + Apple Vision OCR), and Linux X11/Wayland (C11 + GTK3 + Tesseract OCR). Zero ads, zero tracking, and zero cloud uploads.
 
 ## Quick Facts
 
 - **Website:** https://captureultra.com
 - **Source Code:** https://github.com/diegogalmarini/CaptureUltra
-- **Latest Release (Windows x64 EXE):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe
-- **Installer Bundle (ZIP):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip
+- **Windows ZIP / EXE:** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip · `CaptureUltra.exe`
+- **macOS Universal ZIP (Intel & Apple Silicon):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-macOS-Universal.zip
+- **Linux (.deb / .tar.gz):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.deb · `CaptureUltra-Linux-x64.tar.gz`
 - **SHA-256 Checksums:** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt
-- **Binary Size:** ~227 KB (single native x64 executable)
 - **License:** MIT Open Source
 - **Creator:** Diego Galmarini (`info@captureultra.com`)
-- **Platforms:** Windows 10 / 11 x64 (Available now); macOS native Swift + Apple Vision OCR & Linux native X11/Wayland + Tesseract OCR (Planned, free open-source).
 
 ## Key Capabilities
 
-1. **Instant Global Hotkey:** Press `PrintScreen` (`Imp Pant`) or customizable `Ctrl+Shift+4` to select any area across multi-monitor HiDPI displays.
-2. **Offline Local OCR (`O`):** Extracts text strictly on-device via Windows `Windows.Media.Ocr.OcrEngine` with automatic language detection and instant clipboard copy.
-3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive tokens, emails, or credentials using real Gaussian blur or block pixelation (right-click icon to toggle).
-4. **Apple Liquid Glass Floating Tools:** Minimal L-shaped translucent bars with Pencil (`P`), Line (`L`), Arrow (`A`, Shift 45° snap), Rectangle (`R`), Blur (`B`), Text (`T`), Undo (`Ctrl+Z`), Copy PNG (`Ctrl+C`), and Save PNG (`Ctrl+S`).
-5. **Live Scroll-Wheel Brush Sizing:** Adjusts stroke width (`2–24 px`) or blur radius (`8–36 px`) with a real-time diameter circle at the cursor.
+1. **Instant Capture & Moveable Annotations (`V`):** Press `PrintScreen` (Windows), `Cmd+Shift+6` (macOS), or `captureultra` (Linux) to capture any region, drag/resize/nudge/delete any drawing, or double-click for fullscreen.
+2. **Offline Local OCR (`O` & Right-Click Sub-Region):** Extracts text strictly on-device via `Windows.Media.Ocr` (Windows), Apple Vision (macOS), or Tesseract (Linux), with dynamic "Copy selection" in the transcript dialog.
+3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive data using multi-pass Gaussian blur or pixelation (right-click icon to toggle).
+4. **Apple Liquid Glass Floating Tools:** Minimal translucent L-shaped bars with Select (`V`), Pencil (`P`), Line (`L`), Arrow (`A`, Shift 45°), Rectangle (`R`), Blur (`B`), Text (`T`), Undo (`Ctrl/Cmd+Z`), and unified orange OCR / Copy / Save actions.
+5. **Live Scroll-Wheel Brush Sizing:** Adjusts stroke width (`2–24 px`) or blur radius (`8–36 px`) dynamically at the cursor.
 
 ## Privacy & Security
 
-- The Windows desktop application never phones home, never runs background updaters, and never uploads screenshots anywhere.
-- Early unsigned releases may show a one-time Windows SmartScreen prompt; users can verify `SHA256SUMS.txt` or compile from source in 3 seconds via `native-csharp/build.ps1`.
+- Every desktop build executes strictly offline on your computer with zero telemetry and zero cloud image uploads.
+- Unsigned Windows & macOS releases include `SHA256SUMS.txt` and build scripts (`native-csharp/build.ps1`, `native-macos/build.sh`, `native-linux/build.sh`) so anyone can compile from source.

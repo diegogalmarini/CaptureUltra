@@ -289,6 +289,39 @@ a {
   padding-right: 8px;
 }
 
+.os-pills {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.os-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--body);
+  background: var(--sand);
+  border: 1px solid var(--line);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.os-pill:hover {
+  background: var(--sand-hover);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.os-pill.is-detected {
+  background: var(--accent-soft);
+  border-color: rgba(242, 92, 5, 0.35);
+  color: var(--accent-ink);
+}
+
 .hero-links {
   display: flex;
   justify-content: center;
