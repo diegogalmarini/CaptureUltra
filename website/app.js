@@ -12,7 +12,7 @@ const SITE_CONFIG = {
   SHA256_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt",
   CONTACT_EMAIL: "info@captureultra.com",
   WEB3FORMS_ACCESS_KEY: "c529810a-5bdf-49b1-8f4f-929cba9e440d",
-  STRIPE_SUPPORT_URL: ""
+  STRIPE_SUPPORT_URL: "https://buy.stripe.com/00weVffhHaHC5IU50J3Je00"
 };
 
 const I18N = {
