@@ -598,10 +598,10 @@ namespace CapturUltra
 
             MiniIconButton btnCopy = new MiniIconButton(
                 "copy",
-                Color.FromArgb(37, 99, 235),
+                Color.FromArgb(234, 88, 12),
                 Color.White,
-                Color.FromArgb(34, 37, 99, 235),
-                Color.FromArgb(110, 37, 99, 235));
+                Color.FromArgb(34, 234, 88, 12),
+                Color.FromArgb(115, 234, 88, 12));
             btnCopy.Location = new Point(x, 5);
             btnCopy.Click += delegate { if (CopyRequested != null) CopyRequested(); };
             _tip.SetToolTip(btnCopy, "Copiar al portapapeles (Ctrl+C)");
@@ -610,10 +610,10 @@ namespace CapturUltra
 
             MiniIconButton btnSave = new MiniIconButton(
                 "save",
-                Color.FromArgb(5, 150, 105),
+                Color.FromArgb(234, 88, 12),
                 Color.White,
-                Color.FromArgb(34, 5, 150, 105),
-                Color.FromArgb(110, 5, 150, 105));
+                Color.FromArgb(34, 234, 88, 12),
+                Color.FromArgb(115, 234, 88, 12));
             btnSave.Location = new Point(x, 5);
             btnSave.Click += delegate { if (SaveRequested != null) SaveRequested(); };
             _tip.SetToolTip(btnSave, "Guardar PNG (Ctrl+S)");

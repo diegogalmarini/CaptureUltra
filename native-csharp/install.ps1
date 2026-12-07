@@ -93,7 +93,7 @@ Set-ItemProperty -Path $AumidKey -Name "IconBackgroundColor" -Value "0"
 $UninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CaptureUltra"
 New-Item -Path $UninstallKey -Force | Out-Null
 Set-ItemProperty -Path $UninstallKey -Name "DisplayName" -Value "CaptureUltra"
-Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value "1.0.2"
+Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value "1.0.3"
 Set-ItemProperty -Path $UninstallKey -Name "Publisher" -Value "CaptureUltra"
 Set-ItemProperty -Path $UninstallKey -Name "URLInfoAbout" -Value "https://captureultra.com"
 Set-ItemProperty -Path $UninstallKey -Name "DisplayIcon" -Value $IconLoc
