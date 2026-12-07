@@ -60,7 +60,7 @@ enum OcrEngineLocal {
             cg.setFillColor(c.cgColor)
         }
         cg.fill(CGRect(x: 0, y: 0, width: outW, height: outH))
-        cg.interpolationMode = .high
+        cg.interpolationQuality = .high
         cg.draw(source, in: CGRect(x: pad, y: pad, width: CGFloat(outW) - pad * 2, height: CGFloat(outH) - pad * 2))
         return cg.makeImage() ?? source
     }

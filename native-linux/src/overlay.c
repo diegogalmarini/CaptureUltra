@@ -851,8 +851,10 @@ static gboolean on_motion(GtkWidget *w, GdkEventMotion *ev, gpointer data) {
     } else if (strcmp(st->drag_mode, "move") == 0) {
         int nx = st->orig_selection.x + (x - st->drag_origin.x);
         int ny = st->orig_selection.y + (y - st->drag_origin.y);
-        if (nx < 0) nx = 0; if (nx > st->screen_w - st->orig_selection.width) nx = st->screen_w - st->orig_selection.width;
-        if (ny < 0) ny = 0; if (ny > st->screen_h - st->orig_selection.height) ny = st->screen_h - st->orig_selection.height;
+        if (nx < 0) nx = 0;
+        if (nx > st->screen_w - st->orig_selection.width) nx = st->screen_w - st->orig_selection.width;
+        if (ny < 0) ny = 0;
+        if (ny > st->screen_h - st->orig_selection.height) ny = st->screen_h - st->orig_selection.height;
         st->selection.x = nx; st->selection.y = ny;
         invalidate_blur(st);
     } else if (strcmp(st->drag_mode, "ann_move") == 0 && st->selected && st->orig_snap) {
@@ -890,7 +892,10 @@ static gboolean on_motion(GtkWidget *w, GdkEventMotion *ev, gpointer data) {
     } else if (strcmp(st->drag_mode, "draw") == 0 && st->active) {
         CuPoint cp = clamp_sel(st, x, y);
         if (st->active->kind == TOOL_ARROW || st->active->kind == TOOL_LINE) {
-            if (ev->state & GDK_SHIFT_MASK) cp = clamp_sel(st, snap45(st->drag_origin, cp));
+            if (ev->state & GDK_SHIFT_MASK) {
+                CuPoint sp = snap45(st->drag_origin, cp);
+                cp = clamp_sel(st, sp.x, sp.y);
+            }
             st->active->end = cp;
         } else if (st->active->kind == TOOL_RECT || st->active->kind == TOOL_BLUR) {
             st->active->bounds = cu_normalize_rect(st->drag_origin.x, st->drag_origin.y, cp.x, cp.y);
