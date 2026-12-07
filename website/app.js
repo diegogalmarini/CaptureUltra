@@ -23,10 +23,10 @@ const FEATURE_TABS = {
     {
       title: "Zero bloat, instant cold start",
       body: "Compiled directly with native Windows GDI+ and WinRT APIs. No Electron runtime, no web browser engine, no background updater eating RAM.",
-      b1: "Single 227 KB executable (~15× smaller than typical screenshot apps)",
+      b1: "Single 241 KB executable (~15× smaller than typical screenshot apps)",
       b2: "Global PrintScreen hook + double-click for full screen",
       b3: "Multi-monitor HiDPI crisp scaling built in",
-      metric: "227 KB",
+      metric: "241 KB",
       metricCap: "Total executable footprint on disk",
       shortcut: "PrintScreen / Ctrl+Shift+4"
     },
@@ -65,10 +65,10 @@ const FEATURE_TABS = {
     {
       title: "Cero peso extra, arranque al instante",
       body: "Compilada en C# nativo directo contra GDI+ y WinRT de Windows. Sin Electron, sin navegador oculto ni procesos consumiendo memoria.",
-      b1: "Un solo ejecutable de 227 KB (~15× más ligero que capturadores comunes)",
+      b1: "Un solo ejecutable de 241 KB (~15× más ligero que capturadores comunes)",
       b2: "Atajo global en Imp Pant + doble clic para pantalla completa",
       b3: "Soporte multi-monitor y escalado HiDPI nítido",
-      metric: "227 KB",
+      metric: "241 KB",
       metricCap: "Tamaño total en disco",
       shortcut: "Imp Pant / Ctrl+Shift+4"
     },
@@ -107,7 +107,7 @@ const FEATURE_TABS = {
 
 const I18N = {
   en: {
-    page_title: "CaptureUltra — 227 KB Local Windows Screenshot & Offline OCR Tool",
+    page_title: "CaptureUltra — Free Local Screenshot, Blur & Offline OCR for Windows, macOS & Linux",
     nav_features: "Features",
     nav_compare: "Compare",
     nav_suggest: "Suggestions",
@@ -129,7 +129,7 @@ const I18N = {
     feat_h_1: "Everything you use on PrintScreen,",
     feat_h_2: "under a quarter of a megabyte.",
     feat_sub: "Four focused workflows engineered natively in C# so the overlay opens the instant you press the key.",
-    tab0_name: "227 KB Native Speed",
+    tab0_name: "241 KB Native Speed",
     tab1_name: "Offline Local OCR (O)",
     tab2_name: "Privacy Blur (B)",
     tab3_name: "Liquid Glass & Wheel",
@@ -144,7 +144,7 @@ const I18N = {
     cmp_ocr: "Built-in offline OCR",
     cmp_blur: "Quick privacy blur / pixelate",
     cmp_oss: "Open Source (MIT)",
-    cmp_cu_size: "227 KB",
+    cmp_cu_size: "241 KB",
     cmp_cloud_size: "3–15 MB",
     cmp_heavy_size: "80–200 MB",
     cmp_sn_size: "System app",
@@ -189,7 +189,7 @@ const I18N = {
     faq_h_2: "security transparency.",
     q1_t: "What is the lightest local screenshot tool with offline OCR for Windows?",
     q1_b:
-      "CaptureUltra compiles to a single 227 KB native Windows executable and includes offline local OCR with automatic language detection, Gaussian privacy blur, and global PrintScreen support without cloud uploads.",
+      "CaptureUltra is a free, open-source native app for Windows (a single 241 KB executable), macOS and Linux, with offline local OCR, Gaussian privacy blur, movable annotations and a global capture shortcut without cloud uploads.",
     q2_t: "Does CaptureUltra upload my screenshots or use telemetry?",
     q2_b:
       "Never. Everything in the Windows app runs strictly on your PC: clipboard PNG copies, saved files, blurring, and Windows local OCR. Only this website uses basic privacy-friendly page analytics.",
@@ -199,7 +199,8 @@ const I18N = {
     q4_t: "Does CaptureUltra work on macOS and Linux?",
     q4_b:
       "Yes! Native, free open-source builds are available for Windows 10/11 (C#), macOS 12+ Universal Intel & Apple Silicon (Swift + Apple Vision OCR), and Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).",
-    footer_note: "Built by Diego Galmarini · MIT License · captureultra.com",
+    footer_by: "Built by",
+    footer_rest: "MIT License · captureultra.com",
     modal_title: "Downloading CaptureUltra for Windows",
     modal_intro: "Your ~230 KB ZIP (Instalar-CaptureUltra.cmd + portable CaptureUltra.exe) should start downloading now. You can also grab the standalone EXE or verify SHA-256:",
     modal_s1: "Unzip the folder and double-click Instalar-CaptureUltra.cmd (adds Start Menu + auto-start), or run CaptureUltra.exe directly.",
@@ -211,7 +212,7 @@ const I18N = {
     modal_close: "Close"
   },
   es: {
-    page_title: "CaptureUltra — Capturas locales y OCR offline en 227 KB",
+    page_title: "CaptureUltra — Capturas locales, difuminado y OCR offline para Windows, macOS y Linux",
     nav_features: "Funciones",
     nav_compare: "Comparativa",
     nav_suggest: "Sugerencias",
@@ -233,7 +234,7 @@ const I18N = {
     feat_h_1: "Todo lo que usas al pulsar Imp Pant,",
     feat_h_2: "en menos de un cuarto de megabyte.",
     feat_sub: "Cuatro flujos directos programados en C# nativo para abrir al instante en cuanto pulsas la tecla.",
-    tab0_name: "227 KB nativos",
+    tab0_name: "241 KB nativos",
     tab1_name: "OCR local offline (O)",
     tab2_name: "Difuminado privado (B)",
     tab3_name: "Liquid Glass y rueda",
@@ -248,7 +249,7 @@ const I18N = {
     cmp_ocr: "OCR local sin internet",
     cmp_blur: "Difuminado / pixelado rápido",
     cmp_oss: "Código abierto (MIT)",
-    cmp_cu_size: "227 KB",
+    cmp_cu_size: "241 KB",
     cmp_cloud_size: "3–15 MB",
     cmp_heavy_size: "80–200 MB",
     cmp_sn_size: "App del sistema",
@@ -293,7 +294,7 @@ const I18N = {
     faq_h_2: "transparencia total.",
     q1_t: "¿Cuál es el capturador local más ligero con OCR offline para Windows?",
     q1_b:
-      "CaptureUltra se compila en un único ejecutable nativo de 227 KB para Windows 10 y 11, con OCR local automático, difuminado gaussiano y atajo global en Imp Pant sin subir capturas a la nube.",
+      "CaptureUltra es una app nativa, gratuita y de código abierto para Windows (un único ejecutable de 241 KB), macOS y Linux, con OCR local, difuminado gaussiano, anotaciones que se pueden mover y atajo global, sin subir capturas a la nube.",
     q2_t: "¿Sube mis capturas o envía telemetría desde la app?",
     q2_b:
       "Nunca. Toda la aplicación de Windows funciona estrictamente en tu PC: copia PNG, guardado, difuminado y OCR local. Solo esta web usa analítica básica anónima de visitas.",
@@ -303,7 +304,8 @@ const I18N = {
     q4_t: "¿Funciona también en macOS y Linux?",
     q4_b:
       "¡Sí! Ya tienes versiones nativas, ligeras y de código abierto (MIT) para Windows 10/11 (C#), macOS 12+ Universal para Intel y Apple Silicon (Swift + Apple Vision OCR) y Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).",
-    footer_note: "Creado por Diego Galmarini · Licencia MIT · captureultra.com",
+    footer_by: "Creado por",
+    footer_rest: "Licencia MIT · captureultra.com",
     modal_title: "Descargando CaptureUltra para Windows",
     modal_intro: "La descarga del ZIP de ~230 KB (Instalar-CaptureUltra.cmd + CaptureUltra.exe portable) comenzará ahora. También puedes bajar el .exe suelto o comprobar el SHA-256:",
     modal_s1: "Descomprime el ZIP y haz doble clic en Instalar-CaptureUltra.cmd (Menú Inicio + arranque automático), o ejecuta CaptureUltra.exe directo.",

@@ -1079,6 +1079,20 @@ footer {
   color: var(--ink);
 }
 
+.footer-author {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+}
+
+.footer-author:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
