@@ -131,6 +131,42 @@ a {
   color: var(--ink);
 }
 
+.menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 9px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.menu-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--sand);
+}
+
+.menu-btn .icon-close {
+  display: none;
+}
+
+.menu-btn.is-open .icon-open {
+  display: none;
+}
+
+.menu-btn.is-open .icon-close {
+  display: block;
+}
+
+.mobile-nav {
+  display: none;
+}
+
 /* Editorial buttons */
 .btn {
   display: inline-flex;
@@ -1081,6 +1117,32 @@ footer {
   .nav-links {
     display: none;
   }
+  .menu-btn {
+    display: inline-flex;
+  }
+  .mobile-nav.is-open {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px 18px;
+    background: rgba(255, 255, 255, 0.98);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 18px 40px rgba(17, 17, 19, 0.08);
+  }
+  .mobile-nav a:not(.btn) {
+    display: block;
+    padding: 12px 4px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-nav a:not(.btn):last-of-type {
+    border-bottom: 0;
+  }
+  .mobile-nav .mobile-nav-cta {
+    margin-top: 12px;
+    width: 100%;
+  }
   .laptop-base {
     width: 100%;
     margin-left: 0;
@@ -1111,8 +1173,8 @@ footer {
     padding: 0 16px;
   }
   .topbar-inner {
-    padding: 10px 14px;
-    gap: 8px;
+    padding: 10px 12px;
+    gap: 6px;
   }
   .brand {
     font-size: 0.94rem;
@@ -1130,15 +1192,19 @@ footer {
     gap: 6px;
     flex-shrink: 0;
   }
+  .menu-btn {
+    width: 34px;
+    height: 34px;
+  }
   .lang-btn {
     white-space: nowrap;
-    padding: 6px 8px;
-    font-size: 0.74rem;
+    padding: 6px 7px;
+    font-size: 0.72rem;
   }
   .btn-nav {
     white-space: nowrap;
-    padding: 7px 12px;
-    font-size: 0.8rem;
+    padding: 7px 11px;
+    font-size: 0.78rem;
   }
   .hero {
     padding: 38px 0 28px;

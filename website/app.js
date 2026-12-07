@@ -388,15 +388,16 @@ function configureSupportLinks(dict) {
   const hasStripe = typeof SITE_CONFIG.STRIPE_SUPPORT_URL === "string" && SITE_CONFIG.STRIPE_SUPPORT_URL.trim().length > 0;
   const noteEl = document.getElementById("support-note");
   document.querySelectorAll("[data-support-btn]").forEach(function (btn) {
+    const isShort = btn.hasAttribute("data-support-short") || btn.id === "nav-support-btn";
     if (hasStripe) {
       btn.setAttribute("href", SITE_CONFIG.STRIPE_SUPPORT_URL);
       btn.setAttribute("target", "_blank");
       btn.setAttribute("rel", "noopener");
-      btn.textContent = btn.id === "nav-support-btn" ? dict.nav_support : dict.support_btn_ready;
+      btn.textContent = isShort ? dict.nav_support : dict.support_btn_ready;
     } else {
       btn.setAttribute("href", "#support");
       btn.removeAttribute("target");
-      btn.textContent = btn.id === "nav-support-btn" ? dict.nav_support : dict.support_btn_soon;
+      btn.textContent = isShort ? dict.nav_support : dict.support_btn_soon;
     }
   });
   if (noteEl) {
@@ -617,8 +618,42 @@ document.addEventListener("DOMContentLoaded", function () {
       if (ev.target === backdrop) closeDownloadModal();
     });
   }
+  const menuToggle = document.getElementById("menu-toggle");
+  const mobileNav = document.getElementById("mobile-nav");
+  const closeMobileMenu = function () {
+    if (!menuToggle || !mobileNav) return;
+    menuToggle.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    mobileNav.classList.remove("is-open");
+    mobileNav.hidden = true;
+  };
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener("click", function () {
+      const opening = !mobileNav.classList.contains("is-open");
+      menuToggle.classList.toggle("is-open", opening);
+      menuToggle.setAttribute("aria-expanded", opening ? "true" : "false");
+      mobileNav.classList.toggle("is-open", opening);
+      mobileNav.hidden = !opening;
+    });
+    mobileNav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", closeMobileMenu);
+    });
+    document.addEventListener("click", function (ev) {
+      const topbar = document.querySelector(".topbar");
+      if (topbar && !topbar.contains(ev.target)) {
+        closeMobileMenu();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 900) closeMobileMenu();
+    });
+  }
+
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape") closeDownloadModal();
+    if (ev.key === "Escape") {
+      closeDownloadModal();
+      closeMobileMenu();
+    }
   });
 
   hydrateLatestRelease();
