@@ -1,7 +1,7 @@
 // ============================================================
 // CaptureUltra website config (captureultra.com)
 // - Web3Forms key & Stripe tip link are active below.
-// - Paste your GA4 Measurement ID ("G-XXXXXXXXXX") into GA4_MEASUREMENT_ID.
+// - GA4 property "captureultra.com" (account CaptureUltra) is active below.
 // ============================================================
 const SITE_CONFIG = {
   GITHUB_REPO: "diegogalmarini/CaptureUltra",
@@ -15,7 +15,7 @@ const SITE_CONFIG = {
   CONTACT_EMAIL: "info@captureultra.com",
   WEB3FORMS_ACCESS_KEY: "c529810a-5bdf-49b1-8f4f-929cba9e440d",
   STRIPE_SUPPORT_URL: "https://buy.stripe.com/00weVffhHaHC5IU50J3Je00",
-  GA4_MEASUREMENT_ID: ""
+  GA4_MEASUREMENT_ID: "G-RDVX1P9TNQ"
 };
 
 const FEATURE_TABS = {
