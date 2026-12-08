@@ -39,6 +39,7 @@ using System.Reflection;
         "/platform:x64",
         "/optimize+",
         "/utf8output",
+        "/codepage:65001",
         "/out:$OutExe",
         "/win32icon:$IconPath",
         "/win32manifest:$ManifestPath",

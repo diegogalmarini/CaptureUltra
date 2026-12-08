@@ -3,6 +3,7 @@
 #include "renderer.h"
 #include "ocr.h"
 #include "transcription.h"
+#include "i18n.h"
 #include <gdk/gdkkeysyms.h>
 #include <math.h>
 #include <stdlib.h>
@@ -379,17 +380,21 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer data) {
         cairo_rectangle(cr, 0, 0, st->screen_w, st->screen_h);
         cairo_fill(cr);
         const char *msg = st->auto_transcribe
-            ? "Modo OCR: arrastra solo el texto que quieres transcribir · Esc: cancelar"
-            : "Arrastra para seleccionar · Doble clic: pantalla completa · Esc: cancelar";
-        double bw = 540, bh = 36, bx = (st->screen_w - bw) / 2.0, by = 20;
+            ? i18n_t("banner_ocr_start")
+            : i18n_t("banner_drag_hint");
+        cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+        cairo_set_font_size(cr, 13.0);
+        cairo_text_extents_t ext;
+        cairo_text_extents(cr, msg, &ext);
+        double bw = ext.width + 40.0;
+        if (bw < 460.0) bw = 460.0;
+        double bh = 36, bx = (st->screen_w - bw) / 2.0, by = 20;
         if (st->auto_transcribe) cairo_set_source_rgba(cr, 154/255.0, 52/255.0, 18/255.0, 0.94);
         else cairo_set_source_rgba(cr, 24/255.0, 24/255.0, 27/255.0, 0.90);
         cu_cairo_rounded_rect(cr, bx, by, bw, bh, 8.0);
         cairo_fill(cr);
         cairo_set_source_rgb(cr, 1, 1, 1);
-        cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-        cairo_set_font_size(cr, 13.0);
-        cairo_move_to(cr, bx + 20, by + 23);
+        cairo_move_to(cr, bx + (bw - ext.width) / 2.0 - ext.x_bearing, by + 23);
         cairo_show_text(cr, msg);
         return FALSE;
     }
@@ -604,13 +609,13 @@ static void do_save(OverlayState *st) {
     struct tm *tmv = localtime(&now);
     char tbuf[64];
     strftime(tbuf, sizeof(tbuf), "%Y-%m-%d_%H-%M-%S", tmv);
-    snprintf(target, sizeof(target), "%s/Captura_%s.png", st->cfg->save_dir, tbuf);
+    snprintf(target, sizeof(target), "%s/%s_%s.png", st->cfg->save_dir, i18n_t("file_prefix_capture"), tbuf);
 
     if (!st->cfg->quick_save) {
-        GtkWidget *dlg = gtk_file_chooser_dialog_new("Guardar captura PNG", GTK_WINDOW(st->win),
-            GTK_FILE_CHOOSER_ACTION_SAVE, "_Cancelar", GTK_RESPONSE_CANCEL, "_Guardar", GTK_RESPONSE_ACCEPT, NULL);
+        GtkWidget *dlg = gtk_file_chooser_dialog_new(i18n_t("dlg_save_png_title"), GTK_WINDOW(st->win),
+            GTK_FILE_CHOOSER_ACTION_SAVE, i18n_t("gtk_cancel"), GTK_RESPONSE_CANCEL, i18n_t("gtk_save"), GTK_RESPONSE_ACCEPT, NULL);
         char fname[96];
-        snprintf(fname, sizeof(fname), "Captura_%s.png", tbuf);
+        snprintf(fname, sizeof(fname), "%s_%s.png", i18n_t("file_prefix_capture"), tbuf);
         gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dlg), fname);
         if (gtk_dialog_run(GTK_DIALOG(dlg)) != GTK_RESPONSE_ACCEPT) {
             gtk_widget_destroy(dlg);
@@ -1054,7 +1059,7 @@ static void on_win_destroy(GtkWidget *w, gpointer data) {
 void cu_start_capture_session(AppConfig *cfg, bool auto_transcribe, bool keep_alive_on_close) {
     GdkPixbuf *shot = cu_capture_desktop();
     if (!shot) {
-        g_printerr("CaptureUltra: no se pudo capturar pantalla (revisa grim en Wayland o X11).\n");
+        g_printerr("%s", i18n_t("err_capture_failed"));
         return;
     }
     g_last_cfg = cfg;

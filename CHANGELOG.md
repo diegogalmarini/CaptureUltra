@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de CaptureUltra quedan documentados aqui, con el mismo historial disponible en GitHub Releases y en captureultra.com.
 
+## [v1.2.0] - 2026-12-08
+
+- Interfaz nativa en 6 idiomas (Ingles, Espanol, Italiano, Frances, Aleman y Portugues) en Windows, macOS y Linux con deteccion automatica del sistema operativo e ingles por defecto para otros idiomas.
+- Selector manual de idioma integrado en Ajustes de Windows y en la barra de menu de macOS.
+- Etiquetas de teclas localizadas segun idioma en Windows (PrtSc / Imp Pant / Stamp / Impr. ecran / Druck) y pruebas automaticas multiidioma en los 3 sistemas.
+
 ## [v1.1.3] - 2026-12-08
 
 - Correccion en macOS: enderezados verticalmente los 12 iconos vectoriales de herramientas y acciones (Seleccionar, Lapiz, Flecha, Texto T, Deshacer, Copiar y Guardar), compensando las coordenadas invertidas de `NSButton` en AppKit.

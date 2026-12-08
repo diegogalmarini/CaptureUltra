@@ -56,6 +56,7 @@ typedef struct {
     int default_stroke_size;
     char ocr_language[32];
     bool ocr_auto_copy;
+    char ui_language[16];
 } AppConfig;
 
 CuRect cu_normalize_rect(int x1, int y1, int x2, int y2);

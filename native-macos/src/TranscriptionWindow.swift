@@ -8,7 +8,7 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
     private let textView = NSTextView(frame: .zero)
     private let detectedBadge = NSTextField(labelWithString: "")
     private let countLabel = NSTextField(labelWithString: "")
-    private let btnCopy = NSButton(title: "Copiar texto", target: nil, action: nil)
+    private let btnCopy = NSButton(title: I18n.t("btn_copy_text"), target: nil, action: nil)
     private var langTags: [String] = ["auto"]
 
     var onSelectNewRegion: (() -> Void)?
@@ -18,12 +18,12 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
         self.sourceImage = sourceImage
 
         let win = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 760, height: 450),
+            contentRect: NSRect(x: 0, y: 0, width: 800, height: 450),
             styleMask: [.titled, .closable, .resizable],
             backing: .buffered,
             defer: false
         )
-        win.title = "Texto transcrito (OCR local) — CaptureUltra"
+        win.title = I18n.t("ocr_win_title")
         win.appearance = NSAppearance(named: .aqua)
         win.minSize = NSSize(width: 640, height: 360)
         win.center()
@@ -46,7 +46,7 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
         statusBadge.translatesAutoresizingMaskIntoConstraints = false
 
         langPopup.translatesAutoresizingMaskIntoConstraints = false
-        langPopup.addItem(withTitle: "Automático (detectar)")
+        langPopup.addItem(withTitle: I18n.t("ocr_auto_short"))
         for info in OcrEngineLocal.availableLanguages() {
             langPopup.addItem(withTitle: "\(info.name) (\(info.tag))")
             langTags.append(info.tag)
@@ -55,11 +55,11 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
             langPopup.selectItem(at: idx)
         }
 
-        let btnRetry = NSButton(title: "Re-transcribir", target: self, action: #selector(retranscribeClicked))
+        let btnRetry = NSButton(title: I18n.t("btn_retranscribe"), target: self, action: #selector(retranscribeClicked))
         btnRetry.bezelStyle = .rounded
         btnRetry.translatesAutoresizingMaskIntoConstraints = false
 
-        let btnNewZone = NSButton(title: "Otra zona OCR", target: self, action: #selector(newZoneClicked))
+        let btnNewZone = NSButton(title: I18n.t("btn_new_ocr_zone"), target: self, action: #selector(newZoneClicked))
         btnNewZone.bezelStyle = .rounded
         btnNewZone.translatesAutoresizingMaskIntoConstraints = false
 
@@ -82,7 +82,7 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
         countLabel.textColor = .secondaryLabelColor
         countLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        let btnSave = NSButton(title: "Guardar .txt", target: self, action: #selector(saveTxtClicked))
+        let btnSave = NSButton(title: I18n.t("btn_save_txt"), target: self, action: #selector(saveTxtClicked))
         btnSave.bezelStyle = .rounded
         btnSave.translatesAutoresizingMaskIntoConstraints = false
 
@@ -93,7 +93,7 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
         btnCopy.contentTintColor = NSColor(srgbRed: 242/255, green: 92/255, blue: 5/255, alpha: 1)
         btnCopy.translatesAutoresizingMaskIntoConstraints = false
 
-        let btnClose = NSButton(title: "Cerrar", target: self, action: #selector(closeClicked))
+        let btnClose = NSButton(title: I18n.t("btn_close"), target: self, action: #selector(closeClicked))
         btnClose.bezelStyle = .rounded
         btnClose.translatesAutoresizingMaskIntoConstraints = false
 
@@ -141,11 +141,11 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
         let clean = outcome.text.trimmingCharacters(in: .whitespacesAndNewlines)
         textView.string = clean
         if clean.isEmpty {
-            statusBadge.stringValue = " Sin texto detectado "
+            statusBadge.stringValue = I18n.t("ocr_no_text")
             detectedBadge.stringValue = ""
         } else {
-            statusBadge.stringValue = copied ? " Copiado al portapapeles " : " Texto reconocido "
-            let prefix = outcome.autoDetected ? "Detectado" : "Idioma"
+            statusBadge.stringValue = copied ? I18n.t("ocr_copied_badge") : I18n.t("ocr_done_badge")
+            let prefix = outcome.autoDetected ? I18n.t("ocr_detected") : I18n.t("ocr_language")
             detectedBadge.stringValue = "\(prefix): \(outcome.languageName)"
         }
         updateCountsAndButton()
@@ -154,12 +154,12 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
     private func updateCountsAndButton() {
         let txt = textView.string.trimmingCharacters(in: .whitespacesAndNewlines)
         if txt.isEmpty {
-            countLabel.stringValue = "0 palabras · 0 car."
+            countLabel.stringValue = I18n.tf("ocr_counts", 0, 0)
         } else {
             let words = txt.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.count
-            countLabel.stringValue = "\(words) palabras · \(txt.count) car."
+            countLabel.stringValue = I18n.tf("ocr_counts", words, txt.count)
         }
-        btnCopy.title = textView.selectedRange().length > 0 ? "Copiar selección" : "Copiar texto"
+        btnCopy.title = textView.selectedRange().length > 0 ? I18n.t("btn_copy_sel") : I18n.t("btn_copy_text")
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
@@ -199,7 +199,7 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(payload, forType: .string)
         }
-        btnCopy.title = "¡Copiado!"
+        btnCopy.title = I18n.t("btn_copied")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             self?.updateCountsAndButton()
         }
@@ -207,10 +207,10 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
 
     @objc private func saveTxtClicked() {
         let sp = NSSavePanel()
-        sp.title = "Guardar texto transcrito"
+        sp.title = I18n.t("dlg_save_txt_title")
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-        sp.nameFieldStringValue = "Transcripcion_\(df.string(from: Date())).txt"
+        sp.nameFieldStringValue = "\(I18n.t("file_prefix_transcript"))\(df.string(from: Date())).txt"
         sp.directoryURL = URL(fileURLWithPath: config.resolvedSaveDir())
         sp.canCreateDirectories = true
         if sp.runModal() == .OK, let url = sp.url {

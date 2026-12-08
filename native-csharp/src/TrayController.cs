@@ -36,6 +36,7 @@ namespace CapturUltra
         {
             _invoker = new UiDispatcherControl();
             _config = AppConfig.Load();
+            I18n.SetLanguage(_config.ui_language);
 
             _hook = new GlobalHotkeyHook(_invoker);
             _hook.SetHotkeys(_config.ActiveHotkeys());
@@ -71,7 +72,7 @@ namespace CapturUltra
             else if (_config.show_notifications)
             {
                 string hk = HotkeyParser.FormatDisplay(_config.primary_hotkey);
-                _tray.ShowBalloonTip(2500, "CaptureUltra", string.Format("Listo en segundo plano. Pulsa {0} para capturar.", hk), ToolTipIcon.None);
+                _tray.ShowBalloonTip(2500, "CaptureUltra", I18n.Tf("tray_ready", hk), ToolTipIcon.None);
             }
         }
 
@@ -90,31 +91,32 @@ namespace CapturUltra
 
         private void RefreshMenu()
         {
+            I18n.SetLanguage(_config.ui_language);
             _menu.Items.Clear();
-            string ver = string.IsNullOrEmpty(Application.ProductVersion) ? "1.1.3" : Application.ProductVersion;
+            string ver = string.IsNullOrEmpty(Application.ProductVersion) ? "1.2.0" : Application.ProductVersion;
             string hk = HotkeyParser.FormatDisplay(_config.primary_hotkey);
-            string tip = string.Format("CaptureUltra v{0} - Pulsa {1}", ver, hk);
+            string tip = I18n.Tf("tray_tip", ver, hk);
             _tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
 
-            ToolStripMenuItem itemCap = new ToolStripMenuItem(string.Format("Nueva captura ({0})", hk));
+            ToolStripMenuItem itemCap = new ToolStripMenuItem(I18n.Tf("menu_new_capture", hk));
             itemCap.Click += delegate { TriggerCapture(false); };
             _menu.Items.Add(itemCap);
 
-            ToolStripMenuItem itemOcr = new ToolStripMenuItem("Transcribir texto (OCR)");
+            ToolStripMenuItem itemOcr = new ToolStripMenuItem(I18n.T("menu_ocr"));
             itemOcr.Click += delegate { TriggerCapture(true); };
             _menu.Items.Add(itemOcr);
 
-            ToolStripMenuItem itemDir = new ToolStripMenuItem("Abrir carpeta de capturas");
+            ToolStripMenuItem itemDir = new ToolStripMenuItem(I18n.T("menu_open_folder"));
             itemDir.Click += delegate { OpenSaveFolder(); };
             _menu.Items.Add(itemDir);
 
             _menu.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem itemCfg = new ToolStripMenuItem("Configuración y atajos…");
+            ToolStripMenuItem itemCfg = new ToolStripMenuItem(I18n.T("menu_settings"));
             itemCfg.Click += delegate { OpenSettings(); };
             _menu.Items.Add(itemCfg);
 
-            ToolStripMenuItem itemStart = new ToolStripMenuItem("Iniciar con Windows");
+            ToolStripMenuItem itemStart = new ToolStripMenuItem(I18n.T("menu_startup"));
             itemStart.Checked = StartupManager.IsStartupEnabled();
             itemStart.CheckOnClick = true;
             itemStart.CheckedChanged += delegate
@@ -129,7 +131,7 @@ namespace CapturUltra
 
             _menu.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem itemSupport = new ToolStripMenuItem("Apoyar a CaptureUltra \u2665");
+            ToolStripMenuItem itemSupport = new ToolStripMenuItem(I18n.T("menu_support") + " \u2665");
             itemSupport.Click += delegate { OpenSupportLink(); };
             _menu.Items.Add(itemSupport);
 
@@ -137,7 +139,7 @@ namespace CapturUltra
             itemVer.Enabled = false;
             _menu.Items.Add(itemVer);
 
-            ToolStripMenuItem itemQuit = new ToolStripMenuItem("Salir");
+            ToolStripMenuItem itemQuit = new ToolStripMenuItem(I18n.T("menu_quit"));
             itemQuit.Click += delegate { QuitApp(); };
             _menu.Items.Add(itemQuit);
         }
@@ -223,7 +225,7 @@ namespace CapturUltra
             _hook.SetPaused(false);
             if (_config.show_notifications)
             {
-                _tray.ShowBalloonTip(2500, "CaptureUltra", string.Format("Captura copiada al portapapeles ({0}).", dims), ToolTipIcon.None);
+                _tray.ShowBalloonTip(2500, "CaptureUltra", I18n.Tf("notif_copied", dims), ToolTipIcon.None);
             }
         }
 
@@ -232,7 +234,7 @@ namespace CapturUltra
             _hook.SetPaused(false);
             if (_config.show_notifications)
             {
-                _tray.ShowBalloonTip(3000, "CaptureUltra", "PNG guardado en:\n" + path, ToolTipIcon.None);
+                _tray.ShowBalloonTip(3000, "CaptureUltra", I18n.Tf("notif_saved", path), ToolTipIcon.None);
             }
         }
 
@@ -254,8 +256,8 @@ namespace CapturUltra
             if (_config.show_notifications && !string.IsNullOrEmpty(outcome.Text))
             {
                 string msg = copied
-                    ? string.Format("Texto ({0}) copiado al portapapeles.", outcome.LanguageName)
-                    : string.Format("Texto ({0}) transcrito.", outcome.LanguageName);
+                    ? I18n.Tf("notif_ocr_copied", outcome.LanguageName)
+                    : I18n.Tf("notif_ocr_done", outcome.LanguageName);
                 _tray.ShowBalloonTip(2500, "CaptureUltra", msg, ToolTipIcon.None);
             }
 
@@ -273,10 +275,20 @@ namespace CapturUltra
 
         public void OpenSettings()
         {
+            I18n.SetLanguage(_config.ui_language);
+            if (_settingsForm != null && !_settingsForm.IsDisposed && !_settingsForm.Visible)
+            {
+                _settingsForm.Dispose();
+                _settingsForm = null;
+            }
             if (_settingsForm == null || _settingsForm.IsDisposed)
             {
                 _settingsForm = new SettingsForm(_config, _hook);
-                _settingsForm.SettingsApplied += RefreshMenu;
+                _settingsForm.SettingsApplied += delegate
+                {
+                    RefreshMenu();
+                    if (_overlay != null && !_overlay.IsDisposed) _overlay.RefreshLocale();
+                };
             }
             _settingsForm.LoadValues();
             _settingsForm.Show();

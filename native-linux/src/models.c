@@ -184,6 +184,7 @@ void config_init_defaults(AppConfig *cfg) {
     cfg->default_stroke_size = 2;
     snprintf(cfg->ocr_language, sizeof(cfg->ocr_language), "auto");
     cfg->ocr_auto_copy = true;
+    snprintf(cfg->ui_language, sizeof(cfg->ui_language), "auto");
 }
 
 void config_load(AppConfig *cfg) {
@@ -203,6 +204,9 @@ void config_load(AppConfig *cfg) {
         g_free(v);
         v = g_key_file_get_string(kf, "captureultra", "ocr_language", NULL);
         if (v && *v) { snprintf(cfg->ocr_language, sizeof(cfg->ocr_language), "%s", v); }
+        g_free(v);
+        v = g_key_file_get_string(kf, "captureultra", "ui_language", NULL);
+        if (v && *v) { snprintf(cfg->ui_language, sizeof(cfg->ui_language), "%s", v); }
         g_free(v);
         if (g_key_file_has_key(kf, "captureultra", "quick_save", NULL))
             cfg->quick_save = g_key_file_get_boolean(kf, "captureultra", "quick_save", NULL);
@@ -228,6 +232,7 @@ void config_save(const AppConfig *cfg) {
     g_key_file_set_integer(kf, "captureultra", "default_stroke_size", cfg->default_stroke_size);
     g_key_file_set_string(kf, "captureultra", "ocr_language", cfg->ocr_language);
     g_key_file_set_boolean(kf, "captureultra", "ocr_auto_copy", cfg->ocr_auto_copy);
+    g_key_file_set_string(kf, "captureultra", "ui_language", cfg->ui_language);
     g_key_file_save_to_file(kf, path, NULL);
     g_key_file_free(kf);
 }

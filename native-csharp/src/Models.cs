@@ -191,6 +191,7 @@ namespace CapturUltra
         public bool show_notifications { get; set; }
         public string ocr_language { get; set; }
         public bool ocr_auto_copy { get; set; }
+        public string ui_language { get; set; }
 
         public AppConfig()
         {
@@ -205,6 +206,7 @@ namespace CapturUltra
             show_notifications = true;
             ocr_language = "auto";
             ocr_auto_copy = true;
+            ui_language = "auto";
         }
 
         public static string DefaultConfigPath()
@@ -269,6 +271,7 @@ namespace CapturUltra
             if (default_stroke_size < 1) default_stroke_size = 1;
             if (default_stroke_size > 3) default_stroke_size = 3;
             if (string.IsNullOrEmpty(ocr_language)) ocr_language = "auto";
+            if (string.IsNullOrEmpty(ui_language)) ui_language = "auto";
         }
 
         public void Save(string path)

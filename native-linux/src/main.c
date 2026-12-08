@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "models.h"
 #include "overlay.h"
+#include "i18n.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -27,6 +28,7 @@ int main(int argc, char **argv) {
     gtk_init(&argc, &argv);
     AppConfig cfg;
     config_load(&cfg);
+    i18n_set_language(cfg.ui_language);
     cu_start_capture_session(&cfg, auto_ocr, false);
     if (g_list_length(gtk_window_list_toplevels()) > 0) {
         gtk_main();

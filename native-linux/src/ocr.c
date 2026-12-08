@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "ocr.h"
+#include "i18n.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -74,7 +75,7 @@ OcrOutcome ocr_transcribe(GdkPixbuf *pix, const char *language_tag) {
     char *tess_path = g_find_program_in_path("tesseract");
     if (!tess_path) {
         free(out.text);
-        out.text = strdup("Instala tesseract-ocr (sudo apt install tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng) para OCR offline.");
+        out.text = strdup(i18n_t("err_tesseract_missing"));
         return out;
     }
     g_free(tess_path);

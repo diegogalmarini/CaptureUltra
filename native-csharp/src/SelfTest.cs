@@ -372,7 +372,7 @@ namespace CapturUltra
                     if (!isCi)
                     {
                         Assert(started && hook.IsRunning, "GlobalHotkeyHook debe arrancar activo");
-                        Assert(summary.Contains("Imp Pant"), "StatusSummary debe incluir Imp Pant");
+                        Assert(summary.Contains(HotkeyParser.FormatDisplay("PrintScreen")), "StatusSummary debe incluir PrintScreen localizado");
                     }
                     hook.Stop();
                 }
@@ -468,6 +468,23 @@ namespace CapturUltra
                     Assert(tf.VerifyLayoutNoClip(), "TranscriptionForm botones deben caber sin recorte");
                 }
                 log.AppendLine("10b. Translate/Restore + TranscriptionForm HiDPI layout: OK");
+
+                // 11. 6-language UI localization verification
+                string[] uiLangs = new string[] { "en", "es", "it", "fr", "de", "pt" };
+                for (int li = 0; li < uiLangs.Length; li++)
+                {
+                    string lc = uiLangs[li];
+                    I18n.SetLanguage(lc);
+                    Assert(I18n.CurrentLang == lc, "I18n.CurrentLang mismatch: " + lc);
+                    Assert(!string.IsNullOrEmpty(I18n.T("menu_settings")), "Missing menu_settings in " + lc);
+                    Assert(!string.IsNullOrEmpty(I18n.T("btn_save")), "Missing btn_save in " + lc);
+                    using (TranscriptionForm tfLang = new TranscriptionForm(new AppConfig(), null, dummyOutcome, true))
+                    {
+                        Assert(tfLang.VerifyLayoutNoClip(), "TranscriptionForm clip failed for lang " + lc);
+                    }
+                }
+                I18n.SetLanguage("auto");
+                log.AppendLine("11. 6-language I18n + TranscriptionForm HiDPI (en/es/it/fr/de/pt): OK");
 
                 log.AppendLine("ALL_SELFTESTS_PASSED");
                 if (!string.IsNullOrEmpty(reportPath))

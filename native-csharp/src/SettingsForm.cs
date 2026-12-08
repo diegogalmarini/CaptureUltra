@@ -65,14 +65,14 @@ namespace CapturUltra
             {
                 if (_recording)
                 {
-                    Text = "Pulsa tu atajo ahora… (Esc para cancelar)";
+                    Text = I18n.T("rec_press_now");
                     BackColor = Color.FromArgb(255, 237, 213);
                     ForeColor = Color.FromArgb(154, 52, 18);
                     FlatAppearance.BorderColor = Color.FromArgb(242, 92, 5);
                 }
                 else
                 {
-                    Text = string.IsNullOrEmpty(_spec) ? "Sin asignar (clic para grabar)" : HotkeyParser.FormatDisplay(_spec);
+                    Text = string.IsNullOrEmpty(_spec) ? I18n.T("rec_unassigned") : HotkeyParser.FormatDisplay(_spec);
                     BackColor = Color.White;
                     ForeColor = Color.FromArgb(24, 24, 27);
                     FlatAppearance.BorderColor = Color.FromArgb(226, 219, 212);
@@ -145,6 +145,7 @@ namespace CapturUltra
         private CheckBox _quickSaveCb;
         private ComboBox _blurCombo;
         private ComboBox _ocrLangCombo;
+        private ComboBox _uiLangCombo;
         private CheckBox _ocrAutoCopyCb;
         private CheckBox _startupCb;
         private CheckBox _notifCb;
@@ -156,7 +157,7 @@ namespace CapturUltra
             _config = config;
             _hook = hook;
 
-            Text = "Configuración — CaptureUltra";
+            Text = I18n.T("settings_title");
             Icon = Icons.LoadAppIcon();
             BackColor = Color.FromArgb(250, 248, 246);
             ForeColor = Color.FromArgb(24, 24, 27);
@@ -165,7 +166,7 @@ namespace CapturUltra
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(650, 520);
+            ClientSize = new Size(650, 560);
 
             BuildUi();
             LoadValues();
@@ -195,31 +196,32 @@ namespace CapturUltra
             _statusLabel.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             Controls.Add(_statusLabel);
 
-            GroupBox hkGroup = CreateGroup("Atajos de teclado globales", new Rectangle(16, 66, 618, 146));
+            GroupBox hkGroup = CreateGroup(I18n.T("grp_hotkeys"), new Rectangle(16, 66, 618, 146));
             Controls.Add(hkGroup);
 
-            hkGroup.Controls.Add(MakeLabel("Atajo principal:", new Point(14, 28)));
+            hkGroup.Controls.Add(MakeLabel(I18n.T("lbl_primary_hk"), new Point(14, 28)));
             _primaryRec = new HotkeyRecorderButton(false);
             _primaryRec.Bounds = new Rectangle(150, 22, 452, 32);
             _primaryRec.RecordingChanged += OnRecordingChanged;
             hkGroup.Controls.Add(_primaryRec);
 
-            hkGroup.Controls.Add(MakeLabel("Atajo alternativo:", new Point(14, 66)));
+            hkGroup.Controls.Add(MakeLabel(I18n.T("lbl_secondary_hk"), new Point(14, 66)));
             _secondaryRec = new HotkeyRecorderButton(true);
             _secondaryRec.Bounds = new Rectangle(150, 60, 360, 32);
             _secondaryRec.RecordingChanged += OnRecordingChanged;
             hkGroup.Controls.Add(_secondaryRec);
 
-            Button btnClearSec = CreateButton("Limpiar", new Rectangle(518, 60, 84, 32));
+            Button btnClearSec = CreateButton(I18n.T("btn_clear"), new Rectangle(518, 60, 84, 32));
             btnClearSec.Click += delegate { _secondaryRec.Spec = ""; };
             hkGroup.Controls.Add(btnClearSec);
 
-            hkGroup.Controls.Add(MakeLabel("Opciones rápidas:", new Point(14, 104)));
+            hkGroup.Controls.Add(MakeLabel(I18n.T("lbl_quick_presets"), new Point(14, 104)));
+            string prtShort = I18n.T("key_printscreen_short");
             string[,] presets = new string[,] {
-                {"PrintScreen", "Imp Pant"},
+                {"PrintScreen", prtShort},
                 {"Ctrl+Shift+S", "Ctrl+Shift+S"},
                 {"Ctrl+Shift+4", "Ctrl+Shift+4"},
-                {"Alt+PrintScreen", "Alt+Imp Pant"},
+                {"Alt+PrintScreen", "Alt+" + prtShort},
                 {"Ctrl+Alt+A", "Ctrl+Alt+A"}
             };
             int px = 150;
@@ -229,15 +231,19 @@ namespace CapturUltra
                 string lbl = presets[i, 1];
                 Button pb = CreateButton(lbl, new Rectangle(px, 99, 86, 28));
                 pb.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
-                pb.Click += delegate { _primaryRec.Spec = spec; };
+                pb.Tag = spec;
+                pb.Click += delegate(object s, EventArgs ev)
+                {
+                    _primaryRec.Spec = (string)((Button)s).Tag;
+                };
                 hkGroup.Controls.Add(pb);
                 px += 90;
             }
 
-            GroupBox saveGroup = CreateGroup("Guardado, OCR y sistema (100% local)", new Rectangle(16, 224, 618, 226));
+            GroupBox saveGroup = CreateGroup(I18n.T("grp_general"), new Rectangle(16, 224, 618, 264));
             Controls.Add(saveGroup);
 
-            saveGroup.Controls.Add(MakeLabel("Carpeta por defecto:", new Point(14, 28)));
+            saveGroup.Controls.Add(MakeLabel(I18n.T("lbl_save_dir"), new Point(14, 28)));
             _saveDirBox = new TextBox();
             _saveDirBox.Bounds = new Rectangle(190, 25, 320, 26);
             _saveDirBox.BackColor = Color.White;
@@ -245,22 +251,22 @@ namespace CapturUltra
             _saveDirBox.BorderStyle = BorderStyle.FixedSingle;
             saveGroup.Controls.Add(_saveDirBox);
 
-            Button btnBrowse = CreateButton("Elegir…", new Rectangle(518, 23, 84, 29));
+            Button btnBrowse = CreateButton(I18n.T("btn_browse"), new Rectangle(518, 23, 84, 29));
             btnBrowse.Click += delegate { BrowseFolder(); };
             saveGroup.Controls.Add(btnBrowse);
 
-            _quickSaveCb = MakeCheck("Guardado rápido sin diálogo de archivo (en la carpeta elegida)", new Point(190, 56));
+            _quickSaveCb = MakeCheck(I18n.T("cb_quick_save"), new Point(190, 56));
             saveGroup.Controls.Add(_quickSaveCb);
 
-            saveGroup.Controls.Add(MakeLabel("Modo de privacidad:", new Point(14, 88)));
+            saveGroup.Controls.Add(MakeLabel(I18n.T("lbl_blur_mode"), new Point(14, 88)));
             _blurCombo = MakeCombo(new Rectangle(190, 84, 412, 26));
-            _blurCombo.Items.Add(new ComboPair { Value = "gaussian", Label = "Difuminado gaussiano" });
-            _blurCombo.Items.Add(new ComboPair { Value = "pixelate", Label = "Pixelado por bloques" });
+            _blurCombo.Items.Add(new ComboPair { Value = "gaussian", Label = I18n.T("blur_gaussian") });
+            _blurCombo.Items.Add(new ComboPair { Value = "pixelate", Label = I18n.T("blur_pixelate") });
             saveGroup.Controls.Add(_blurCombo);
 
-            saveGroup.Controls.Add(MakeLabel("Idioma OCR:", new Point(14, 120)));
+            saveGroup.Controls.Add(MakeLabel(I18n.T("lbl_ocr_lang"), new Point(14, 120)));
             _ocrLangCombo = MakeCombo(new Rectangle(190, 116, 412, 26));
-            _ocrLangCombo.Items.Add(new ComboPair { Value = "auto", Label = "Automático (detectar idioma)" });
+            _ocrLangCombo.Items.Add(new ComboPair { Value = "auto", Label = I18n.T("ocr_auto_detect") });
             List<OcrLanguageInfo> langs = OcrEngineLocal.GetAvailableLanguages();
             for (int i = 0; i < langs.Count; i++)
             {
@@ -272,18 +278,29 @@ namespace CapturUltra
             }
             saveGroup.Controls.Add(_ocrLangCombo);
 
-            _ocrAutoCopyCb = MakeCheck("Copiar automáticamente el texto al transcribir", new Point(190, 148));
-            _startupCb = MakeCheck("Ejecutar CaptureUltra automáticamente al iniciar Windows", new Point(190, 172));
-            _notifCb = MakeCheck("Mostrar aviso en bandeja al copiar o guardar PNG", new Point(190, 196));
+            saveGroup.Controls.Add(MakeLabel(I18n.T("lbl_app_lang"), new Point(14, 152)));
+            _uiLangCombo = MakeCombo(new Rectangle(190, 148, 412, 26));
+            _uiLangCombo.Items.Add(new ComboPair { Value = "auto", Label = I18n.T("lang_auto_system") });
+            _uiLangCombo.Items.Add(new ComboPair { Value = "en", Label = "English" });
+            _uiLangCombo.Items.Add(new ComboPair { Value = "es", Label = "Español" });
+            _uiLangCombo.Items.Add(new ComboPair { Value = "it", Label = "Italiano" });
+            _uiLangCombo.Items.Add(new ComboPair { Value = "fr", Label = "Français" });
+            _uiLangCombo.Items.Add(new ComboPair { Value = "de", Label = "Deutsch" });
+            _uiLangCombo.Items.Add(new ComboPair { Value = "pt", Label = "Português" });
+            saveGroup.Controls.Add(_uiLangCombo);
+
+            _ocrAutoCopyCb = MakeCheck(I18n.T("cb_ocr_auto_copy"), new Point(190, 182));
+            _startupCb = MakeCheck(I18n.T("cb_startup"), new Point(190, 206));
+            _notifCb = MakeCheck(I18n.T("cb_notifications"), new Point(190, 230));
             saveGroup.Controls.Add(_ocrAutoCopyCb);
             saveGroup.Controls.Add(_startupCb);
             saveGroup.Controls.Add(_notifCb);
 
-            Button btnCancel = CreateButton("Cancelar", new Rectangle(386, 468, 100, 34));
+            Button btnCancel = CreateButton(I18n.T("btn_cancel"), new Rectangle(340, 504, 110, 34));
             btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
             Controls.Add(btnCancel);
 
-            Button btnSave = CreateButton("Guardar configuración", new Rectangle(494, 468, 140, 34));
+            Button btnSave = CreateButton(I18n.T("btn_save"), new Rectangle(458, 504, 176, 34));
             btnSave.BackColor = Color.FromArgb(242, 92, 5);
             btnSave.ForeColor = Color.White;
             btnSave.FlatAppearance.BorderColor = Color.FromArgb(194, 65, 12);
@@ -363,15 +380,16 @@ namespace CapturUltra
             _quickSaveCb.Checked = _config.quick_save;
             SelectComboValue(_blurCombo, _config.default_blur_mode);
             SelectComboValue(_ocrLangCombo, _config.ocr_language);
+            SelectComboValue(_uiLangCombo, _config.ui_language);
             _ocrAutoCopyCb.Checked = _config.ocr_auto_copy;
             _startupCb.Checked = StartupManager.IsStartupEnabled();
             _notifCb.Checked = _config.show_notifications;
 
             bool hookOk = _hook != null && _hook.IsRunning;
-            string detail = (_hook != null && !string.IsNullOrEmpty(_hook.StatusSummary)) ? _hook.StatusSummary : "sin atajos";
+            string detail = (_hook != null && !string.IsNullOrEmpty(_hook.StatusSummary)) ? _hook.StatusSummary : I18n.T("hk_none");
             _statusLabel.Text = hookOk
-                ? string.Format("Teclado global activo: {0}", detail)
-                : "Estado del teclado global: Inactivo — usa el icono de bandeja o revisa permisos.";
+                ? I18n.Tf("hk_status_active", detail)
+                : I18n.T("hk_status_inactive");
             _statusLabel.ForeColor = hookOk ? Color.FromArgb(5, 150, 105) : Color.FromArgb(220, 38, 38);
         }
 
@@ -393,7 +411,7 @@ namespace CapturUltra
         {
             using (FolderBrowserDialog fbd = new FolderBrowserDialog())
             {
-                fbd.Description = "Seleccionar carpeta de capturas";
+                fbd.Description = I18n.T("dlg_select_folder");
                 if (Directory.Exists(_saveDirBox.Text)) fbd.SelectedPath = _saveDirBox.Text;
                 if (fbd.ShowDialog(this) == DialogResult.OK)
                 {
@@ -407,7 +425,7 @@ namespace CapturUltra
             string primary = _primaryRec.Spec;
             if (string.IsNullOrEmpty(primary))
             {
-                MessageBox.Show(this, "Debes asignar al menos un atajo principal.", "CaptureUltra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, I18n.T("err_primary_required"), "CaptureUltra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             string secondary = _secondaryRec.Spec;
@@ -421,9 +439,12 @@ namespace CapturUltra
             if (bp != null) _config.default_blur_mode = bp.Value;
             ComboPair op = _ocrLangCombo.SelectedItem as ComboPair;
             if (op != null) _config.ocr_language = op.Value;
+            ComboPair lp = _uiLangCombo.SelectedItem as ComboPair;
+            if (lp != null) _config.ui_language = lp.Value;
             _config.ocr_auto_copy = _ocrAutoCopyCb.Checked;
             _config.show_notifications = _notifCb.Checked;
             _config.Save();
+            I18n.SetLanguage(_config.ui_language);
 
             try
             {
@@ -431,7 +452,7 @@ namespace CapturUltra
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo actualizar el inicio con Windows:\n" + ex.Message, "CaptureUltra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, I18n.Tf("err_startup_failed", ex.Message), "CaptureUltra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
             if (_hook != null)

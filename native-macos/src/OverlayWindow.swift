@@ -281,7 +281,10 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     private var toolButtons: [ToolKind: ToolGlyphButton] = [:]
     private let colorSwatchBtn = NSButton(frame: NSRect(x: 10, y: 0, width: 24, height: 24))
     private var undoBtn: ToolGlyphButton!
+    private var ocrBtn: ToolGlyphButton!
+    private var copyBtn: ToolGlyphButton!
     private var saveBtn: ToolGlyphButton!
+    private var closeBtn: ToolGlyphButton!
     private var gaussBtn: NSButton!
     private var pixelBtn: NSButton!
     private let textInput = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 28))
@@ -316,13 +319,13 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
 
         // Vertical tools bar
         let specs: [(ToolKind, String, String)] = [
-            (.select, "select", "Mover / Seleccionar (V)"),
-            (.freehand, "freehand", "Lápiz (P)"),
-            (.line, "line", "Línea (L) · Shift: 45°"),
-            (.arrow, "arrow", "Flecha (A) · Shift: 45°"),
-            (.rect, "rect", "Rectángulo (R)"),
-            (.blur, "blur", "Difuminar datos privados (B) · Clic derecho: Gauss/Pixel"),
-            (.text, "text", "Texto (T)")
+            (.select, "select", I18n.t("tip_select")),
+            (.freehand, "freehand", I18n.t("tip_freehand")),
+            (.line, "line", I18n.t("tip_line")),
+            (.arrow, "arrow", I18n.t("tip_arrow")),
+            (.rect, "rect", I18n.t("tip_rect")),
+            (.blur, "blur", I18n.t("tip_blur")),
+            (.text, "text", I18n.t("tip_text"))
         ]
         var y: CGFloat = 6
         for (tk, icon, tip) in specs {
@@ -359,14 +362,14 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         colorSwatchBtn.layer?.borderColor = NSColor(white: 0.1, alpha: 0.55).cgColor
         colorSwatchBtn.target = self
         colorSwatchBtn.action = #selector(toggleStylePopover)
-        colorSwatchBtn.toolTip = "Color y modo de difuminado"
+        colorSwatchBtn.toolTip = I18n.t("tip_color")
         toolsBar.addSubview(colorSwatchBtn)
         y += 29
 
         undoBtn = ToolGlyphButton(frame: NSRect(x: 5, y: y, width: 34, height: 34))
         undoBtn.iconName = "undo"
         undoBtn.iconTint = darkInk
-        undoBtn.toolTip = "Deshacer (Cmd+Z)"
+        undoBtn.toolTip = I18n.t("tip_undo")
         undoBtn.target = self
         undoBtn.action = #selector(undoClicked)
         toolsBar.addSubview(undoBtn)
@@ -378,20 +381,20 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
 
         // Horizontal actions bar — all 3 primary action icons unified in CaptureUltra orange!
         var ax: CGFloat = 6
-        let ocrBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
+        ocrBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
         ocrBtn.iconName = "ocr"
         ocrBtn.iconTint = orange
-        ocrBtn.toolTip = "Transcribir selección (O) · Clic derecho: elegir solo una parte"
+        ocrBtn.toolTip = I18n.t("tip_ocr")
         ocrBtn.target = self
         ocrBtn.action = #selector(ocrClicked)
         ocrBtn.onRightClick = { [weak self] in self?.enterOcrSubRegionMode() }
         actionsBar.addSubview(ocrBtn)
         ax += 37
 
-        let copyBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
+        copyBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
         copyBtn.iconName = "copy"
         copyBtn.iconTint = orange
-        copyBtn.toolTip = "Copiar al portapapeles (Cmd+C / Intro)"
+        copyBtn.toolTip = I18n.t("tip_copy")
         copyBtn.target = self
         copyBtn.action = #selector(copyClicked)
         actionsBar.addSubview(copyBtn)
@@ -400,7 +403,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         saveBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
         saveBtn.iconName = "save"
         saveBtn.iconTint = orange
-        saveBtn.toolTip = "Guardar PNG (Cmd+S)"
+        saveBtn.toolTip = I18n.t("tip_save")
         saveBtn.target = self
         saveBtn.action = #selector(saveClicked)
         actionsBar.addSubview(saveBtn)
@@ -411,11 +414,11 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         actionsBar.addSubview(vsep)
         ax += 8
 
-        let closeBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
+        closeBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
         closeBtn.iconName = "close"
         closeBtn.iconTint = NSColor(srgbRed: 220/255, green: 38/255, blue: 38/255, alpha: 1)
         closeBtn.hoverTint = NSColor(srgbRed: 220/255, green: 38/255, blue: 38/255, alpha: 1)
-        closeBtn.toolTip = "Cancelar (Esc)"
+        closeBtn.toolTip = I18n.t("tip_close")
         closeBtn.target = self
         closeBtn.action = #selector(closeClicked)
         actionsBar.addSubview(closeBtn)
@@ -579,6 +582,22 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         colorSwatchBtn.layer?.backgroundColor = Renderer.parseColor(currentColor).cgColor
     }
 
+    func refreshLocale() {
+        toolButtons[.select]?.toolTip = I18n.t("tip_select")
+        toolButtons[.freehand]?.toolTip = I18n.t("tip_freehand")
+        toolButtons[.line]?.toolTip = I18n.t("tip_line")
+        toolButtons[.arrow]?.toolTip = I18n.t("tip_arrow")
+        toolButtons[.rect]?.toolTip = I18n.t("tip_rect")
+        toolButtons[.blur]?.toolTip = I18n.t("tip_blur")
+        toolButtons[.text]?.toolTip = I18n.t("tip_text")
+        colorSwatchBtn.toolTip = I18n.t("tip_color")
+        undoBtn?.toolTip = I18n.t("tip_undo")
+        ocrBtn?.toolTip = I18n.t("tip_ocr")
+        copyBtn?.toolTip = I18n.t("tip_copy")
+        saveBtn?.toolTip = I18n.t("tip_save")
+        closeBtn?.toolTip = I18n.t("tip_close")
+    }
+
     private func setTool(_ tk: ToolKind) {
         if !textInput.isHidden { commitTextInput() }
         currentTool = tk
@@ -728,8 +747,8 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         if !hasSelection || selection.width < 2 || selection.height < 2 {
             bounds.fill()
             drawBanner(autoTranscribe
-                ? "Modo OCR: arrastra solo el texto que quieres transcribir · Esc: cancelar"
-                : "Arrastra para seleccionar · Doble clic: pantalla completa · Esc: cancelar",
+                ? I18n.t("banner_ocr_start")
+                : I18n.t("banner_drag_hint"),
                 highlightOcr: autoTranscribe)
             return
         }
@@ -812,7 +831,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
                 NSColor(srgbRed: 242/255, green: 92/255, blue: 5/255, alpha: 1).setStroke()
                 op.stroke()
             }
-            drawBanner("Modo OCR: arrastra solo el texto que quieres transcribir · Esc: volver", highlightOcr: true)
+            drawBanner(I18n.t("banner_ocr_sub"), highlightOcr: true)
         }
 
         if showWidthPreview {
@@ -1387,14 +1406,14 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         let imgAnns = toImageAnnotations()
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-        let defName = "Captura_\(df.string(from: Date())).png"
+        let defName = "\(I18n.t("file_prefix_capture"))\(df.string(from: Date())).png"
         let dir = config.resolvedSaveDir()
         var targetUrl = URL(fileURLWithPath: dir).appendingPathComponent(defName)
 
         if !config.quickSave {
             hideBars()
             let sp = NSSavePanel()
-            sp.title = "Guardar captura PNG"
+            sp.title = I18n.t("dlg_save_png_title")
             sp.nameFieldStringValue = defName
             sp.directoryURL = URL(fileURLWithPath: dir)
             sp.canCreateDirectories = true
@@ -1449,10 +1468,15 @@ final class OverlayCoordinator {
 
     var isVisible: Bool { return window?.isVisible ?? false }
 
+    func refreshLocale() {
+        canvas?.refreshLocale()
+    }
+
     func showCapture(autoTranscribe: Bool) {
         guard !isVisible else { return }
         guard let cap = Renderer.captureFullDesktop() else { return }
         let cv = canvas ?? OverlayCanvasView(config: config)
+        cv.refreshLocale()
         cv.onFinishedCopy = { [weak self] dims in self?.onFinishedCopy?(dims) }
         cv.onFinishedSave = { [weak self] path in self?.onFinishedSave?(path) }
         cv.onTranscribeRequested = { [weak self] img in self?.onTranscribeRequested?(img) }

@@ -134,6 +134,14 @@ enum SelfTest {
             logLines.append("5. Export PNG: OK")
             try OverlayCoordinator.verifyToolbarLayout()
             logLines.append("6. macOS Liquid Glass & vertical toolbar order: OK")
+            for lc in I18n.supportedCodes {
+                I18n.setLanguage(lc)
+                try assertTrue(I18n.currentLang == lc, "I18n.currentLang mismatch: \(lc)")
+                try assertTrue(!I18n.t("menu_new_capture").isEmpty, "Missing menu_new_capture in \(lc)")
+                try assertTrue(!I18n.t("ocr_win_title").isEmpty, "Missing ocr_win_title in \(lc)")
+            }
+            I18n.setLanguage("auto")
+            logLines.append("7. 6-language I18n (en/es/it/fr/de/pt): OK")
             logLines.append("ALL_SELFTESTS_PASSED")
 
             let out = logLines.joined(separator: "\n") + "\n"

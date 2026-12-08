@@ -204,14 +204,25 @@ namespace CapturUltra
         public static string FormatDisplay(string spec)
         {
             HotkeySpec parsed = Parse(spec);
-            if (parsed == null) return "Sin asignar";
+            if (parsed == null) return I18n.T("key_unassigned");
             string[] tokens = parsed.Canonical.Split('+');
             for (int i = 0; i < tokens.Length; i++)
             {
-                string pretty;
-                if (DisplayMap.TryGetValue(tokens[i], out pretty))
+                string tok = tokens[i];
+                if (tok == "PrintScreen") tokens[i] = I18n.T("key_printscreen");
+                else if (tok == "Delete") tokens[i] = I18n.T("key_delete");
+                else if (tok == "Space") tokens[i] = I18n.T("key_space");
+                else if (tok == "PageUp") tokens[i] = I18n.T("key_pageup");
+                else if (tok == "PageDown") tokens[i] = I18n.T("key_pagedown");
+                else if (tok == "Home") tokens[i] = I18n.T("key_home");
+                else if (tok == "End") tokens[i] = I18n.T("key_end");
+                else
                 {
-                    tokens[i] = pretty;
+                    string pretty;
+                    if (DisplayMap.TryGetValue(tok, out pretty))
+                    {
+                        tokens[i] = pretty;
+                    }
                 }
             }
             return string.Join(" + ", tokens);
@@ -707,7 +718,7 @@ namespace CapturUltra
                 AppLog.Write(string.Format("SetWindowsHookExW fallo (err={0})", err));
                 if (!IsRunning)
                 {
-                    RaiseError(string.Format("No se pudo instalar el hook global de teclado (error Win32 {0}).", err));
+                    RaiseError(I18n.Tf("err_hotkey_hook", err));
                 }
                 return;
             }

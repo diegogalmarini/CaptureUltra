@@ -54,22 +54,28 @@ jobs:
           Copy-Item .\Instalar-CaptureUltra.cmd (Join-Path $stage "Instalar-CaptureUltra.cmd") -Force
           Copy-Item .\Desinstalar-CaptureUltra.cmd (Join-Path $stage "Desinstalar-CaptureUltra.cmd") -Force
 
+          $kb = [math]::Round((Get-Item .\native-csharp\dist\CaptureUltra.exe).Length / 1KB)
           @(
-            "CaptureUltra v$ver for Windows 10/11 (~241 KB Native C#, MIT)",
+            "CaptureUltra v$ver for Windows 10/11 ($kb KB Native C#, MIT)",
             "==========================================================",
             "",
-            "1. INSTALAR EN WINDOWS (Menu Inicio + arranque automatico):",
+            "1. INSTALL ON WINDOWS (Start Menu + autostart) / INSTALAR EN WINDOWS:",
+            "   Double-click Instalar-CaptureUltra.cmd",
             "   Haz doble clic en Instalar-CaptureUltra.cmd",
             "",
-            "2. MODO PORTABLE (sin instalar nada):",
+            "2. PORTABLE MODE (no install) / MODO PORTABLE (sin instalar):",
+            "   Run CaptureUltra.exe directly",
             "   Ejecuta directamente CaptureUltra.exe",
             "",
-            "3. ATAJOS:",
-            "   - Imp Pant (o Ctrl+Shift+4): abrir captura",
-            "   - Doble clic sobre el monitor: seleccionar pantalla completa",
-            "   - V: Mover/seleccionar dibujos | O: OCR offline | B: Difuminado | Rueda: grosor",
+            "3. SHORTCUTS / ATAJOS:",
+            "   - PrintScreen (or Ctrl+Shift+4): start capture",
+            "   - Double-click on monitor: full screen capture",
+            "   - V: Move/select annotations | O: Offline OCR | B: Blur | Mouse wheel: stroke/blur width",
             "",
-            "Web y codigo fuente: https://captureultra.com | https://github.com/diegogalmarini/CaptureUltra"
+            "4. INTERFACE LANGUAGES (6 languages, auto OS detection):",
+            "   English, Spanish, Italian, French, German, Portuguese (changeable in Settings).",
+            "",
+            "Website & source / Web y codigo: https://captureultra.com | https://github.com/diegogalmarini/CaptureUltra"
           ) | Set-Content (Join-Path $stage "LEEME.txt") -Encoding UTF8
 
           New-Item -ItemType Directory -Path .\release-assets -Force | Out-Null
@@ -109,24 +115,26 @@ jobs:
           mkdir -p release-stage-mac release-assets
           cp -R ./native-macos/dist/CaptureUltra.app release-stage-mac/CaptureUltra.app
           cat > release-stage-mac/LEEME-macOS.txt << EOF
-          CaptureUltra v${VER} para macOS (Universal: Intel Mac + Apple Silicon, MIT)
+          CaptureUltra v${VER} for macOS (Universal: Intel Mac + Apple Silicon, MIT)
           =========================================================================
 
-          1. INSTALAR:
+          1. INSTALL / INSTALAR:
+             Drag CaptureUltra.app into your Applications folder.
              Arrastra CaptureUltra.app a tu carpeta Aplicaciones.
 
-          2. PRIMER ARRANQUE (al ser software abierto sin firma anual de 99 USD):
-             - Abre Terminal y ejecuta esta linea tras mover CaptureUltra.app a Aplicaciones:
+          2. FIRST LAUNCH (unsigned open-source app) / PRIMER ARRANQUE:
+             - Open Terminal and run after moving CaptureUltra.app to Applications:
                xattr -cr /Applications/CaptureUltra.app && open /Applications/CaptureUltra.app
-             - O en Ajustes del Sistema -> Privacidad y seguridad -> "Abrir igualmente".
+             - Or System Settings -> Privacy & Security -> "Open Anyway".
 
-          3. PERMISO DE CAPTURA DE PANTALLA:
-             Activa CaptureUltra en:
-             Ajustes del Sistema -> Privacidad y seguridad -> Grabacion de pantalla.
+          3. SCREEN RECORDING PERMISSION / PERMISO DE CAPTURA DE PANTALLA:
+             Enable CaptureUltra in:
+             System Settings -> Privacy & Security -> Screen Recording.
 
-          4. ATAJOS:
-             - Cmd + Shift + 6 (o el icono del pulpo en la barra superior) para capturar.
-             - V: Mover/editar dibujos | O: OCR Apple Vision offline | B: Difuminar | Rueda: grosor.
+          4. SHORTCUTS & LANGUAGES / ATAJOS E IDIOMAS:
+             - Cmd + Shift + 6 (or the octopus menu bar icon) to capture.
+             - V: Move/edit annotations | O: Offline Apple Vision OCR | B: Blur | Scroll wheel: width.
+             - 6 UI languages (EN, ES, IT, FR, DE, PT) with automatic OS detection or menu bar switcher.
 
           Web: https://captureultra.com | GitHub: https://github.com/diegogalmarini/CaptureUltra
           EOF

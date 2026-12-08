@@ -2,6 +2,7 @@
 #include "models.h"
 #include "renderer.h"
 #include "ocr.h"
+#include "i18n.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -121,6 +122,20 @@ int cu_run_selftest(const char *report_path) {
     ann_free(rect);
     ann_free(pblur);
     g_object_unref(sample);
+
+    const char *langs[6] = {"en", "es", "it", "fr", "de", "pt"};
+    for (int i = 0; i < 6; i++) {
+        i18n_set_language(langs[i]);
+        if (strcmp(i18n_current_lang(), langs[i]) != 0) { g_printerr("FAIL i18n lang %s\n", langs[i]); return 1; }
+        const char *t1 = i18n_t("ocr_win_title");
+        const char *t2 = i18n_t("btn_copy_text");
+        if (!t1 || !*t1 || strcmp(t1, "ocr_win_title") == 0 || !t2 || !*t2 || strcmp(t2, "btn_copy_text") == 0) {
+            g_printerr("FAIL i18n key missing %s\n", langs[i]);
+            return 1;
+        }
+    }
+    i18n_set_language("auto");
+    off += snprintf(log + off, sizeof(log) - (size_t)off, "6. 6-language I18n (en/es/it/fr/de/pt): OK\n");
 
     off += snprintf(log + off, sizeof(log) - (size_t)off, "ALL_SELFTESTS_PASSED\n");
     printf("%s", log);

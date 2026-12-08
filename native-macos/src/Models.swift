@@ -154,6 +154,7 @@ struct AppConfig: Codable {
     var defaultStrokeSize: Int
     var ocrLanguage: String
     var ocrAutoCopy: Bool
+    var uiLanguage: String?
 
     init() {
         saveDir = AppConfig.defaultSaveDir()
@@ -164,6 +165,12 @@ struct AppConfig: Codable {
         defaultStrokeSize = 2
         ocrLanguage = "auto"
         ocrAutoCopy = true
+        uiLanguage = "auto"
+    }
+
+    func resolvedUiLanguage() -> String {
+        let trimmed = (uiLanguage ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "auto" : trimmed
     }
 
     static func defaultConfigURL() -> URL {

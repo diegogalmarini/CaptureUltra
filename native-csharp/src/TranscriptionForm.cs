@@ -36,14 +36,14 @@ namespace CapturUltra
             _sourceImage = sourceImage;
 
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = "Texto transcrito (OCR local) — CaptureUltra";
+            Text = I18n.T("ocr_win_title");
             Icon = Icons.LoadAppIcon();
             BackColor = Color.FromArgb(250, 248, 246);
             ForeColor = Color.FromArgb(24, 24, 27);
             Font = new Font("Segoe UI", 9.5f);
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(780, 460);
-            MinimumSize = new Size(700, 400);
+            ClientSize = new Size(840, 460);
+            MinimumSize = new Size(760, 400);
 
             Panel topBar = new Panel();
             topBar.Dock = DockStyle.Top;
@@ -100,12 +100,12 @@ namespace CapturUltra
             _langCombo.Width = 178;
             _langCombo.Margin = new Padding(0, 4, 8, 0);
 
-            _btnRetry = CreateLightButton("Re-transcribir");
+            _btnRetry = CreateLightButton(I18n.T("btn_retranscribe"));
             _btnRetry.Enabled = (_sourceImage != null);
             _btnRetry.Margin = new Padding(0, 2, 6, 0);
             _btnRetry.Click += delegate { Retranscribe(); };
 
-            _btnNewZone = CreateLightButton("Otra zona OCR");
+            _btnNewZone = CreateLightButton(I18n.T("btn_new_ocr_zone"));
             _btnNewZone.Margin = new Padding(0, 2, 0, 0);
             _btnNewZone.Click += delegate
             {
@@ -179,18 +179,18 @@ namespace CapturUltra
             botRight.Margin = new Padding(0);
             botRight.Padding = new Padding(0);
 
-            Button btnSaveTxt = CreateLightButton("Guardar .txt");
+            Button btnSaveTxt = CreateLightButton(I18n.T("btn_save_txt"));
             btnSaveTxt.Margin = new Padding(0, 0, 8, 0);
             btnSaveTxt.Click += delegate { SaveTxt(); };
 
-            _btnCopy = CreateLightButton("Copiar texto");
+            _btnCopy = CreateLightButton(I18n.T("btn_copy_text"));
             _btnCopy.BackColor = Color.FromArgb(242, 92, 5);
             _btnCopy.ForeColor = Color.White;
             _btnCopy.FlatAppearance.BorderColor = Color.FromArgb(194, 65, 12);
             _btnCopy.Margin = new Padding(0, 0, 8, 0);
             _btnCopy.Click += delegate { CopyText(); };
 
-            Button btnClose = CreateLightButton("Cerrar");
+            Button btnClose = CreateLightButton(I18n.T("btn_close"));
             btnClose.Margin = new Padding(0);
             btnClose.Click += delegate { Close(); };
 
@@ -241,13 +241,13 @@ namespace CapturUltra
         private void UpdateCopyButtonLabel()
         {
             if (_btnCopy == null || _editor == null) return;
-            _btnCopy.Text = _editor.SelectionLength > 0 ? "Copiar selección" : "Copiar texto";
+            _btnCopy.Text = _editor.SelectionLength > 0 ? I18n.T("btn_copy_sel") : I18n.T("btn_copy_text");
         }
 
         private void PopulateLanguages()
         {
             _langCombo.Items.Clear();
-            _langCombo.Items.Add(new ComboLangItem { Tag = "auto", Label = "Automático (detectar)" });
+            _langCombo.Items.Add(new ComboLangItem { Tag = "auto", Label = I18n.T("ocr_auto_short") });
             List<OcrLanguageInfo> langs = OcrEngineLocal.GetAvailableLanguages();
             int sel = 0;
             for (int i = 0; i < langs.Count; i++)
@@ -272,16 +272,16 @@ namespace CapturUltra
             _editor.Text = clean;
             if (clean.Length == 0)
             {
-                _statusBadge.Text = "Sin texto detectado";
+                _statusBadge.Text = I18n.T("ocr_no_text");
                 _langDetectedBadge.Visible = false;
             }
             else
             {
-                _statusBadge.Text = copied ? "Copiado al portapapeles" : "Texto reconocido";
+                _statusBadge.Text = copied ? I18n.T("ocr_copied_badge") : I18n.T("ocr_done_badge");
                 string langName = (outcome != null && !string.IsNullOrEmpty(outcome.LanguageName)) ? outcome.LanguageName : "";
                 if (langName.Length > 0)
                 {
-                    string prefix = (outcome != null && outcome.AutoDetected) ? "Detectado" : "Idioma";
+                    string prefix = (outcome != null && outcome.AutoDetected) ? I18n.T("ocr_detected") : I18n.T("ocr_language");
                     _langDetectedBadge.Text = string.Format("{0}: {1}", prefix, langName);
                     _langDetectedBadge.Visible = true;
                 }
@@ -299,11 +299,11 @@ namespace CapturUltra
             string txt = _editor.Text.Trim();
             if (txt.Length == 0)
             {
-                _countLabel.Text = "0 palabras · 0 car.";
+                _countLabel.Text = I18n.Tf("ocr_counts", 0, 0);
                 return;
             }
             string[] words = txt.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
-            _countLabel.Text = string.Format("{0} palabras · {1} car.", words.Length, txt.Length);
+            _countLabel.Text = I18n.Tf("ocr_counts", words.Length, txt.Length);
         }
 
         private void CopyText()
@@ -313,7 +313,7 @@ namespace CapturUltra
             {
                 Clipboard.SetText(payload);
             }
-            _btnCopy.Text = "¡Copiado!";
+            _btnCopy.Text = I18n.T("btn_copied");
             Timer t = new Timer();
             t.Interval = 1300;
             t.Tick += delegate
@@ -331,10 +331,10 @@ namespace CapturUltra
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
-                sfd.Title = "Guardar texto transcrito";
+                sfd.Title = I18n.T("dlg_save_txt_title");
                 sfd.InitialDirectory = dir;
-                sfd.FileName = string.Format("Transcripcion_{0}.txt", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
-                sfd.Filter = "Texto plano (*.txt)|*.txt";
+                sfd.FileName = string.Format("{0}{1}.txt", I18n.T("file_prefix_transcript"), DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
+                sfd.Filter = I18n.T("dlg_save_txt_filter");
                 if (sfd.ShowDialog(this) == DialogResult.OK)
                 {
                     File.WriteAllText(sfd.FileName, _editor.Text, Encoding.UTF8);

@@ -19,6 +19,7 @@ LIBS="$(pkg-config --libs gtk+-3.0 gdk-pixbuf-2.0 cairo) -lm"
 
 gcc -O2 -std=c11 -Wall -Wextra \
   $CFLAGS \
+  "$SCRIPT_DIR/src/i18n.c" \
   "$SCRIPT_DIR/src/models.c" \
   "$SCRIPT_DIR/src/renderer.c" \
   "$SCRIPT_DIR/src/ocr.c" \
@@ -46,22 +47,22 @@ cp "$SCRIPT_DIR/Desinstalar-CaptureUltra.sh" "$STAGE_TAR/Desinstalar-CaptureUltr
 chmod +x "$STAGE_TAR/captureultra" "$STAGE_TAR/Instalar-CaptureUltra.sh" "$STAGE_TAR/Desinstalar-CaptureUltra.sh"
 
 cat > "$STAGE_TAR/LEEME-Linux.txt" << 'EOF'
-CaptureUltra para Linux (X11 y Wayland, MIT)
-=============================================
+CaptureUltra for Linux (X11 & Wayland, MIT)
+============================================
 
-1. INSTALAR (Menu de aplicaciones + comando `captureultra`):
+1. INSTALL / INSTALAR (Application menu + `captureultra` command):
    ./Instalar-CaptureUltra.sh
 
-2. USAR SIN INSTALAR:
+2. PORTABLE / USAR SIN INSTALAR:
    ./captureultra
 
-3. OCR OFFLINE (opcional si no viene instalado):
-   sudo apt install tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
-   (En Wayland instala tambien `grim` y `wl-clipboard`.)
+3. OFFLINE OCR (optional) / OCR OFFLINE:
+   sudo apt install tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa
+   (On Wayland also install `grim` and `wl-clipboard`.)
 
-4. ATAJO DEL SISTEMA:
-   En Configuracion de Ubuntu / GNOME / KDE -> Atajos de teclado:
-   Asigna la tecla ImprPant (Print) al comando: captureultra
+4. SHORTCUT & LANGUAGES / ATAJO E IDIOMAS:
+   In GNOME / KDE Keyboard Shortcuts, map PrintScreen to: captureultra
+   6 UI languages (EN, ES, IT, FR, DE, PT) via OS locale (LANG / LC_MESSAGES).
 
 Web: https://captureultra.com | GitHub: https://github.com/diegogalmarini/CaptureUltra
 EOF
@@ -84,7 +85,12 @@ cat > "$DEB_ROOT/usr/share/applications/captureultra.desktop" << 'EOF'
 [Desktop Entry]
 Type=Application
 Name=CaptureUltra
-Comment=Capturas locales ligeras, difuminado y OCR offline
+Comment=Lightweight local screenshot, privacy blur, and offline OCR
+Comment[es]=Capturas locales ligeras, difuminado y OCR offline
+Comment[it]=Screenshot locali leggeri, sfocatura privacy e OCR offline
+Comment[fr]=Captures locales légères, floutage et OCR hors ligne
+Comment[de]=Leichtgewichtige Screenshots, Unschärfe und Offline-OCR
+Comment[pt]=Capturas locais leves, desfoque de privacidade e OCR offline
 Exec=captureultra
 Icon=captureultra
 Terminal=false

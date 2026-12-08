@@ -17,6 +17,7 @@ rm -rf "$APP_BUNDLE"
 mkdir -p "$MACOS_DIR" "$RES_DIR"
 
 SRC_FILES=(
+  "$SCRIPT_DIR/src/Strings.swift"
   "$SCRIPT_DIR/src/Models.swift"
   "$SCRIPT_DIR/src/Renderer.swift"
   "$SCRIPT_DIR/src/OcrEngine.swift"
@@ -78,10 +79,24 @@ cat > "$CONTENTS/Info.plist" << EOF
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>CaptureUltra necesita capturar la pantalla localmente para anotar, difuminar datos privados y leer texto offline con OCR.</string>
+  <string>CaptureUltra captures your screen locally to annotate, blur private data, and extract text offline with OCR.</string>
 </dict>
 </plist>
 EOF
+
+# Localized InfoPlist.strings for OS Screen Recording prompt (en, es, it, fr, de, pt)
+write_infoplist_lproj() {
+  local code="$1"
+  local desc="$2"
+  mkdir -p "$RES_DIR/${code}.lproj"
+  printf '"NSScreenCaptureUsageDescription" = "%s";\n' "$desc" > "$RES_DIR/${code}.lproj/InfoPlist.strings"
+}
+write_infoplist_lproj "en" "CaptureUltra captures your screen locally to annotate, blur private data, and extract text offline with OCR."
+write_infoplist_lproj "es" "CaptureUltra necesita capturar la pantalla localmente para anotar, difuminar datos privados y leer texto offline con OCR."
+write_infoplist_lproj "it" "CaptureUltra cattura lo schermo localmente per annotare, sfocare dati privati ed estrarre testo offline con OCR."
+write_infoplist_lproj "fr" "CaptureUltra capture l'écran localement pour annoter, flouter des données privées et lire le texte hors ligne par OCR."
+write_infoplist_lproj "de" "CaptureUltra nimmt den Bildschirm lokal auf, um Markierungen hinzuzufügen, Daten unkenntlich zu machen und Text offline per OCR zu lesen."
+write_infoplist_lproj "pt" "O CaptureUltra captura a tela localmente para anotar, desfocar dados privados e extrair texto offline via OCR."
 
 codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null 2>&1 || true
 

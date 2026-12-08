@@ -424,15 +424,15 @@ namespace CapturUltra
 
             ToolKind[] order = new ToolKind[] { ToolKind.Select, ToolKind.Freehand, ToolKind.Line, ToolKind.Arrow, ToolKind.Rect, ToolKind.Blur, ToolKind.Text };
             string[] names = new string[] { "select", "freehand", "line", "arrow", "rect", "blur", "text" };
-            string[] tips = new string[]
+            string[] tipKeys = new string[]
             {
-                "Mover / Seleccionar (V)",
-                "Lápiz (P)",
-                "Línea (L) · Shift: recta o 45°",
-                "Flecha (A) · Shift: recta o 45°",
-                "Rectángulo (R)",
-                "Difuminar datos privados (B) · Clic derecho: Gauss/Pixel",
-                "Texto (T)"
+                "tip_select",
+                "tip_freehand",
+                "tip_line",
+                "tip_arrow",
+                "tip_rect",
+                "tip_blur_mode",
+                "tip_text"
             };
 
             Color fg = Color.FromArgb(24, 24, 27);
@@ -459,7 +459,10 @@ namespace CapturUltra
                         if (BlurModeToggleRequested != null) BlurModeToggleRequested();
                     };
                 }
-                _tip.SetToolTip(btn, tips[i]);
+                string initialTip = (tk == ToolKind.Blur)
+                    ? I18n.Tf("tip_blur_mode", I18n.T("blur_gauss_short"))
+                    : I18n.T(tipKeys[i]);
+                _tip.SetToolTip(btn, initialTip);
                 _toolBtns[tk] = btn;
                 Controls.Add(btn);
                 y += 37;
@@ -481,7 +484,7 @@ namespace CapturUltra
             {
                 if (ColorPickerToggled != null) ColorPickerToggled();
             };
-            _tip.SetToolTip(_colorSwatch, "Color y grosor (o rueda del ratón)");
+            _tip.SetToolTip(_colorSwatch, I18n.T("tip_color"));
             Controls.Add(_colorSwatch);
             y += 29;
 
@@ -491,7 +494,7 @@ namespace CapturUltra
             {
                 if (UndoRequested != null) UndoRequested();
             };
-            _tip.SetToolTip(_btnUndo, "Deshacer (Ctrl+Z)");
+            _tip.SetToolTip(_btnUndo, I18n.T("tip_undo"));
             Controls.Add(_btnUndo);
             y += 40;
 
@@ -552,9 +555,23 @@ namespace CapturUltra
             MiniIconButton btn;
             if (_toolBtns.TryGetValue(ToolKind.Blur, out btn))
             {
-                string label = mode == BlurKind.Gaussian ? "Gaussiano" : "Pixelado";
-                _tip.SetToolTip(btn, string.Format("Difuminar: {0} (B) · Clic derecho para cambiar", label));
+                string label = I18n.T(mode == BlurKind.Gaussian ? "blur_gauss_short" : "blur_pixel_short");
+                _tip.SetToolTip(btn, I18n.Tf("tip_blur_mode", label));
             }
+        }
+
+        public void RefreshTooltips(BlurKind blurMode)
+        {
+            MiniIconButton b;
+            if (_toolBtns.TryGetValue(ToolKind.Select, out b)) _tip.SetToolTip(b, I18n.T("tip_select"));
+            if (_toolBtns.TryGetValue(ToolKind.Freehand, out b)) _tip.SetToolTip(b, I18n.T("tip_freehand"));
+            if (_toolBtns.TryGetValue(ToolKind.Line, out b)) _tip.SetToolTip(b, I18n.T("tip_line"));
+            if (_toolBtns.TryGetValue(ToolKind.Arrow, out b)) _tip.SetToolTip(b, I18n.T("tip_arrow"));
+            if (_toolBtns.TryGetValue(ToolKind.Rect, out b)) _tip.SetToolTip(b, I18n.T("tip_rect"));
+            if (_toolBtns.TryGetValue(ToolKind.Text, out b)) _tip.SetToolTip(b, I18n.T("tip_text"));
+            SetBlurModeTip(blurMode);
+            _tip.SetToolTip(_colorSwatch, I18n.T("tip_color"));
+            _tip.SetToolTip(_btnUndo, I18n.T("tip_undo"));
         }
 
         public void SetHistoryState(bool canUndo)
@@ -571,6 +588,10 @@ namespace CapturUltra
     internal sealed class ActionsHorizontalBar : RoundedGlassBar
     {
         private readonly ToolTip _tip = new ToolTip();
+        private readonly MiniIconButton _btnOcr;
+        private readonly MiniIconButton _btnCopy;
+        private readonly MiniIconButton _btnSave;
+        private readonly MiniIconButton _btnClose;
 
         public event Action TranscribeRequested;
         public event Action TranscribeSubRegionRequested;
@@ -583,41 +604,38 @@ namespace CapturUltra
             Height = 44;
             int x = 6;
 
-            MiniIconButton btnOcr = new MiniIconButton(
+            _btnOcr = new MiniIconButton(
                 "ocr",
                 Color.FromArgb(234, 88, 12),
                 Color.White,
                 Color.FromArgb(34, 234, 88, 12),
                 Color.FromArgb(115, 234, 88, 12));
-            btnOcr.Location = new Point(x, 5);
-            btnOcr.Click += delegate { if (TranscribeRequested != null) TranscribeRequested(); };
-            btnOcr.RightClicked += delegate { if (TranscribeSubRegionRequested != null) TranscribeSubRegionRequested(); };
-            _tip.SetToolTip(btnOcr, "Transcribir selección (O) · Clic derecho: elegir solo una parte");
-            Controls.Add(btnOcr);
+            _btnOcr.Location = new Point(x, 5);
+            _btnOcr.Click += delegate { if (TranscribeRequested != null) TranscribeRequested(); };
+            _btnOcr.RightClicked += delegate { if (TranscribeSubRegionRequested != null) TranscribeSubRegionRequested(); };
+            Controls.Add(_btnOcr);
             x += 37;
 
-            MiniIconButton btnCopy = new MiniIconButton(
+            _btnCopy = new MiniIconButton(
                 "copy",
                 Color.FromArgb(234, 88, 12),
                 Color.White,
                 Color.FromArgb(34, 234, 88, 12),
                 Color.FromArgb(115, 234, 88, 12));
-            btnCopy.Location = new Point(x, 5);
-            btnCopy.Click += delegate { if (CopyRequested != null) CopyRequested(); };
-            _tip.SetToolTip(btnCopy, "Copiar al portapapeles (Ctrl+C)");
-            Controls.Add(btnCopy);
+            _btnCopy.Location = new Point(x, 5);
+            _btnCopy.Click += delegate { if (CopyRequested != null) CopyRequested(); };
+            Controls.Add(_btnCopy);
             x += 37;
 
-            MiniIconButton btnSave = new MiniIconButton(
+            _btnSave = new MiniIconButton(
                 "save",
                 Color.FromArgb(234, 88, 12),
                 Color.White,
                 Color.FromArgb(34, 234, 88, 12),
                 Color.FromArgb(115, 234, 88, 12));
-            btnSave.Location = new Point(x, 5);
-            btnSave.Click += delegate { if (SaveRequested != null) SaveRequested(); };
-            _tip.SetToolTip(btnSave, "Guardar PNG (Ctrl+S)");
-            Controls.Add(btnSave);
+            _btnSave.Location = new Point(x, 5);
+            _btnSave.Click += delegate { if (SaveRequested != null) SaveRequested(); };
+            Controls.Add(_btnSave);
             x += 36;
 
             Panel sep = new Panel();
@@ -626,19 +644,27 @@ namespace CapturUltra
             Controls.Add(sep);
             x += 8;
 
-            MiniIconButton btnClose = new MiniIconButton(
+            _btnClose = new MiniIconButton(
                 "close",
                 Color.FromArgb(220, 38, 38),
                 Color.White,
                 Color.FromArgb(34, 220, 38, 38),
                 Color.FromArgb(110, 220, 38, 38));
-            btnClose.Location = new Point(x, 5);
-            btnClose.Click += delegate { if (CloseRequested != null) CloseRequested(); };
-            _tip.SetToolTip(btnClose, "Cancelar (Esc)");
-            Controls.Add(btnClose);
+            _btnClose.Location = new Point(x, 5);
+            _btnClose.Click += delegate { if (CloseRequested != null) CloseRequested(); };
+            Controls.Add(_btnClose);
             x += 40;
 
             Width = x;
+            RefreshTooltips();
+        }
+
+        public void RefreshTooltips()
+        {
+            _tip.SetToolTip(_btnOcr, I18n.T("tip_ocr"));
+            _tip.SetToolTip(_btnCopy, I18n.T("tip_copy"));
+            _tip.SetToolTip(_btnSave, I18n.T("tip_save"));
+            _tip.SetToolTip(_btnClose, I18n.T("tip_close"));
         }
     }
 }

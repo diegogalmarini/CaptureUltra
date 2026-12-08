@@ -149,7 +149,7 @@ namespace CapturUltra
             _textInput.Visible = false;
             HideBars();
             _toolsBar.SetHistoryState(false);
-            _toolsBar.SetBlurModeTip(_currentBlurMode);
+            RefreshLocale();
             SetTool(ToolKind.Arrow);
 
             Bounds = virtualBounds;
@@ -160,6 +160,12 @@ namespace CapturUltra
             Focus();
             try { SetForegroundWindow(Handle); } catch { }
             Invalidate();
+        }
+
+        public void RefreshLocale()
+        {
+            if (_toolsBar != null) _toolsBar.RefreshTooltips(_currentBlurMode);
+            if (_actionsBar != null) _actionsBar.RefreshTooltips();
         }
 
         private void SetTool(ToolKind tool)
@@ -767,7 +773,7 @@ namespace CapturUltra
                     g.DrawRectangle(dashP, _ocrSubRect);
                 }
             }
-            DrawTopBannerText(g, "Modo OCR: arrastra solo el texto que quieres transcribir · Esc: volver", true);
+            DrawTopBannerText(g, I18n.T("banner_ocr_sub"), true);
         }
 
         private void DrawWidthPreviewCircle(Graphics g, Point center)
@@ -820,8 +826,8 @@ namespace CapturUltra
         private void DrawHintBanner(Graphics g)
         {
             string msg = _autoTranscribe
-                ? "Modo OCR: arrastra solo el texto que quieres transcribir · Esc: cancelar"
-                : "Arrastra para seleccionar · Doble clic: pantalla completa · Esc: cancelar";
+                ? I18n.T("banner_ocr_start")
+                : I18n.T("banner_drag_hint");
             DrawTopBannerText(g, msg, _autoTranscribe);
         }
 
@@ -1608,7 +1614,7 @@ namespace CapturUltra
             Rectangle crop = EffectiveCrop();
             string dir = _config.ResolvedSaveDir();
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-            string defaultName = string.Format("Captura_{0}.png", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
+            string defaultName = string.Format("{0}{1}.png", I18n.T("file_prefix_capture"), DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
             string target = Path.Combine(dir, defaultName);
 
             if (!_config.quick_save)
@@ -1616,10 +1622,10 @@ namespace CapturUltra
                 HideBars();
                 using (SaveFileDialog sfd = new SaveFileDialog())
                 {
-                    sfd.Title = "Guardar captura PNG";
+                    sfd.Title = I18n.T("dlg_save_png_title");
                     sfd.InitialDirectory = dir;
                     sfd.FileName = defaultName;
-                    sfd.Filter = "Imágenes PNG (*.png)|*.png";
+                    sfd.Filter = I18n.T("dlg_save_png_filter");
                     if (sfd.ShowDialog(this) != DialogResult.OK)
                     {
                         PositionBars();
