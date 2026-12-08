@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaptureUltra — Cattura schermo locale, sfocatura e OCR offline per Windows, macOS e Linux</title>
+  <meta name="description" content="Non trovavo lo strumento di cattura perfetto, così ho creato CaptureUltra: app nativa gratuita e open source per Windows, macOS e Linux con sfocatura privacy, annotazioni spostabili, OCR offline e zero upload sul cloud.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://captureultra.com/it/">
+  <link rel="alternate" hreflang="en" href="https://captureultra.com/">
+  <link rel="alternate" hreflang="es" href="https://captureultra.com/es/">
+  <link rel="alternate" hreflang="it" href="https://captureultra.com/it/">
+  <link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/">
+  <link rel="alternate" hreflang="de" href="https://captureultra.com/de/">
+  <link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/">
+  <link rel="alternate" hreflang="x-default" href="https://captureultra.com/">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://captureultra.com/llms.txt">
+  <link rel="alternate" type="text/plain" title="LLMs Full" href="https://captureultra.com/llms-full.txt">
+
+  <meta property="og:site_name" content="CaptureUltra">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="CaptureUltra — Screenshot locali e OCR offline gratis (Windows, macOS, Linux)">
+  <meta property="og:description" content="Premi Stamp, annota con barre Liquid Glass, sfoca i dati sensibili o trascrivi il testo offline con OCR locale. Zero pubblicità, zero cloud.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://captureultra.com/it/">
+  <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CaptureUltra — Screenshot locali e OCR offline gratis (Windows, macOS, Linux)">
+  <meta name="twitter:description" content="Premi Stamp, annota con barre Liquid Glass, sfoca i dati sensibili o trascrivi il testo offline con OCR locale. Zero pubblicità, zero cloud.">
+  <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
+
+  <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=17">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://captureultra.com/#website",
+        "url": "https://captureultra.com/",
+        "name": "CaptureUltra",
+        "inLanguage": [
+          "en",
+          "es",
+          "it",
+          "fr",
+          "de",
+          "pt"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://captureultra.com/#app",
+        "name": "CaptureUltra",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux",
+        "softwareVersion": "1.1.3",
+        "fileSize": "241KB",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://captureultra.com/it/",
+        "inLanguage": "it",
+        "downloadUrl": "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip",
+        "screenshot": [
+          "https://captureultra.com/assets/preview-light.png",
+          "https://captureultra.com/assets/preview-dark.png"
+        ],
+        "description": "Utility gratuita e open source (MIT) per screenshot su Windows (241 KB), macOS Universal (Apple Vision OCR) e Linux (GTK3, Tesseract OCR) con sfocatura gaussiana, annotazioni spostabili e OCR offline.",
+        "author": {
+          "@type": "Person",
+          "name": "Diego Galmarini",
+          "url": "https://www.linkedin.com/in/diegogalmarini",
+          "sameAs": [
+            "https://www.linkedin.com/in/diegogalmarini",
+            "https://github.com/diegogalmarini"
+          ]
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://captureultra.com/it/#faqpage",
+        "inLanguage": "it",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Qual è lo strumento locale più leggero con OCR offline per Windows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CaptureUltra è un'app nativa gratuita e open source per Windows (un singolo eseguibile da 241 KB), macOS e Linux, con OCR locale offline, sfocatura gaussiana, annotazioni spostabili e zero upload sul cloud."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "CaptureUltra carica i miei screenshot o usa telemetria?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Mai. Tutto nell'app desktop funziona rigorosamente offline sul tuo computer: copia PNG, file salvati, sfocatura e OCR locale. Solo questo sito usa statistiche anonime essenziali."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Perché SmartScreen o macOS Gatekeeper possono avvisare al primo avvio?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "I binari open source nuovi senza firma commerciale annuale mostrano una conferma al primo avvio. Puoi verificare SHA256SUMS.txt su GitHub o compilare dal sorgente in pochi secondi."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Funziona anche su macOS e Linux?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sì! Sono disponibili versioni native, gratuite e MIT per Windows 10/11 (C#), macOS 12+ Universal Intel e Apple Silicon (Swift + Apple Vision OCR) e Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR)."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://captureultra.com/it/#howto",
+        "name": "Come acquisire uno screenshot, sfocare dati privati ed estrarre testo offline con CaptureUltra",
+        "inLanguage": "it",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "text": "Premi Stamp (Windows), Cmd+Shift+6 (macOS) o la scorciatoia captureultra (Linux) e seleziona un'area."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "text": "Annota o nascondi email e chiavi private con sfocatura gaussiana o pixelata (tasto B)."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "text": "Premi O per estrarre testo modificabile offline con OCR locale oppure Ctrl+C / Cmd+C per copiare l'immagine."
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <img src="/assets/logo.png" alt="CaptureUltra logo">
+        <span>CaptureUltra</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Funzioni</a>
+        <a href="#compare">Confronto</a>
+        <a href="#suggestions">Suggerimenti</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a id="nav-support-btn" class="nav-text-link" href="#support" data-support-btn data-support-short>Supporta</a>
+        <div class="lang-menu">
+          <button id="lang-toggle" class="lang-btn" type="button" aria-label="Language (IT)" aria-haspopup="true" aria-expanded="false" aria-controls="lang-dropdown">
+            <span>IT</span>
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
+            </svg>
+          </button>
+          <div id="lang-dropdown" class="lang-dropdown" role="menu" hidden>
+            <a href="/" hreflang="en" role="menuitem" data-lang-choice="en"><span>English</span><span class="lang-code">EN</span></a>
+            <a href="/es/" hreflang="es" role="menuitem" data-lang-choice="es"><span>Español</span><span class="lang-code">ES</span></a>
+            <a href="/it/" hreflang="it" role="menuitem" data-lang-choice="it" class="is-active" aria-current="page"><span>Italiano</span><span class="lang-code">IT</span></a>
+            <a href="/fr/" hreflang="fr" role="menuitem" data-lang-choice="fr"><span>Français</span><span class="lang-code">FR</span></a>
+            <a href="/de/" hreflang="de" role="menuitem" data-lang-choice="de"><span>Deutsch</span><span class="lang-code">DE</span></a>
+            <a href="/pt/" hreflang="pt" role="menuitem" data-lang-choice="pt"><span>Português</span><span class="lang-code">PT</span></a>
+          </div>
+        </div>
+        <a class="btn btn-dark btn-nav" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto>Scarica</a>
+        <button id="menu-toggle" class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg class="icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile menu" hidden>
+      <a href="#features">Funzioni</a>
+      <a href="#compare">Confronto</a>
+      <a href="#suggestions">Suggerimenti</a>
+      <a href="#faq">FAQ</a>
+      <a id="mobile-support-btn" href="#support" data-support-btn data-support-short>Supporta</a>
+      <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link>Codice su GitHub</a>
+      <div class="mobile-lang-row" aria-label="Language">
+          <a href="/" hreflang="en" data-lang-choice="en">EN</a>
+          <a href="/es/" hreflang="es" data-lang-choice="es">ES</a>
+          <a href="/it/" hreflang="it" data-lang-choice="it" class="is-active" aria-current="page">IT</a>
+          <a href="/fr/" hreflang="fr" data-lang-choice="fr">FR</a>
+          <a href="/de/" hreflang="de" data-lang-choice="de">DE</a>
+          <a href="/pt/" hreflang="pt" data-lang-choice="pt">PT</a>
+      </div>
+      <a class="btn btn-dark mobile-nav-cta" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto>Scarica per Windows →</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <i class="eyebrow-dot" aria-hidden="true"></i>
+          <span>Windows · macOS · Linux · 100% locale · MIT</span>
+        </div>
+
+        <h1>
+          <span>Non trovavo lo strumento di cattura perfetto,</span>
+          <span class="emphasis">così l'ho creato io.</span>
+        </h1>
+
+        <p class="hero-lead">
+          Premi Stamp, seleziona un'area, annota con barre Liquid Glass, sfoca dati privati o trascrivi testo offline con OCR locale. Zero pubblicità, zero upload sul cloud.
+        </p>
+
+        <div class="os-switch-wrap">
+          <div class="os-switch" role="tablist" aria-label="Select platform">
+            <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M1 2.5L7.3 1.6V7.5H1V2.5ZM8.2 1.5L15 0.5V7.5H8.2V1.5ZM1 8.5H7.3V14.4L1 13.5V8.5ZM8.2 8.5H15V15.5L8.2 14.5V8.5Z"/>
+              </svg>
+              <span>Windows</span>
+            </button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="mac">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M11.6 8.4c0-1.9 1.6-2.9 1.7-3-0.9-1.4-2.4-1.6-2.9-1.6-1.2-0.1-2.4 0.7-3 0.7-0.6 0-1.6-0.7-2.6-0.7-1.4 0-2.6 0.8-3.3 2-1.4 2.5-0.4 6.1 1 8.1 0.7 1 1.5 2.1 2.6 2 1-0.1 1.4-0.7 2.7-0.7 1.3 0 1.6 0.7 2.7 0.7 1.1 0 1.8-1 2.5-2 0.8-1.2 1.1-2.3 1.1-2.4-0.1 0-2.5-1-2.5-3.1zM9.6 2.8c0.6-0.7 1-1.7 0.9-2.7-0.8 0-1.9 0.6-2.5 1.3-0.5 0.6-1 1.6-0.9 2.6 1 0.1 1.9-0.5 2.5-1.2z"/>
+              </svg>
+              <span>macOS</span>
+            </button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="linux">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="1.5" y="2.5" width="13" height="11" rx="2.5"/>
+                <polyline points="4.5 6.5 7 8.5 4.5 10.5"/>
+                <line x1="8.5" y1="10.5" x2="11.5" y2="10.5"/>
+              </svg>
+              <span>Linux</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-cta-pill">
+          <span id="hero-pill-meta" class="hero-pill-meta">Windows 10/11 · 241 KB nativo + ZIP installer</span>
+          <a id="hero-dl-btn" class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto>Scarica per Windows →</a>
+        </div>
+
+        <div class="hero-links">
+          <a id="hero-alt-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe">.exe portatile (241 KB)</a>
+          <span class="hero-sep" aria-hidden="true">·</span>
+          <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link>Codice su GitHub</a>
+          <span class="hero-sep" aria-hidden="true">·</span>
+          <button id="hero-version-btn" class="hero-version-link" type="button" data-open-changelog>
+            <span data-version-label>v1.1.3</span> · <span>Novità</span>
+          </button>
+        </div>
+
+        <div class="stage">
+          <div class="stage-bar">
+            <span class="stage-title">Barre Apple Liquid Glass · Spessore con la rotella · Sfocatura e OCR offline</span>
+            <div class="theme-toggle" role="group" aria-label="Preview background">
+              <button id="btn-light" class="is-active" type="button">Chiaro</button>
+              <button id="btn-dark" type="button">Scuro</button>
+            </div>
+          </div>
+          <div class="laptop" aria-label="CaptureUltra preview">
+            <div class="laptop-lid">
+              <span class="laptop-cam" aria-hidden="true"></span>
+              <div class="laptop-screen">
+                <img id="preview-img" src="/assets/preview-light.png?v=8" alt="CaptureUltra screenshot overlay on desktop">
+              </div>
+            </div>
+            <div class="laptop-base" aria-hidden="true">
+              <span class="laptop-notch"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head-left">
+          <h2>
+            <span>Tutto ciò che usi premendo Stamp,</span>
+            <span class="emphasis">in meno di un quarto di megabyte.</span>
+          </h2>
+          <p>Quattro flussi essenziali sviluppati in codice nativo per aprirsi all'istante.</p>
+        </div>
+
+        <div class="tab-strip" role="tablist">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="0">
+            <span class="tab-num">01</span>
+            <span class="tab-label">241 KB nativi</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="1">
+            <span class="tab-num">02</span>
+            <span class="tab-label">OCR locale offline (O)</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
+            <span class="tab-num">03</span>
+            <span class="tab-label">Sfocatura privacy (B)</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
+            <span class="tab-num">04</span>
+            <span class="tab-label">Liquid Glass e rotella</span>
+          </button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel">
+          <div>
+            <h3 id="tab-title">Zero peso, avvio istantaneo</h3>
+            <p id="tab-body">Compilata direttamente sulle API native di ogni sistema. Nessun runtime Electron, nessun browser nascosto in RAM.</p>
+            <ul class="tab-bullets">
+              <li id="tab-b1">Un solo eseguibile Windows da 241 KB (~15× più leggero delle app comuni)</li>
+              <li id="tab-b2">Scorciatoia globale Stamp / Cmd+Shift+6 + doppio clic per schermo intero</li>
+              <li id="tab-b3">Supporto multi-monitor e scaling HiDPI nitido integrato</li>
+            </ul>
+          </div>
+          <div class="tab-metric-box">
+            <div id="tab-metric" class="tab-metric-val">241 KB</div>
+            <div id="tab-metric-cap" class="tab-metric-caption">Spazio su disco (Windows)</div>
+            <span id="tab-shortcut" class="tab-shortcut-line">Stamp / Cmd+Shift+6</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="container">
+        <div class="section-head-left">
+          <h2>
+            <span>Progettato per essere leggero,</span>
+            <span class="emphasis">confronto diretto.</span>
+          </h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Caratteristica</th>
+                <th class="col-cu">CaptureUltra</th>
+                <th>App su cloud / con annunci</th>
+                <th>Suite pesanti (80–200 MB)</th>
+                <th>Strumento base di sistema</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dimensione app</td>
+                <td class="col-cu">241 KB</td>
+                <td>3–15 MB</td>
+                <td>80–200 MB</td>
+                <td>App di sistema</td>
+              </tr>
+              <tr>
+                <td>100% locale (zero cloud e annunci)</td>
+                <td class="col-cu">Sì</td>
+                <td>No</td>
+                <td>Sì</td>
+                <td>Sì</td>
+              </tr>
+              <tr>
+                <td>OCR offline integrato</td>
+                <td class="col-cu">Sì</td>
+                <td>No</td>
+                <td>Sì</td>
+                <td>Sì</td>
+              </tr>
+              <tr>
+                <td>Sfocatura / pixelatura rapida</td>
+                <td class="col-cu">Sì</td>
+                <td>No</td>
+                <td>Sì</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Open Source (MIT)</td>
+                <td class="col-cu">Sì</td>
+                <td>No</td>
+                <td>Sì</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="suggestions">
+      <div class="container">
+        <div class="section-head-left">
+          <h2>
+            <span>Sviluppato in aperto,</span>
+            <span class="emphasis">dimmi cosa aggiungere dopo.</span>
+          </h2>
+        </div>
+
+        <div class="suggest-grid">
+          <article class="story-card">
+            <div class="story-scene" aria-hidden="true">
+              <div class="code-window">
+                <div class="code-head">
+                  <span class="code-dots"><i></i><i></i><i></i></span>
+                  <span class="code-file">CaptureUltra.cs · 241 KB</span>
+                </div>
+                <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
+<span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
+Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+<span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
+Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
+              </div>
+              <div class="story-badge-row">
+                <img class="story-badge-logo" src="/assets/logo.png" alt="">
+                <div class="story-badge-meta">
+                  <strong>CaptureUltra</strong>
+                  <span>Windows · macOS · Linux · MIT</span>
+                </div>
+                <span class="story-badge-pill">100% local</span>
+              </div>
+            </div>
+            <h3>Perché ho creato CaptureUltra</h3>
+            <p>Cercavo un'app di screenshot che si aprisse all'istante con Stamp, stesse sotto i 250 KB, sfocasse dati sensibili in un attimo, copiasse testo offline con OCR e non caricasse nulla online. Nulla univa tutto questo senza peso o pubblicità, così l'ho scritta da zero.</p>
+            <div class="roadmap-label">Prossime novità</div>
+            <div class="roadmap-pills">
+              <span class="roadmap-pill">macOS Universal (Swift + Vision OCR) — Pronto</span>
+              <span class="roadmap-pill">Linux X11/Wayland (GTK3 + Tesseract) — Pronto</span>
+              <span class="roadmap-pill">Passaggi numerati (1-2-3)</span>
+              <span class="roadmap-pill">Timer di cattura ritardato</span>
+            </div>
+          </article>
+
+          <article class="suggest-card">
+            <h3>Invia un suggerimento</h3>
+            <p class="suggest-sub">Richiede 10 secondi. Arriva direttamente alla casella di CaptureUltra.</p>
+
+            <form id="suggest-form" class="suggest-form" novalidate>
+              <input class="hp-field" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off">
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="sug-type">Argomento</label>
+                  <select id="sug-type" name="topic">
+                    <option value="idea">Nuova idea o funzione</option>
+                    <option value="bug">Segnala un errore</option>
+                    <option value="platform">Richiesta macOS / Linux</option>
+                    <option value="other">Altro</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="sug-email">La tua email (opzionale)</label>
+                  <input id="sug-email" name="email" type="email" placeholder="Solo se desideri una risposta">
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="sug-msg">Il tuo suggerimento</label>
+                <textarea id="sug-msg" name="message" required placeholder="Esempio: Mi piacerebbe avere timbri numerati (1, 2, 3) o timer da 3 secondi..."></textarea>
+              </div>
+
+              <div id="sug-status" class="form-status" role="status" aria-live="polite"></div>
+
+              <div class="form-footer">
+                <span class="form-direct">
+                  <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Suggestion">Oppure scrivi a info@captureultra.com</a>
+                </span>
+                <button id="sug-submit" class="btn btn-dark" type="submit">Invia suggerimento</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="support">
+      <div class="container">
+        <div class="support-card">
+          <img src="/assets/logo.png" alt="CaptureUltra octopus logo">
+          <div>
+            <h2>Aiuta a mantenere CaptureUltra gratuito e indipendente</h2>
+            <p>Nessuna pubblicità, nessun tracciamento nell'app e nessun abbonamento. Se CaptureUltra ti fa risparmiare tempo ogni giorno, puoi offrire un caffè allo sviluppatore con Stripe.</p>
+          </div>
+          <div class="support-actions">
+            <a class="btn btn-accent" href="#support" data-support-btn>Supporta il creatore</a>
+            <span id="support-note" class="support-note">Contributo unico Stripe (carta, Apple Pay, Google Pay)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head-left">
+          <h2>
+            <span>Risposte rapide e</span>
+            <span class="emphasis">trasparenza totale.</span>
+          </h2>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-item">
+            <h3>Qual è lo strumento locale più leggero con OCR offline per Windows?</h3>
+            <p>CaptureUltra è un'app nativa gratuita e open source per Windows (un singolo eseguibile da 241 KB), macOS e Linux, con OCR locale offline, sfocatura gaussiana, annotazioni spostabili e zero upload sul cloud.</p>
+          </article>
+          <article class="faq-item">
+            <h3>CaptureUltra carica i miei screenshot o usa telemetria?</h3>
+            <p>Mai. Tutto nell'app desktop funziona rigorosamente offline sul tuo computer: copia PNG, file salvati, sfocatura e OCR locale. Solo questo sito usa statistiche anonime essenziali.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Perché SmartScreen o macOS Gatekeeper possono avvisare al primo avvio?</h3>
+            <p>I binari open source nuovi senza firma commerciale annuale mostrano una conferma al primo avvio. Puoi verificare SHA256SUMS.txt su GitHub o compilare dal sorgente in pochi secondi.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Funziona anche su macOS e Linux?</h3>
+            <p>Sì! Sono disponibili versioni native, gratuite e MIT per Windows 10/11 (C#), macOS 12+ Universal Intel e Apple Silicon (Swift + Apple Vision OCR) e Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="footer-note"><span>Creato da</span> <a class="footer-author" href="https://www.linkedin.com/in/diegogalmarini" target="_blank" rel="noopener">Diego Galmarini</a> · <span>Licenza MIT · captureultra.com</span></span>
+      <div class="footer-links">
+        <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Contact">info@captureultra.com</a>
+        <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link>GitHub</a>
+        <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener">Releases</a>
+        <button class="footer-version-link" type="button" data-open-changelog>
+          <span data-version-label>v1.1.3</span> · <span>Novità</span>
+        </button>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="#support">Supporta</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="download-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+    <div class="modal">
+      <div class="modal-top">
+        <h3 class="modal-title">
+          <img src="/assets/logo.png" alt="">
+          <span id="modal-title-text">Download di CaptureUltra per Windows</span>
+          <span class="modal-ver-badge" data-version-label>v1.1.3</span>
+        </h3>
+        <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="modal-intro-text">Il download dello ZIP (Instalar-CaptureUltra.cmd + CaptureUltra.exe portatile) inizierà ora. Altri pacchetti e checksum:</p>
+      <ol class="modal-steps">
+        <li id="modal-step-1">Estrai lo ZIP e fai doppio clic su Instalar-CaptureUltra.cmd (Menu Start + avvio automatico) oppure avvia CaptureUltra.exe direttamente.</li>
+        <li id="modal-step-2">Se appare SmartScreen su una build senza firma commerciale, clicca 'Ulteriori informazioni' → 'Esegui comunque' o controlla SHA256SUMS.txt.</li>
+        <li id="modal-step-3">Premi Stamp quando vuoi. Trascina un'area, disegna o sfoca, premi O per OCR o Ctrl+C per copiare.</li>
+      </ol>
+      <div class="modal-box">
+        <a id="modal-exe-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe">Scarica .exe portatile</a> ·
+        <a id="modal-mac-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-macOS-Universal.zip">macOS (.zip)</a> ·
+        <a id="modal-linux-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.deb">Linux (.deb)</a> ·
+        <a id="modal-sha-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener">Verifica SHA-256</a> ·
+        <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener">Tutte le release</a>
+      </div>
+      <div class="modal-actions">
+        <a class="btn btn-accent" href="#support" data-support-btn>Supporta il creatore</a>
+        <button id="modal-close-footer" class="btn btn-ghost" type="button">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title-text">
+    <div class="modal modal-changelog">
+      <div class="modal-top">
+        <h3 class="modal-title">
+          <img src="/assets/logo.png" alt="">
+          <span id="changelog-title-text">Cronologia versioni</span>
+          <span class="modal-ver-badge" data-version-label>v1.1.3</span>
+        </h3>
+        <button id="changelog-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="changelog-sub">Cosa cambia in ogni versione per Windows, macOS e Linux:</p>
+      <div id="changelog-list" class="changelog-list"></div>
+      <div class="modal-actions">
+        <a class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener">Vedi tutto su GitHub →</a>
+        <button id="changelog-close-footer" class="btn btn-ghost" type="button">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/i18n-runtime.js?v=17"></script>
+  <script src="/app.js?v=17"></script>
+</body>
+</html>

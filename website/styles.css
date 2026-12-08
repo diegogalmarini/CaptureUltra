@@ -115,12 +115,19 @@ a {
   color: var(--ink);
 }
 
+.lang-menu {
+  position: relative;
+}
+
 .lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--body);
   border-radius: 9px;
-  padding: 6px 10px;
+  padding: 6px 9px;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -129,6 +136,54 @@ a {
 .lang-btn:hover {
   border-color: var(--line-strong);
   color: var(--ink);
+}
+
+.lang-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 158px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(17, 17, 19, 0.14);
+  padding: 5px;
+  display: none;
+  flex-direction: column;
+  z-index: 60;
+}
+
+.lang-dropdown.is-open {
+  display: flex;
+}
+
+.lang-dropdown a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--body);
+}
+
+.lang-dropdown a:hover {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.lang-dropdown a.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.lang-dropdown .lang-code {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.75;
 }
 
 .menu-btn {
@@ -1316,6 +1371,30 @@ footer {
   .mobile-nav .mobile-nav-cta {
     margin-top: 12px;
     width: 100%;
+  }
+  .mobile-lang-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 2px 2px;
+  }
+  .mobile-nav .mobile-lang-row a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--body);
+    background: var(--sand);
+  }
+  .mobile-nav .mobile-lang-row a.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
   }
   .laptop-base {
     width: 100%;

@@ -1,9 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://captureultra.com/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://captureultra.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://captureultra.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://captureultra.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://captureultra.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://captureultra.com/"/>
+  </url>
+  <url>
+    <loc>https://captureultra.com/es/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://captureultra.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://captureultra.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://captureultra.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://captureultra.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://captureultra.com/"/>
+  </url>
+  <url>
+    <loc>https://captureultra.com/it/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://captureultra.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://captureultra.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://captureultra.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://captureultra.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://captureultra.com/"/>
+  </url>
+  <url>
+    <loc>https://captureultra.com/fr/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://captureultra.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://captureultra.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://captureultra.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://captureultra.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://captureultra.com/"/>
+  </url>
+  <url>
+    <loc>https://captureultra.com/de/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://captureultra.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://captureultra.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://captureultra.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://captureultra.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://captureultra.com/"/>
+  </url>
+  <url>
+    <loc>https://captureultra.com/pt/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://captureultra.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://captureultra.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://captureultra.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://captureultra.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://captureultra.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://captureultra.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://captureultra.com/"/>
   </url>
 </urlset>

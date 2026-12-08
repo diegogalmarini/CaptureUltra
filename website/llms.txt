@@ -1,27 +1,26 @@
 # CaptureUltra
 
-> CaptureUltra is a free, MIT-licensed cross-platform native desktop screenshot, annotation, privacy-blur, and offline OCR utility for Windows 10/11 (C# ~241 KB), macOS 12+ Universal (Swift + Apple Vision OCR), and Linux X11/Wayland (C11 + GTK3 + Tesseract OCR). Zero ads, zero tracking, and zero cloud uploads.
+> CaptureUltra is a free, MIT-licensed cross-platform native desktop screenshot, annotation, privacy-blur, and offline OCR utility for Windows 10/11 (241 KB C#), macOS 12+ Universal (Swift + Apple Vision OCR, 1.58 MB), and Linux X11/Wayland (C11 + GTK3 + Tesseract OCR, 157 KB). Zero ads, zero tracking, zero cloud uploads.
 
-## Quick Facts
+## Official Links & Downloads (v1.1.3)
 
-- **Website:** https://captureultra.com
-- **Source Code:** https://github.com/diegogalmarini/CaptureUltra
-- **Windows ZIP / EXE:** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip · `CaptureUltra.exe`
-- **macOS Universal ZIP (Intel & Apple Silicon):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-macOS-Universal.zip
-- **Linux (.deb / .tar.gz):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.deb · `CaptureUltra-Linux-x64.tar.gz`
+- **Website (EN):** https://captureultra.com/
+- **Spanish:** https://captureultra.com/es/
+- **Italian:** https://captureultra.com/it/
+- **French:** https://captureultra.com/fr/
+- **German:** https://captureultra.com/de/
+- **Portuguese:** https://captureultra.com/pt/
+- **Complete Technical Reference (for AI assistants):** https://captureultra.com/llms-full.txt
+- **Source Code (MIT):** https://github.com/diegogalmarini/CaptureUltra
+- **Windows ZIP & EXE (v1.1.3):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip · `CaptureUltra-v1.1.3.exe`
+- **macOS Universal ZIP (Intel & Apple Silicon, v1.1.3):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-macOS-Universal.zip
+- **Linux (.deb / .tar.gz, v1.1.3):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.deb · `CaptureUltra-v1.1.3-Linux-x64.tar.gz`
 - **SHA-256 Checksums:** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt
-- **License:** MIT Open Source
-- **Creator:** Diego Galmarini (`info@captureultra.com`)
+- **Creator:** Diego Galmarini (`info@captureultra.com`, https://www.linkedin.com/in/diegogalmarini)
 
-## Key Capabilities
+## Core Capabilities
 
-1. **Instant Capture & Moveable Annotations (`V`):** Press `PrintScreen` (Windows), `Cmd+Shift+6` (macOS), or `captureultra` (Linux) to capture any region, drag/resize/nudge/delete any drawing, or double-click for fullscreen.
-2. **Offline Local OCR (`O` & Right-Click Sub-Region):** Extracts text strictly on-device via `Windows.Media.Ocr` (Windows), Apple Vision (macOS), or Tesseract (Linux), with dynamic "Copy selection" in the transcript dialog.
-3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive data using multi-pass Gaussian blur or pixelation (right-click icon to toggle).
-4. **Apple Liquid Glass Floating Tools:** Minimal translucent L-shaped bars with Select (`V`), Pencil (`P`), Line (`L`), Arrow (`A`, Shift 45°), Rectangle (`R`), Blur (`B`), Text (`T`), Undo (`Ctrl/Cmd+Z`), and unified orange OCR / Copy / Save actions.
-5. **Live Scroll-Wheel Brush Sizing:** Adjusts stroke width (`2–24 px`) or blur radius (`8–36 px`) dynamically at the cursor.
-
-## Privacy & Security
-
-- Every desktop build executes strictly offline on your computer with zero telemetry and zero cloud image uploads.
-- Unsigned Windows & macOS releases include `SHA256SUMS.txt` and build scripts (`native-csharp/build.ps1`, `native-macos/build.sh`, `native-linux/build.sh`) so anyone can compile from source.
+1. **Instant Capture & Moveable Annotations (`V`):** Global hotkey (`PrintScreen` or `Ctrl+Shift+4` on Windows, `Cmd+Shift+6` on macOS, `captureultra` on Linux), drag any region, double-click for fullscreen, or select/move/resize/edit/delete existing drawings.
+2. **Offline Local OCR (`O` & Right-Click Sub-Region):** Extracts editable text strictly on-device via `Windows.Media.Ocr`, Apple Vision (`VNRecognizeTextRequest`), or Tesseract OCR with dynamic "Copy selection" in the transcript dialog.
+3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive tokens, emails, and credentials locally using multi-pass Gaussian blur or block pixelation (right-click icon to toggle).
+4. **Live Scroll-Wheel Sizing & Liquid Glass UI:** Minimal translucent L-shaped floating bars stay outside your screenshot while rolling the mouse wheel adjusts stroke width (`2-24 px`) or blur radius (`8-36 px`).
