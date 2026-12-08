@@ -7,6 +7,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlay: OverlayCoordinator!
     private var transcriptionWin: TranscriptionWindowController?
     private var hotKeyRef: EventHotKeyRef?
+    private var appVersion: String {
+        return Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.2"
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -53,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } else {
                 btn.title = "CU"
             }
-            btn.toolTip = "CaptureUltra — Cmd+Shift+6 para capturar"
+            btn.toolTip = "CaptureUltra v\(appVersion) · Cmd+Shift+6 para capturar"
         }
 
         let menu = NSMenu()
@@ -64,6 +67,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(NSMenuItem(title: "Permiso de Grabación de Pantalla…", action: #selector(menuPermissions), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Apoyar a CaptureUltra ♥", action: #selector(menuSupport), keyEquivalent: ""))
+        let verItem = NSMenuItem(title: "CaptureUltra v\(appVersion)", action: nil, keyEquivalent: "")
+        verItem.isEnabled = false
+        menu.addItem(verItem)
         menu.addItem(NSMenuItem(title: "Salir", action: #selector(menuQuit), keyEquivalent: "q"))
         for item in menu.items { item.target = self }
         statusItem.menu = menu

@@ -4,12 +4,13 @@
 // - GA4 property "captureultra.com" (account CaptureUltra) is active below.
 // ============================================================
 const SITE_CONFIG = {
+  VERSION: "1.1.2",
   GITHUB_REPO: "diegogalmarini/CaptureUltra",
-  DOWNLOAD_EXE_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra.exe",
-  DOWNLOAD_ZIP_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Windows-x64.zip",
-  DOWNLOAD_MAC_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-macOS-Universal.zip",
-  DOWNLOAD_LINUX_DEB_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.deb",
-  DOWNLOAD_LINUX_TAR_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-Linux-x64.tar.gz",
+  DOWNLOAD_EXE_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2.exe",
+  DOWNLOAD_ZIP_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-Windows-x64.zip",
+  DOWNLOAD_MAC_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-macOS-Universal.zip",
+  DOWNLOAD_LINUX_DEB_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-Linux-x64.deb",
+  DOWNLOAD_LINUX_TAR_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-Linux-x64.tar.gz",
   RELEASES_URL: "https://github.com/diegogalmarini/CaptureUltra/releases",
   SHA256_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt",
   CONTACT_EMAIL: "info@captureultra.com",
@@ -17,6 +18,79 @@ const SITE_CONFIG = {
   STRIPE_SUPPORT_URL: "https://buy.stripe.com/00weVffhHaHC5IU50J3Je00",
   GA4_MEASUREMENT_ID: "G-RDVX1P9TNQ"
 };
+
+const CHANGELOG_ENTRIES = [
+  {
+    version: "v1.1.2",
+    date: "2026-12-08",
+    en: [
+      "Versioned download filenames across Windows, macOS, and Linux (CaptureUltra-v1.1.2-*).",
+      "Visible app version inside the tray/menu bar, on captureultra.com, and in the download modal.",
+      "Built-in release notes viewer here and automatic changelog publishing on GitHub Releases."
+    ],
+    es: [
+      "Archivos de descarga con número de versión en Windows, macOS y Linux (CaptureUltra-v1.1.2-*).",
+      "Versión visible dentro de la app (bandeja de Windows y barra superior de macOS), en captureultra.com y en el aviso de descarga.",
+      "Historial de cambios visible desde la web y publicado automáticamente en cada release de GitHub."
+    ]
+  },
+  {
+    version: "v1.1.1",
+    date: "2026-12-08",
+    en: [
+      "macOS fix: bright frosted Liquid Glass floating bars (.popover + .aqua + warm frost backdrop) so bottom orange icons stay sharp.",
+      "macOS fix: corrected top-down vertical toolbar order (Select at top, Undo at bottom) and light-mode OCR window.",
+      "Documented one-line Terminal launch helper (xattr -cr) in LEEME-macOS.txt."
+    ],
+    es: [
+      "Corrección en macOS: barras flotantes con fondo Liquid Glass claro real para ver nítidos los iconos naranjas inferiores.",
+      "Corrección en macOS: orden vertical correcto de la barra derecha (Seleccionar arriba, Deshacer abajo) y ventana OCR clara.",
+      "Comando rápido de apertura (xattr -cr) añadido a LEEME-macOS.txt."
+    ]
+  },
+  {
+    version: "v1.1.0",
+    date: "2026-12-07",
+    en: [
+      "Native multi-platform launch for Windows 10/11 (241 KB C#), macOS 12+ Universal (Swift + Apple Vision OCR), and Linux x64 X11/Wayland (GTK3 + Tesseract)."
+    ],
+    es: [
+      "Lanzamiento nativo para los tres sistemas: Windows 10/11 (241 KB C#), macOS 12+ Universal (Swift + Apple Vision OCR) y Linux x64 X11/Wayland (GTK3 + Tesseract)."
+    ]
+  },
+  {
+    version: "v1.0.3",
+    date: "2026-12-07",
+    en: [
+      "Unified OCR, Copy, and Save action icons in crisp CaptureUltra orange over Liquid Glass."
+    ],
+    es: [
+      "Iconos principales de acción (OCR, Copiar y Guardar) unificados en naranja CaptureUltra sobre Liquid Glass."
+    ]
+  },
+  {
+    version: "v1.0.2",
+    date: "2026-12-07",
+    en: [
+      "Select/Move tool (V) to drag, resize, edit text on double-click, or delete any drawn annotation.",
+      "Right-click OCR sub-region mode (Shift+O), 2x local OCR upscaling, and HiDPI copy-selection transcription window."
+    ],
+    es: [
+      "Herramienta Mover/Seleccionar (V) para mover, redimensionar, editar texto con doble clic o borrar dibujos.",
+      "Subzona OCR con clic derecho (Shift+O), escalado 2x en OCR local y ventana HiDPI con botón dinámico Copiar selección."
+    ]
+  },
+  {
+    version: "v1.0.0",
+    date: "2026-12-07",
+    en: [
+      "First native Windows release (241 KB C#): global PrintScreen shortcut, Gaussian & pixelate privacy blur, offline Windows OCR, and live scroll-wheel stroke sizing."
+    ],
+    es: [
+      "Primera versión nativa para Windows (241 KB C#): atajo global Imp Pant, difuminado gaussiano y pixelado en local, OCR offline y rueda de ratón para grosor en vivo."
+    ]
+  }
+];
 
 const FEATURE_TABS = {
   en: [
@@ -209,7 +283,11 @@ const I18N = {
     modal_exe: "Standalone portable .exe",
     modal_releases: "All releases",
     modal_sha: "Check SHA-256",
-    modal_close: "Close"
+    modal_close: "Close",
+    link_changelog: "What's new",
+    cl_title: "Release notes",
+    cl_sub: "What changed in each version across Windows, macOS, and Linux:",
+    cl_github_all: "View all on GitHub →"
   },
   es: {
     page_title: "CaptureUltra — Capturas locales, difuminado y OCR offline para Windows, macOS y Linux",
@@ -314,7 +392,11 @@ const I18N = {
     modal_exe: "Descargar .exe portable",
     modal_releases: "Ver releases",
     modal_sha: "Ver SHA-256",
-    modal_close: "Cerrar"
+    modal_close: "Cerrar",
+    link_changelog: "Novedades",
+    cl_title: "Historial de versiones",
+    cl_sub: "Qué mejora en cada versión de Windows, macOS y Linux:",
+    cl_github_all: "Ver todo en GitHub →"
   }
 };
 
@@ -387,6 +469,58 @@ function applyLang(lang) {
   }
   renderFeatureTab(lang, activeFeatureTab);
   configureSupportLinks(dict);
+  renderChangelogList(lang);
+}
+
+function applyVersionLabels(ver) {
+  const clean = String(ver || SITE_CONFIG.VERSION || "1.1.2").replace(/^v/i, "");
+  SITE_CONFIG.VERSION = clean;
+  document.querySelectorAll("[data-version-label]").forEach(function (el) {
+    el.textContent = "v" + clean;
+  });
+}
+
+function renderChangelogList(lang) {
+  const listEl = document.getElementById("changelog-list");
+  if (!listEl) return;
+  const active = lang === "es" ? "es" : "en";
+  listEl.innerHTML = "";
+  CHANGELOG_ENTRIES.forEach(function (entry) {
+    const card = document.createElement("div");
+    card.className = "changelog-entry";
+    const row = document.createElement("div");
+    row.className = "changelog-ver-row";
+    const verEl = document.createElement("span");
+    verEl.className = "changelog-ver";
+    verEl.textContent = entry.version;
+    const dateEl = document.createElement("span");
+    dateEl.className = "changelog-date";
+    dateEl.textContent = entry.date;
+    row.appendChild(verEl);
+    row.appendChild(dateEl);
+    const ul = document.createElement("ul");
+    ul.className = "changelog-items";
+    (entry[active] || entry.en).forEach(function (line) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ul.appendChild(li);
+    });
+    card.appendChild(row);
+    card.appendChild(ul);
+    listEl.appendChild(card);
+  });
+}
+
+function openChangelogModal() {
+  renderChangelogList(currentLang());
+  const modal = document.getElementById("changelog-modal");
+  if (modal) modal.classList.add("is-open");
+  trackEvent("open_changelog", { version: SITE_CONFIG.VERSION });
+}
+
+function closeChangelogModal() {
+  const modal = document.getElementById("changelog-modal");
+  if (modal) modal.classList.remove("is-open");
 }
 
 function configureSupportLinks(dict) {
@@ -504,8 +638,8 @@ function openDownloadModal(osKey) {
       ? "Descomprime el ZIP y arrastra CaptureUltra.app a tu carpeta Aplicaciones."
       : "Unzip and drag CaptureUltra.app into your Applications folder.";
     if (s2) s2.textContent = lang === "es"
-      ? "Al ser software abierto sin firma anual de Apple (99 $/año), haz clic derecho → Abrir (o Ajustes → Privacidad y seguridad → 'Abrir igualmente') y activa Grabación de pantalla."
-      : "Since it's unsigned OSS (no $99/yr Apple fee), right-click → Open (or Settings → Privacy & Security → 'Open Anyway') and allow Screen Recording.";
+      ? "Al ser software abierto sin firma anual de Apple (99 $/año), ejecuta en Terminal: xattr -cr /Applications/CaptureUltra.app && open /Applications/CaptureUltra.app (o ve a Ajustes → Privacidad y seguridad → 'Abrir igualmente') y activa Grabación de pantalla."
+      : "Since it's unsigned OSS (no $99/yr Apple fee), run in Terminal: xattr -cr /Applications/CaptureUltra.app && open /Applications/CaptureUltra.app (or Settings → Privacy & Security → 'Open Anyway') and allow Screen Recording.";
     if (s3) s3.textContent = lang === "es"
       ? "Pulsa Cmd + Shift + 6 (o el pulpo en la barra superior). V mueve dibujos; O ejecuta OCR."
       : "Press Cmd + Shift + 6 (or the octopus in your menu bar). V moves drawings; O runs OCR.";
@@ -636,6 +770,9 @@ async function hydrateLatestRelease() {
     });
     if (!res.ok) return;
     const data = await res.json();
+    if (data && data.tag_name) {
+      applyVersionLabels(data.tag_name);
+    }
     const assets = Array.isArray(data.assets) ? data.assets : [];
     const exeAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".exe"); });
     const winZipAsset = assets.find(function (a) { return a.name && a.name.toLowerCase().indexOf("windows") >= 0 && a.name.toLowerCase().endsWith(".zip"); });
@@ -665,6 +802,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let activeLang = currentLang();
   let selectedOs = detectVisitorOs();
   applyLang(activeLang);
+  applyVersionLabels(SITE_CONFIG.VERSION);
   applyOsCopy(activeLang, selectedOs);
 
   const langBtn = document.getElementById("lang-toggle");
@@ -756,6 +894,19 @@ document.addEventListener("DOMContentLoaded", function () {
       if (ev.target === backdrop) closeDownloadModal();
     });
   }
+  const clCloseBtn = document.getElementById("changelog-close-btn");
+  const clCloseFooter = document.getElementById("changelog-close-footer");
+  const clBackdrop = document.getElementById("changelog-modal");
+  if (clCloseBtn) clCloseBtn.addEventListener("click", closeChangelogModal);
+  if (clCloseFooter) clCloseFooter.addEventListener("click", closeChangelogModal);
+  if (clBackdrop) {
+    clBackdrop.addEventListener("click", function (ev) {
+      if (ev.target === clBackdrop) closeChangelogModal();
+    });
+  }
+  document.querySelectorAll("[data-open-changelog]").forEach(function (btn) {
+    btn.addEventListener("click", openChangelogModal);
+  });
   const menuToggle = document.getElementById("menu-toggle");
   const mobileNav = document.getElementById("mobile-nav");
   const closeMobileMenu = function () {
@@ -790,6 +941,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
       closeDownloadModal();
+      closeChangelogModal();
       closeMobileMenu();
     }
   });

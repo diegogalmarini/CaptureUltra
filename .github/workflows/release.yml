@@ -40,6 +40,7 @@ jobs:
       - name: Package Windows ZIP
         shell: pwsh
         run: |
+          $ver = if ($env:GITHUB_REF_NAME -match '^v(.+)$') { $matches[1] } else { (Get-Content .\VERSION -Raw).Trim() }
           $stage = Join-Path $PWD "release-stage"
           $sub = Join-Path $stage "native-csharp"
           New-Item -ItemType Directory -Path $sub -Force | Out-Null
@@ -54,8 +55,8 @@ jobs:
           Copy-Item .\Desinstalar-CaptureUltra.cmd (Join-Path $stage "Desinstalar-CaptureUltra.cmd") -Force
 
           @(
-            "CaptureUltra for Windows 10/11 (~240 KB Native C#, MIT)",
-            "======================================================",
+            "CaptureUltra v$ver for Windows 10/11 (~241 KB Native C#, MIT)",
+            "==========================================================",
             "",
             "1. INSTALAR EN WINDOWS (Menu Inicio + arranque automatico):",
             "   Haz doble clic en Instalar-CaptureUltra.cmd",
@@ -72,16 +73,16 @@ jobs:
           ) | Set-Content (Join-Path $stage "LEEME.txt") -Encoding UTF8
 
           New-Item -ItemType Directory -Path .\release-assets -Force | Out-Null
-          Copy-Item .\native-csharp\dist\CaptureUltra.exe .\release-assets\CaptureUltra.exe -Force
-          Compress-Archive -Path "$stage\*" -DestinationPath .\release-assets\CaptureUltra-Windows-x64.zip -Force
+          Copy-Item .\native-csharp\dist\CaptureUltra.exe ".\release-assets\CaptureUltra-v$ver.exe" -Force
+          Compress-Archive -Path "$stage\*" -DestinationPath ".\release-assets\CaptureUltra-v$ver-Windows-x64.zip" -Force
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: windows-assets
           path: |
-            release-assets/CaptureUltra.exe
-            release-assets/CaptureUltra-Windows-x64.zip
+            release-assets/CaptureUltra-v*.exe
+            release-assets/CaptureUltra-v*-Windows-x64.zip
 
   build-macos:
     runs-on: macos-latest
@@ -101,11 +102,15 @@ jobs:
 
       - name: Package macOS Universal ZIP
         run: |
+          VER="$(tr -d '[:space:]' < ./VERSION)"
+          case "${GITHUB_REF_NAME:-}" in
+            v*) VER="${GITHUB_REF_NAME#v}" ;;
+          esac
           mkdir -p release-stage-mac release-assets
           cp -R ./native-macos/dist/CaptureUltra.app release-stage-mac/CaptureUltra.app
-          cat > release-stage-mac/LEEME-macOS.txt << 'EOF'
-          CaptureUltra para macOS (Universal: Intel Mac + Apple Silicon, MIT)
-          ===================================================================
+          cat > release-stage-mac/LEEME-macOS.txt << EOF
+          CaptureUltra v${VER} para macOS (Universal: Intel Mac + Apple Silicon, MIT)
+          =========================================================================
 
           1. INSTALAR:
              Arrastra CaptureUltra.app a tu carpeta Aplicaciones.
@@ -125,14 +130,14 @@ jobs:
 
           Web: https://captureultra.com | GitHub: https://github.com/diegogalmarini/CaptureUltra
           EOF
-          ditto -c -k --sequesterRsrc --keepParent release-stage-mac/CaptureUltra.app ./release-assets/CaptureUltra-macOS-Universal.zip
-          zip -j ./release-assets/CaptureUltra-macOS-Universal.zip release-stage-mac/LEEME-macOS.txt
+          ditto -c -k --sequesterRsrc --keepParent release-stage-mac/CaptureUltra.app "./release-assets/CaptureUltra-v${VER}-macOS-Universal.zip"
+          zip -j "./release-assets/CaptureUltra-v${VER}-macOS-Universal.zip" release-stage-mac/LEEME-macOS.txt
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: macos-assets
-          path: release-assets/CaptureUltra-macOS-Universal.zip
+          path: release-assets/CaptureUltra-v*-macOS-Universal.zip
 
   build-linux:
     runs-on: ubuntu-latest
@@ -155,42 +160,57 @@ jobs:
           fi
           cat ./native-linux/selftest_report.txt
           mkdir -p release-assets
-          cp ./native-linux/dist/CaptureUltra-Linux-x64.deb ./release-assets/CaptureUltra-Linux-x64.deb
-          cp ./native-linux/dist/CaptureUltra-Linux-x64.tar.gz ./release-assets/CaptureUltra-Linux-x64.tar.gz
+          cp ./native-linux/dist/CaptureUltra-v*-Linux-x64.deb ./release-assets/
+          cp ./native-linux/dist/CaptureUltra-v*-Linux-x64.tar.gz ./release-assets/
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
           name: linux-assets
           path: |
-            release-assets/CaptureUltra-Linux-x64.deb
-            release-assets/CaptureUltra-Linux-x64.tar.gz
+            release-assets/CaptureUltra-v*-Linux-x64.deb
+            release-assets/CaptureUltra-v*-Linux-x64.tar.gz
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download all OS artifacts
         uses: actions/download-artifact@v4
         with:
           path: all-assets
           merge-multiple: true
 
-      - name: Generate unified SHA256SUMS.txt
+      - name: Generate unified SHA256SUMS.txt and extract release notes
         run: |
-          cd all-assets
-          sha256sum CaptureUltra-Windows-x64.zip CaptureUltra.exe CaptureUltra-macOS-Universal.zip CaptureUltra-Linux-x64.deb CaptureUltra-Linux-x64.tar.gz > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          VER="${GITHUB_REF_NAME#v}"
+          if [ -z "$VER" ]; then
+            VER="$(tr -d '[:space:]' < VERSION)"
+          fi
+          (
+            cd all-assets
+            sha256sum CaptureUltra-v* > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+          awk -v ver="v${VER}" '
+            $0 ~ "^## \\[" ver "\\]" { in_sec = 1; print; next }
+            in_sec && $0 ~ "^## \\[" { exit }
+            in_sec { print }
+          ' CHANGELOG.md > release_notes.md
+          if [ ! -s release_notes.md ]; then
+            echo "CaptureUltra v${VER}" > release_notes.md
+          fi
+          cat release_notes.md
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release_notes.md
           files: |
-            all-assets/CaptureUltra-Windows-x64.zip
-            all-assets/CaptureUltra.exe
-            all-assets/CaptureUltra-macOS-Universal.zip
-            all-assets/CaptureUltra-Linux-x64.deb
-            all-assets/CaptureUltra-Linux-x64.tar.gz
+            all-assets/CaptureUltra-v*
             all-assets/SHA256SUMS.txt
           generate_release_notes: true

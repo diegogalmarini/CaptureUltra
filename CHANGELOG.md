@@ -1,0 +1,33 @@
+# Changelog
+
+Todos los cambios relevantes de CaptureUltra quedan documentados aqui, con el mismo historial disponible en GitHub Releases y en captureultra.com.
+
+## [v1.1.2] - 2026-12-08
+
+- Archivos de descarga con numero de version en Windows, macOS y Linux (`CaptureUltra-v1.1.2-*`).
+- Version visible dentro de las apps (menu de bandeja en Windows y barra superior en macOS), en la web (debajo del boton de descarga y en el pie de pagina) y en la ventana de descarga.
+- Historial de novedades visible desde la propia web (`captureultra.com`) y adjunto automaticamente en cada release de GitHub.
+
+## [v1.1.1] - 2026-12-08
+
+- Correccion en macOS: barras flotantes con fondo Liquid Glass claro real (`.popover` + apariencia `.aqua` y respaldo luminoso) para mantener el contraste de los iconos inferiores.
+- Correccion en macOS: orden vertical correcto de la barra de herramientas (Seleccionar arriba, Deshacer abajo) y ventana de OCR fijada en modo claro legible.
+- Comando directo de desbloqueo `xattr -cr` documentado en `LEEME-macOS.txt`.
+
+## [v1.1.0] - 2026-12-07
+
+- Lanzamiento multiplataforma nativo para los tres sistemas operativos: Windows 10/11 (241 KB C#), macOS 12+ Universal para Intel y Apple Silicon (Swift + Apple Vision OCR) y Linux x64 X11/Wayland (C11 + GTK3 + Tesseract OCR).
+- Selector de plataforma en captureultra.com con deteccion automatica del sistema operativo.
+
+## [v1.0.3] - 2026-12-07
+
+- Iconos principales de accion (OCR, Copiar y Guardar) unificados en naranja CaptureUltra con mayor claridad sobre el fondo Liquid Glass.
+
+## [v1.0.2] - 2026-12-07
+
+- Herramienta Mover/Seleccionar (`V`) para arrastrar, redimensionar, editar texto con doble clic o borrar cualquier anotacion ya trazada.
+- Subzona OCR rapida con clic derecho sobre el icono de OCR (`Shift+O`), escalado 2x con margen en el motor local y ajuste HiDPI en la ventana de transcripcion con opcion dinamica de copiar solo la seleccion.
+
+## [v1.0.0] - 2026-12-07
+
+- Primera version publica nativa en Windows (~241 KB, C#): atajo global `Imp Pant` / `Ctrl+Shift+4`, difuminado gaussiano y pixelado en local, OCR offline con Windows.Media.Ocr y rueda del raton para ajustar el grosor en vivo.

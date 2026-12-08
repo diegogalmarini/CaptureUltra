@@ -4,6 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 DIST_DIR="$SCRIPT_DIR/dist"
+APP_VERSION="1.1.2"
+if [ -f "$ROOT_DIR/VERSION" ]; then
+  APP_VERSION="$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")"
+fi
 APP_BUNDLE="$DIST_DIR/CaptureUltra.app"
 CONTENTS="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS/MacOS"
@@ -46,7 +50,7 @@ if [ -f "$SRC_PNG" ]; then
   rm -rf "$ICONSET"
 fi
 
-cat > "$CONTENTS/Info.plist" << 'EOF'
+cat > "$CONTENTS/Info.plist" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -58,9 +62,9 @@ cat > "$CONTENTS/Info.plist" << 'EOF'
   <key>CFBundleIdentifier</key>
   <string>com.captureultra.mac</string>
   <key>CFBundleVersion</key>
-  <string>1.1.1</string>
+  <string>${APP_VERSION}</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.1.1</string>
+  <string>${APP_VERSION}</string>
   <key>CFBundleExecutable</key>
   <string>CaptureUltra</string>
   <key>CFBundleIconFile</key>

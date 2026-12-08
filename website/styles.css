@@ -363,6 +363,21 @@ a {
   color: var(--ink);
 }
 
+.hero-version-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hero-version-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Preview Stage Container (Owner.com sunlit contour frame adapted to CaptureUltra orange) */
 .stage {
   position: relative;
@@ -1079,6 +1094,21 @@ footer {
   color: var(--ink);
 }
 
+.footer-version-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer-version-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .footer-author {
   color: var(--ink);
   font-weight: 600;
@@ -1184,6 +1214,77 @@ footer {
   flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
+}
+
+.modal-ver-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.modal-changelog {
+  max-width: 560px;
+}
+
+.changelog-sub {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.changelog-list {
+  max-height: 52vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-right: 4px;
+}
+
+.changelog-entry {
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 16px;
+}
+
+.changelog-ver-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.changelog-ver {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent-ink);
+}
+
+.changelog-date {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.changelog-items {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--body);
+  font-size: 0.88rem;
+}
+
+.changelog-items li {
+  margin-bottom: 4px;
+}
+
+.changelog-items li:last-child {
+  margin-bottom: 0;
 }
 
 @media (max-width: 900px) {

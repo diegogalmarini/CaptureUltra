@@ -3,6 +3,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+APP_VERSION="1.1.2"
+if [ -f "$ROOT_DIR/VERSION" ]; then
+  APP_VERSION="$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")"
+fi
 DIST_DIR="$SCRIPT_DIR/dist"
 PKG_DIR="$SCRIPT_DIR/pkg"
 BIN="$DIST_DIR/captureultra"
@@ -62,7 +66,7 @@ CaptureUltra para Linux (X11 y Wayland, MIT)
 Web: https://captureultra.com | GitHub: https://github.com/diegogalmarini/CaptureUltra
 EOF
 
-tar -czf "$DIST_DIR/CaptureUltra-Linux-x64.tar.gz" -C "$STAGE_TAR" .
+tar -czf "$DIST_DIR/CaptureUltra-v${APP_VERSION}-Linux-x64.tar.gz" -C "$STAGE_TAR" .
 
 # Package .deb (Debian / Ubuntu / Mint / Pop!_OS)
 DEB_ROOT="$PKG_DIR/deb_root"
@@ -88,9 +92,9 @@ Categories=Utility;Graphics;
 Keywords=screenshot;ocr;blur;capture;
 EOF
 
-cat > "$DEB_ROOT/DEBIAN/control" << 'EOF'
+cat > "$DEB_ROOT/DEBIAN/control" << EOF
 Package: captureultra
-Version: 1.1.0
+Version: ${APP_VERSION}
 Section: graphics
 Priority: optional
 Architecture: amd64
@@ -103,5 +107,5 @@ Description: Lightweight local screenshot, annotation, privacy blur, and offline
  privacy blur, scroll-wheel stroke sizing, and offline OCR via Tesseract.
 EOF
 
-dpkg-deb --build --root-owner-group "$DEB_ROOT" "$DIST_DIR/CaptureUltra-Linux-x64.deb"
+dpkg-deb --build --root-owner-group "$DEB_ROOT" "$DIST_DIR/CaptureUltra-v${APP_VERSION}-Linux-x64.deb"
 ls -lh "$DIST_DIR"

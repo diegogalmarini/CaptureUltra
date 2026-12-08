@@ -91,8 +91,9 @@ namespace CapturUltra
         private void RefreshMenu()
         {
             _menu.Items.Clear();
+            string ver = string.IsNullOrEmpty(Application.ProductVersion) ? "1.1.2" : Application.ProductVersion;
             string hk = HotkeyParser.FormatDisplay(_config.primary_hotkey);
-            string tip = string.Format("CaptureUltra — Pulsa {0} para capturar", hk);
+            string tip = string.Format("CaptureUltra v{0} - Pulsa {1}", ver, hk);
             _tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
 
             ToolStripMenuItem itemCap = new ToolStripMenuItem(string.Format("Nueva captura ({0})", hk));
@@ -131,6 +132,10 @@ namespace CapturUltra
             ToolStripMenuItem itemSupport = new ToolStripMenuItem("Apoyar a CaptureUltra \u2665");
             itemSupport.Click += delegate { OpenSupportLink(); };
             _menu.Items.Add(itemSupport);
+
+            ToolStripMenuItem itemVer = new ToolStripMenuItem(string.Format("CaptureUltra v{0}", ver));
+            itemVer.Enabled = false;
+            _menu.Items.Add(itemVer);
 
             ToolStripMenuItem itemQuit = new ToolStripMenuItem("Salir");
             itemQuit.Click += delegate { QuitApp(); };
