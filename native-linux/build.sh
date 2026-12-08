@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-APP_VERSION="1.1.2"
+APP_VERSION="1.1.3"
 if [ -f "$ROOT_DIR/VERSION" ]; then
   APP_VERSION="$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")"
 fi

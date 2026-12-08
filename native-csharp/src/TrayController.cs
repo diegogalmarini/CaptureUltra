@@ -91,7 +91,7 @@ namespace CapturUltra
         private void RefreshMenu()
         {
             _menu.Items.Clear();
-            string ver = string.IsNullOrEmpty(Application.ProductVersion) ? "1.1.2" : Application.ProductVersion;
+            string ver = string.IsNullOrEmpty(Application.ProductVersion) ? "1.1.3" : Application.ProductVersion;
             string hk = HotkeyParser.FormatDisplay(_config.primary_hotkey);
             string tip = string.Format("CaptureUltra v{0} - Pulsa {1}", ver, hk);
             _tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;

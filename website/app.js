@@ -4,13 +4,13 @@
 // - GA4 property "captureultra.com" (account CaptureUltra) is active below.
 // ============================================================
 const SITE_CONFIG = {
-  VERSION: "1.1.2",
+  VERSION: "1.1.3",
   GITHUB_REPO: "diegogalmarini/CaptureUltra",
-  DOWNLOAD_EXE_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2.exe",
-  DOWNLOAD_ZIP_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-Windows-x64.zip",
-  DOWNLOAD_MAC_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-macOS-Universal.zip",
-  DOWNLOAD_LINUX_DEB_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-Linux-x64.deb",
-  DOWNLOAD_LINUX_TAR_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.2-Linux-x64.tar.gz",
+  DOWNLOAD_EXE_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe",
+  DOWNLOAD_ZIP_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip",
+  DOWNLOAD_MAC_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-macOS-Universal.zip",
+  DOWNLOAD_LINUX_DEB_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.deb",
+  DOWNLOAD_LINUX_TAR_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.tar.gz",
   RELEASES_URL: "https://github.com/diegogalmarini/CaptureUltra/releases",
   SHA256_URL: "https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt",
   CONTACT_EMAIL: "info@captureultra.com",
@@ -20,6 +20,18 @@ const SITE_CONFIG = {
 };
 
 const CHANGELOG_ENTRIES = [
+  {
+    version: "v1.1.3",
+    date: "2026-12-08",
+    en: [
+      "macOS fix: flipped all 12 vector toolbar and action icons right-side up (Select, Pencil, Arrow, Text T, Undo, Copy, Save) matching AppKit flipped NSButton coordinates.",
+      "Added pixel-orientation regression self-test for macOS icons."
+    ],
+    es: [
+      "Corrección en macOS: enderezados los 12 iconos vectoriales de herramientas y acciones (Seleccionar, Lápiz, Flecha, Texto T, Deshacer, Copiar y Guardar).",
+      "Añadida verificación automática por píxeles en las pruebas de macOS."
+    ]
+  },
   {
     version: "v1.1.2",
     date: "2026-12-08",

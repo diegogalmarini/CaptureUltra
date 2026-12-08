@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de CaptureUltra quedan documentados aqui, con el mismo historial disponible en GitHub Releases y en captureultra.com.
 
+## [v1.1.3] - 2026-12-08
+
+- Correccion en macOS: enderezados verticalmente los 12 iconos vectoriales de herramientas y acciones (Seleccionar, Lapiz, Flecha, Texto T, Deshacer, Copiar y Guardar), compensando las coordenadas invertidas de `NSButton` en AppKit.
+- Prueba automatica por pixeles en CI para validar la orientacion vertical de los iconos en macOS.
+
 ## [v1.1.2] - 2026-12-08
 
 - Archivos de descarga con numero de version en Windows, macOS y Linux (`CaptureUltra-v1.1.2-*`).

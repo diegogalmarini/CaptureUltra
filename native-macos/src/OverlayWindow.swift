@@ -130,6 +130,10 @@ private final class ToolGlyphButton: NSButton {
         let ox = (bounds.width - s) / 2
         let oy = (bounds.height - s) / 2
         cg.translateBy(x: ox, y: oy)
+        if isFlipped {
+            cg.translateBy(x: 0, y: s)
+            cg.scaleBy(x: 1, y: -1)
+        }
         cg.setLineWidth(2.15)
 
         switch iconName {
@@ -277,6 +281,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     private var toolButtons: [ToolKind: ToolGlyphButton] = [:]
     private let colorSwatchBtn = NSButton(frame: NSRect(x: 10, y: 0, width: 24, height: 24))
     private var undoBtn: ToolGlyphButton!
+    private var saveBtn: ToolGlyphButton!
     private var gaussBtn: NSButton!
     private var pixelBtn: NSButton!
     private let textInput = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 28))
@@ -392,7 +397,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         actionsBar.addSubview(copyBtn)
         ax += 37
 
-        let saveBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
+        saveBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
         saveBtn.iconName = "save"
         saveBtn.iconTint = orange
         saveBtn.toolTip = "Guardar PNG (Cmd+S)"
@@ -467,6 +472,48 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         }
         try check(selectBtn.frame.minY < freehandBtn.frame.minY, "Select must appear above Freehand")
         try check(textBtn.frame.minY < undoBtn.frame.minY, "Text must appear above Undo")
+
+        func measureTopBottomInk(_ btn: ToolGlyphButton) -> (top: Int, bottom: Int) {
+            let w = 34, h = 34
+            guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
+                  let cg = CGContext(
+                      data: nil,
+                      width: w,
+                      height: h,
+                      bitsPerComponent: 8,
+                      bytesPerRow: w * 4,
+                      space: cs,
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                  ) else { return (0, 0) }
+            cg.clear(CGRect(x: 0, y: 0, width: w, height: h))
+            cg.saveGState()
+            cg.translateBy(x: 0, y: CGFloat(h))
+            cg.scaleBy(x: 1, y: -1)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: btn.isFlipped)
+            btn.draw(btn.bounds)
+            NSGraphicsContext.restoreGraphicsState()
+            cg.restoreGState()
+            guard let raw = cg.data else { return (0, 0) }
+            let bytes = raw.assumingMemoryBound(to: UInt8.self)
+            var topInk = 0
+            var bottomInk = 0
+            for y in 0..<h {
+                for x in 0..<w {
+                    let alpha = bytes[y * (w * 4) + x * 4 + 3]
+                    if alpha > 40 {
+                        if y < 12 { topInk += 1 }
+                        else if y >= 22 { bottomInk += 1 }
+                    }
+                }
+            }
+            return (topInk, bottomInk)
+        }
+
+        let tInk = measureTopBottomInk(textBtn)
+        try check(tInk.top > tInk.bottom, "Text 'T' icon must draw upright (top=\(tInk.top), bottom=\(tInk.bottom))")
+        let sInk = measureTopBottomInk(saveBtn)
+        try check(sInk.bottom > sInk.top, "Save tray icon must have tray at bottom (top=\(sInk.top), bottom=\(sInk.bottom))")
     }
 
     func start(shot: CGImage, union: CGRect, autoTranscribe: Bool) {
