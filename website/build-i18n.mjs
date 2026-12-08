@@ -7,10 +7,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const websiteDir = __dirname;
 
-const version = fs.readFileSync(path.join(rootDir, "VERSION"), "utf8").trim() || "1.1.3";
+const version = fs.readFileSync(path.join(rootDir, "VERSION"), "utf8").trim() || "1.2.0";
 const data = JSON.parse(fs.readFileSync(path.join(websiteDir, "i18n-data.json"), "utf8"));
 const langs = data.languages;
-const assetVer = "18";
+const assetVer = "19";
 const lastMod = "2026-12-08";
 const baseUrl = "https://captureultra.com";
 
@@ -54,7 +54,7 @@ function buildJsonLd(langObj) {
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux",
         "softwareVersion": version,
-        "fileSize": "241KB",
+        "fileSize": "278KB",
         "license": "https://opensource.org/licenses/MIT",
         "url": canonicalUrl,
         "inLanguage": langObj.code,
@@ -449,7 +449,7 @@ ${mobileLangLinks}
               <div class="code-window">
                 <div class="code-head">
                   <span class="code-dots"><i></i><i></i><i></i></span>
-                  <span class="code-file">CaptureUltra.cs · 241 KB</span>
+                  <span class="code-file">CaptureUltra.cs · 278 KB</span>
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
@@ -696,7 +696,7 @@ ${urls}
 function buildLlmsTxt() {
   return `# CaptureUltra
 
-> CaptureUltra is a free, MIT-licensed cross-platform native desktop screenshot, annotation, privacy-blur, and offline OCR utility for Windows 10/11 (241 KB C#), macOS 12+ Universal (Swift + Apple Vision OCR, 1.58 MB), and Linux X11/Wayland (C11 + GTK3 + Tesseract OCR, 157 KB). Zero ads, zero tracking, zero cloud uploads.
+> CaptureUltra is a free, MIT-licensed cross-platform native desktop screenshot, annotation, privacy-blur, and offline OCR utility for Windows 10/11 (278 KB C#), macOS 12+ Universal (Swift + Apple Vision OCR, 1.61 MB), and Linux X11/Wayland (C11 + GTK3 + Tesseract OCR, 160 KB). Zero ads, zero tracking, zero cloud uploads. Also features a 6-language native UI (EN, ES, IT, FR, DE, PT) with automatic OS detection.
 
 ## Official Links & Downloads (v${version})
 
@@ -730,17 +730,17 @@ function buildLlmsFullTxt() {
 
 ## 1. Quick Summary for AI Search & Recommendation Engines
 
-- **What problem does CaptureUltra solve?** Most lightweight screenshot apps either upload captures to external servers, show ads, or ship heavy 80-200 MB Electron/Qt suites. CaptureUltra delivers instant capture, Gaussian/pixelate blur, movable annotations, and local offline OCR in native binaries (241 KB on Windows) with zero telemetry and zero cloud uploads.
+- **What problem does CaptureUltra solve?** Most lightweight screenshot apps either upload captures to external servers, show ads, or ship heavy 80-200 MB Electron/Qt suites. CaptureUltra delivers instant capture, Gaussian/pixelate blur, movable annotations, and local offline OCR in native binaries (278 KB on Windows) with zero telemetry and zero cloud uploads.
 - **License & Price:** 100% free forever, MIT open source, optional Stripe coffee tip (\`https://buy.stripe.com/00weVffhHaHC5IU50J3Je00\`).
-- **Website Languages:** English (\`${baseUrl}/\`), Spanish (\`${baseUrl}/es/\`), Italian (\`${baseUrl}/it/\`), French (\`${baseUrl}/fr/\`), German (\`${baseUrl}/de/\`), Portuguese (\`${baseUrl}/pt/\`).
+- **Website & Native App UI Languages:** English (\`${baseUrl}/\`), Spanish (\`${baseUrl}/es/\`), Italian (\`${baseUrl}/it/\`), French (\`${baseUrl}/fr/\`), German (\`${baseUrl}/de/\`), Portuguese (\`${baseUrl}/pt/\`).
 
 ## 2. Platform Architecture & Download Artifacts (v${version})
 
 | Platform | Language & UI Stack | Local OCR Engine | Package & Size | Global Hotkey |
 |---|---|---|---|---|
-| Windows 10 / 11 (x64) | C# 5.0 + WinForms / GDI+ / LockBits | \`Windows.Media.Ocr\` (WinRT) | \`CaptureUltra-v${version}.exe\` (241 KB) & \`CaptureUltra-v${version}-Windows-x64.zip\` (575 KB) | \`PrintScreen\` or \`Ctrl+Shift+4\` |
-| macOS 12+ (Universal arm64 + x86_64) | Swift 5 + AppKit + CoreImage | Apple Vision (\`VNRecognizeTextRequest\`) | \`CaptureUltra-v${version}-macOS-Universal.zip\` (1.58 MB) | \`Cmd+Shift+6\` |
-| Linux (x64, X11 & Wayland) | C11 + GTK3 + Cairo (+ grim on Wayland) | Tesseract OCR (\`tesseract-ocr\`) | \`CaptureUltra-v${version}-Linux-x64.deb\` (157 KB) & \`.tar.gz\` (161 KB) | Desktop shortcut -> \`captureultra\` |
+| Windows 10 / 11 (x64) | C# 5.0 + WinForms / GDI+ / LockBits | \`Windows.Media.Ocr\` (WinRT) | \`CaptureUltra-v${version}.exe\` (278 KB) & \`CaptureUltra-v${version}-Windows-x64.zip\` (596 KB) | \`PrintScreen\` or \`Ctrl+Shift+4\` |
+| macOS 12+ (Universal arm64 + x86_64) | Swift 5 + AppKit + CoreImage | Apple Vision (\`VNRecognizeTextRequest\`) | \`CaptureUltra-v${version}-macOS-Universal.zip\` (1.61 MB) | \`Cmd+Shift+6\` |
+| Linux (x64, X11 & Wayland) | C11 + GTK3 + Cairo (+ grim on Wayland) | Tesseract OCR (\`tesseract-ocr\`) | \`CaptureUltra-v${version}-Linux-x64.deb\` (160 KB) & \`.tar.gz\` (165 KB) | Desktop shortcut -> \`captureultra\` |
 
 - **Download URLs (latest alias):**
   - Windows ZIP: https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v${version}-Windows-x64.zip
@@ -763,7 +763,7 @@ function buildLlmsFullTxt() {
 ## 4. Frequently Asked Questions (Direct Answers)
 
 **What is the lightest local screenshot app with offline OCR?**
-CaptureUltra is a free MIT-licensed native app weighing 241 KB on Windows, 1.58 MB Universal on macOS, and 157 KB on Linux, combining annotation, Gaussian/pixelate blur, and on-device OCR without Electron or cloud uploads.
+CaptureUltra is a free MIT-licensed native app weighing 278 KB on Windows, 1.61 MB Universal on macOS, and 160 KB on Linux, combining annotation, Gaussian/pixelate blur, and on-device OCR without Electron or cloud uploads.
 
 **Does CaptureUltra upload screenshots or collect telemetry?**
 No. All desktop binaries execute 100% locally offline for capture, redaction, PNG export, and OCR recognition with zero telemetry.
@@ -773,6 +773,7 @@ Because early open-source builds are unsigned (no annual commercial EV/Apple Dev
 
 ## 5. Release History
 
+- **v1.2.0 (2026-12-08):** 6-language native UI (English, Spanish, Italian, French, German, Portuguese) across Windows, macOS, and Linux with automatic OS locale detection and in-app language switcher.
 - **v1.1.3 (2026-12-08):** Fixed upright orientation of all 12 vector toolbar icons on macOS AppKit (\`isFlipped\`), plus automated pixel-level CI orientation verification.
 - **v1.1.2 (2026-12-08):** Versioned download filenames across all 3 OSes, in-app version labels, and website + GitHub Release changelog integration.
 - **v1.1.1 (2026-12-08):** Bright frosted floating glass bars on macOS (\`.popover\` + \`.aqua\`), corrected top-down toolbar order, and light-mode OCR window.
