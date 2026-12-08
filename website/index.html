@@ -25,8 +25,8 @@
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=15">
 
   <script type="application/ld+json">
   {
@@ -84,7 +84,7 @@
             "name": "Does CaptureUltra upload screenshots or use telemetry?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Never. The CaptureUltra Windows application runs strictly offline on your PC for clipboard copies, PNG exports, Gaussian/pixelate blurring, and Windows local OCR with zero telemetry."
+              "text": "Never. CaptureUltra runs strictly offline on your computer for clipboard copies, PNG exports, Gaussian/pixelate blurring, and local OCR across Windows, macOS, and Linux with zero telemetry."
             }
           },
           {
@@ -97,10 +97,10 @@
           },
           {
             "@type": "Question",
-            "name": "Are macOS and Linux versions of CaptureUltra planned?",
+            "name": "Does CaptureUltra work on macOS and Linux?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Lightweight, free open-source native builds for macOS (Swift + Apple Vision OCR) and Linux (X11/Wayland) are next on the roadmap."
+              "text": "Yes. Native free open-source builds are available for Windows 10/11 (C#), macOS 12+ Universal Intel and Apple Silicon (Swift + Apple Vision OCR), and Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR)."
             }
           }
         ]
@@ -110,13 +110,15 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#top" data-i18n="skip_link">Skip to content</a>
+
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top">
-        <img src="assets/logo.png" alt="CaptureUltra logo">
+        <img src="assets/logo.png" alt="CaptureUltra logo" width="28" height="28">
         <span>CaptureUltra</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Main navigation">
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#compare" data-i18n="nav_compare">Compare</a>
         <a href="#suggestions" data-i18n="nav_suggest">Suggestions</a>
@@ -127,12 +129,12 @@
         <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">ES / EN</button>
         <a class="btn btn-dark btn-nav" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto data-i18n="nav_download">Download</a>
         <button id="menu-toggle" class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
-          <svg class="icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <svg class="icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="4" y1="7" x2="20" y2="7"></line>
             <line x1="4" y1="12" x2="20" y2="12"></line>
             <line x1="4" y1="17" x2="20" y2="17"></line>
           </svg>
-          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="6" y1="6" x2="18" y2="18"></line>
             <line x1="18" y1="6" x2="6" y2="18"></line>
           </svg>
@@ -146,145 +148,145 @@
       <a href="#faq" data-i18n="nav_faq">FAQ</a>
       <a id="mobile-support-btn" href="#support" data-support-btn data-support-short data-i18n="nav_support">Support</a>
       <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="link_github">Source on GitHub</a>
-      <a class="btn btn-dark mobile-nav-cta" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto data-i18n="btn_download_win">Download ZIP free →</a>
+      <a class="btn btn-dark mobile-nav-cta" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto data-i18n="btn_download_win">Download for Windows</a>
     </nav>
   </header>
 
   <main id="top">
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">
-          <i class="eyebrow-dot" aria-hidden="true"></i>
-          <span data-i18n="hero_badge">Windows · macOS · Linux · 100% Local · MIT</span>
-        </div>
+        <div class="hero-copy" data-enter>
+          <h1 data-i18n="hero_title">I couldn't find the perfect screenshot tool, so I built it.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            Capture any screen area, blur private data, move annotations, or extract text locally with offline OCR across Windows, macOS, and Linux.
+          </p>
 
-        <h1>
-          <span data-i18n="hero_title_1">I couldn't find the perfect screenshot tool,</span>
-          <span class="emphasis" data-i18n="hero_title_accent">so I built it.</span>
-        </h1>
+          <div class="os-switch-wrap">
+            <div class="os-switch" role="tablist" aria-label="Select platform">
+              <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M1 2.5L7.3 1.6V7.5H1V2.5ZM8.2 1.5L15 0.5V7.5H8.2V1.5ZM1 8.5H7.3V14.4L1 13.5V8.5ZM8.2 8.5H15V15.5L8.2 14.5V8.5Z"/>
+                </svg>
+                <span>Windows</span>
+              </button>
+              <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="mac">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M11.6 8.4c0-1.9 1.6-2.9 1.7-3-0.9-1.4-2.4-1.6-2.9-1.6-1.2-0.1-2.4 0.7-3 0.7-0.6 0-1.6-0.7-2.6-0.7-1.4 0-2.6 0.8-3.3 2-1.4 2.5-0.4 6.1 1 8.1 0.7 1 1.5 2.1 2.6 2 1-0.1 1.4-0.7 2.7-0.7 1.3 0 1.6 0.7 2.7 0.7 1.1 0 1.8-1 2.5-2 0.8-1.2 1.1-2.3 1.1-2.4-0.1 0-2.5-1-2.5-3.1zM9.6 2.8c0.6-0.7 1-1.7 0.9-2.7-0.8 0-1.9 0.6-2.5 1.3-0.5 0.6-1 1.6-0.9 2.6 1 0.1 1.9-0.5 2.5-1.2z"/>
+                </svg>
+                <span>macOS</span>
+              </button>
+              <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="linux">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="1.5" y="2.5" width="13" height="11" rx="2.5"/>
+                  <polyline points="4.5 6.5 7 8.5 4.5 10.5"/>
+                  <line x1="8.5" y1="10.5" x2="11.5" y2="10.5"/>
+                </svg>
+                <span>Linux</span>
+              </button>
+            </div>
+          </div>
 
-        <p class="hero-lead" data-i18n="hero_lead">
-          Press PrintScreen, select any region, annotate with Liquid Glass tools, blur sensitive data, or transcribe text offline via local OCR. Zero ads, zero cloud uploads.
-        </p>
+          <div class="hero-cta-pill">
+            <span id="hero-pill-meta" class="hero-pill-meta" data-i18n="hero_pill_meta">Windows 10/11 · 241 KB native + Installer ZIP</span>
+            <a id="hero-dl-btn" class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto>
+              <span id="hero-dl-label" data-i18n="btn_download_win">Download for Windows</span>
+              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="8" x2="13" y2="8"></line>
+                <polyline points="9 4 13 8 9 12"></polyline>
+              </svg>
+            </a>
+          </div>
 
-        <div class="os-switch-wrap">
-          <div class="os-switch" role="tablist" aria-label="Select platform">
-            <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M1 2.5L7.3 1.6V7.5H1V2.5ZM8.2 1.5L15 0.5V7.5H8.2V1.5ZM1 8.5H7.3V14.4L1 13.5V8.5ZM8.2 8.5H15V15.5L8.2 14.5V8.5Z"/>
-              </svg>
-              <span>Windows</span>
-            </button>
-            <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="mac">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M11.6 8.4c0-1.9 1.6-2.9 1.7-3-0.9-1.4-2.4-1.6-2.9-1.6-1.2-0.1-2.4 0.7-3 0.7-0.6 0-1.6-0.7-2.6-0.7-1.4 0-2.6 0.8-3.3 2-1.4 2.5-0.4 6.1 1 8.1 0.7 1 1.5 2.1 2.6 2 1-0.1 1.4-0.7 2.7-0.7 1.3 0 1.6 0.7 2.7 0.7 1.1 0 1.8-1 2.5-2 0.8-1.2 1.1-2.3 1.1-2.4-0.1 0-2.5-1-2.5-3.1zM9.6 2.8c0.6-0.7 1-1.7 0.9-2.7-0.8 0-1.9 0.6-2.5 1.3-0.5 0.6-1 1.6-0.9 2.6 1 0.1 1.9-0.5 2.5-1.2z"/>
-              </svg>
-              <span>macOS</span>
-            </button>
-            <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="linux">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="1.5" y="2.5" width="13" height="11" rx="2.5"/>
-                <polyline points="4.5 6.5 7 8.5 4.5 10.5"/>
-                <line x1="8.5" y1="10.5" x2="11.5" y2="10.5"/>
-              </svg>
-              <span>Linux</span>
+          <div class="hero-links">
+            <a id="hero-alt-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe">.exe portable (241 KB)</a>
+            <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="link_github">Source on GitHub</a>
+            <button id="hero-version-btn" class="hero-version-link" type="button" data-open-changelog>
+              <span data-version-label>v1.1.3</span>
+              <span data-i18n="link_changelog">What's new</span>
             </button>
           </div>
         </div>
 
-        <div class="hero-cta-pill">
-          <span id="hero-pill-meta" class="hero-pill-meta" data-i18n="hero_pill_meta">Windows 10/11 · 241 KB native + Installer ZIP</span>
-          <a id="hero-dl-btn" class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Windows-x64.zip" data-download-zip data-download-auto data-i18n="btn_download_win">Download for Windows →</a>
-        </div>
-
-        <div class="hero-links">
-          <a id="hero-alt-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe">.exe portable (241 KB)</a>
-          <span class="hero-sep" aria-hidden="true">·</span>
-          <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link data-i18n="link_github">Source on GitHub</a>
-          <span class="hero-sep" aria-hidden="true">·</span>
-          <button id="hero-version-btn" class="hero-version-link" type="button" data-open-changelog>
-            <span data-version-label>v1.1.3</span> · <span data-i18n="link_changelog">What's new</span>
-          </button>
-        </div>
-
-        <div class="stage">
-          <div class="stage-bar">
-            <span class="stage-title" data-i18n="preview_caption">Apple Liquid Glass floating bars · Scroll-wheel brush circle · Offline blur &amp; OCR</span>
-            <div class="theme-toggle" role="group" aria-label="Preview background">
+        <div class="showcase" data-enter>
+          <div class="showcase-bar">
+            <div class="theme-toggle" role="group" aria-label="Preview theme">
               <button id="btn-light" class="is-active" type="button" data-i18n="toggle_light">Light</button>
               <button id="btn-dark" type="button" data-i18n="toggle_dark">Dark</button>
             </div>
           </div>
-          <div class="laptop" aria-label="CaptureUltra running on Windows laptop">
-            <div class="laptop-lid">
-              <span class="laptop-cam" aria-hidden="true"></span>
-              <div class="laptop-screen">
-                <img id="preview-img" src="assets/preview-light.png?v=8" alt="CaptureUltra screenshot overlay on Windows 11 desktop">
-              </div>
-            </div>
-            <div class="laptop-base" aria-hidden="true">
-              <span class="laptop-notch"></span>
-            </div>
+          <div class="showcase-frame">
+            <img id="preview-img" src="assets/preview-light.png?v=8" alt="CaptureUltra annotation bars, blur privacy overlay, and local OCR window" width="1280" height="720">
           </div>
         </div>
       </div>
     </section>
 
-    <section id="features">
+    <section id="features" class="band band-surface">
       <div class="container">
         <div class="section-head-left">
-          <h2>
-            <span data-i18n="feat_h_1">Everything you use on PrintScreen,</span>
-            <span class="emphasis" data-i18n="feat_h_2">under a quarter of a megabyte.</span>
-          </h2>
-          <p data-i18n="feat_sub">Four focused workflows engineered natively in C# so the overlay opens the instant you press the key.</p>
+          <h2 data-i18n="feat_h">Everything you use on PrintScreen, under a quarter of a megabyte.</h2>
+          <p data-i18n="feat_sub">Four focused workflows engineered natively per platform so the overlay opens the instant you press the shortcut.</p>
         </div>
 
         <div class="tab-strip" role="tablist">
           <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="0">
-            <span class="tab-num">01</span>
             <span class="tab-label" data-i18n="tab0_name">241 KB Native Speed</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="1">
-            <span class="tab-num">02</span>
-            <span class="tab-label" data-i18n="tab1_name">Offline Local OCR (O)</span>
+            <span class="tab-label" data-i18n="tab1_name">Offline Local OCR</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
-            <span class="tab-num">03</span>
-            <span class="tab-label" data-i18n="tab2_name">Privacy Blur (B)</span>
+            <span class="tab-label" data-i18n="tab2_name">Privacy Blur</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
-            <span class="tab-num">04</span>
             <span class="tab-label" data-i18n="tab3_name">Liquid Glass &amp; Wheel</span>
           </button>
         </div>
 
-        <div class="tab-panel" role="tabpanel">
-          <div>
+        <div class="workbench" role="tabpanel">
+          <div class="workbench-copy">
             <h3 id="tab-title">Zero bloat, instant cold start</h3>
-            <p id="tab-body">Compiled directly with native Windows GDI+ and WinRT APIs. No Electron runtime, no web browser engine, no background updater eating RAM.</p>
+            <p id="tab-body">Compiled directly with native platform APIs. No Electron runtime, no web browser engine, and no background updater eating RAM.</p>
             <ul class="tab-bullets">
-              <li id="tab-b1">Single 241 KB executable (~15× smaller than typical apps)</li>
-              <li id="tab-b2">Global PrintScreen hook + optional Ctrl+Shift+4</li>
+              <li id="tab-b1">Single 241 KB executable on Windows (~15x smaller than typical screenshot apps)</li>
+              <li id="tab-b2">Global PrintScreen / Cmd+Shift+6 shortcut + double-click full screen</li>
               <li id="tab-b3">Multi-monitor HiDPI crisp scaling built in</li>
             </ul>
           </div>
-          <div class="tab-metric-box">
-            <div id="tab-metric" class="tab-metric-val">241 KB</div>
-            <div id="tab-metric-cap" class="tab-metric-caption">Total executable footprint on disk</div>
-            <span id="tab-shortcut" class="tab-shortcut-line">PrintScreen / Ctrl+Shift+4</span>
+          <div class="workbench-spec">
+            <div class="spec-row-top">
+              <span class="spec-kicker" data-i18n="spec_kicker">Active workflow</span>
+              <div id="tab-shortcut" class="spec-kbd-row">
+                <kbd>Imp Pant</kbd>
+                <kbd>Ctrl+Shift+4</kbd>
+                <kbd>Cmd+Shift+6</kbd>
+              </div>
+            </div>
+            <div id="tab-metric" class="spec-engine">241 KB native C# · 1.58 MB Universal Swift · 157 KB C11/GTK3</div>
+            <p id="tab-metric-cap" class="spec-detail">Native cold start with zero runtime dependencies across Windows, macOS, and Linux.</p>
+            <dl class="spec-native-list">
+              <div>
+                <dt>Windows</dt>
+                <dd>GDI+ &amp; Windows.Media.Ocr</dd>
+              </div>
+              <div>
+                <dt>macOS</dt>
+                <dd>AppKit &amp; Apple Vision OCR</dd>
+              </div>
+              <div>
+                <dt>Linux</dt>
+                <dd>GTK3, Cairo &amp; Tesseract</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="compare">
+    <section id="compare" class="band">
       <div class="container">
         <div class="section-head-left">
-          <h2>
-            <span data-i18n="cmp_h_1">Built for clarity,</span>
-            <span class="emphasis" data-i18n="cmp_h_2">how CaptureUltra compares.</span>
-          </h2>
+          <h2 data-i18n="cmp_h">Built for clarity, how CaptureUltra compares.</h2>
         </div>
 
         <div class="table-wrap">
@@ -293,21 +295,21 @@
               <tr>
                 <th data-i18n="cmp_metric">Feature</th>
                 <th class="col-cu">CaptureUltra</th>
-                <th data-i18n="cmp_col_cloud">Cloud / Ad-Supported Apps</th>
-                <th data-i18n="cmp_col_heavy">Heavy Suites (80–200 MB)</th>
-                <th data-i18n="cmp_col_os">Basic OS Snipping</th>
+                <th data-i18n="cmp_col_cloud">Cloud or ad-supported apps</th>
+                <th data-i18n="cmp_col_heavy">Heavy suites (80 to 200 MB)</th>
+                <th data-i18n="cmp_col_os">Basic OS snipping</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td data-i18n="cmp_size">App size</td>
+                <td data-i18n="cmp_size">App footprint</td>
                 <td class="col-cu" data-i18n="cmp_cu_size">241 KB</td>
-                <td data-i18n="cmp_cloud_size">3–15 MB</td>
-                <td data-i18n="cmp_heavy_size">80–200 MB</td>
+                <td data-i18n="cmp_cloud_size">3 to 15 MB</td>
+                <td data-i18n="cmp_heavy_size">80 to 200 MB</td>
                 <td data-i18n="cmp_sn_size">System app</td>
               </tr>
               <tr>
-                <td data-i18n="cmp_cloud">100% Local (zero cloud/ads)</td>
+                <td data-i18n="cmp_cloud">100% Local (zero cloud or ads)</td>
                 <td class="col-cu" data-i18n="yes">Yes</td>
                 <td data-i18n="no">No</td>
                 <td data-i18n="yes">Yes</td>
@@ -340,50 +342,47 @@
       </div>
     </section>
 
-    <section id="suggestions">
+    <section id="suggestions" class="band band-surface">
       <div class="container">
         <div class="section-head-left">
-          <h2>
-            <span data-i18n="sug_h_1">Built in the open,</span>
-            <span class="emphasis" data-i18n="sug_h_2">tell me what to ship next.</span>
-          </h2>
+          <h2 data-i18n="sug_h">Built in the open, tell me what to ship next.</h2>
         </div>
 
         <div class="suggest-grid">
-          <article class="story-card">
-            <div class="story-scene" aria-hidden="true">
-              <div class="code-window">
-                <div class="code-head">
-                  <span class="code-dots"><i></i><i></i><i></i></span>
-                  <span class="code-file">CaptureUltra.cs · 241 KB</span>
-                </div>
-                <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
-<span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacidad</span>
-<span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
-Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
-              </div>
-              <div class="story-badge-row">
-                <img class="story-badge-logo" src="assets/logo.png" alt="">
-                <div class="story-badge-meta">
-                  <strong>CaptureUltra</strong>
-                  <span>Windows C# nativo · 241 KB · MIT</span>
-                </div>
-                <span class="story-badge-pill">100% local</span>
+          <div class="story-col">
+            <div class="story-brand">
+              <img src="assets/logo.png" alt="CaptureUltra octopus mark" width="44" height="44">
+              <div>
+                <h3 data-i18n="story_title">Why I created CaptureUltra</h3>
+                <span class="story-meta" data-i18n="story_meta">MIT License, zero ads, 100% local</span>
               </div>
             </div>
-            <h3 data-i18n="story_title">Why I created CaptureUltra</h3>
-            <p data-i18n="story_body">
-              I wanted a screenshot app that opens the instant you hit PrintScreen, fits under 250 KB, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Nothing combined all of that without bloat or ads, so I built it from scratch.
+            <p class="story-copy" data-i18n="story_body">
+              I wanted a screenshot app that opens the instant you hit PrintScreen, blurs secrets cleanly, copies text offline via OCR, and never uploads anything to the cloud. Nothing combined all of that without bloat or ads, so I built it from scratch.
             </p>
+
+            <dl class="spec-ledger">
+              <div>
+                <dt>Windows 10 / 11</dt>
+                <dd>241 KB C# native · Windows.Media.Ocr</dd>
+              </div>
+              <div>
+                <dt>macOS 12+</dt>
+                <dd>1.58 MB Universal Swift · Apple Vision OCR</dd>
+              </div>
+              <div>
+                <dt>Linux x64</dt>
+                <dd>157 KB C11 + GTK3 · X11 / Wayland + Tesseract</dd>
+              </div>
+            </dl>
+
             <div class="roadmap-label" data-i18n="roadmap_label">On the roadmap next</div>
             <div class="roadmap-pills">
-              <span class="roadmap-pill" data-i18n="rm_1">macOS Universal (Swift + Vision OCR) — Ready</span>
-              <span class="roadmap-pill" data-i18n="rm_2">Linux X11/Wayland (GTK3 + Tesseract) — Ready</span>
               <span class="roadmap-pill" data-i18n="rm_3">Numbered steps (1-2-3)</span>
               <span class="roadmap-pill" data-i18n="rm_4">Delayed timer capture</span>
+              <span class="roadmap-pill" data-i18n="rm_signed">Signed installers (macOS &amp; Windows)</span>
             </div>
-          </article>
+          </div>
 
           <article class="suggest-card">
             <h3 data-i18n="sug_form_title">Send a suggestion</h3>
@@ -427,10 +426,10 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
       </div>
     </section>
 
-    <section id="support">
+    <section id="support" class="band band-dark">
       <div class="container">
-        <div class="support-card">
-          <img src="assets/logo.png" alt="CaptureUltra octopus logo">
+        <div class="support-banner">
+          <img src="assets/logo.png" alt="CaptureUltra octopus logo" width="60" height="60">
           <div>
             <h2 data-i18n="support_heading">Keep CaptureUltra free and independent</h2>
             <p data-i18n="support_body">
@@ -445,13 +444,10 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
       </div>
     </section>
 
-    <section id="faq">
+    <section id="faq" class="band">
       <div class="container">
         <div class="section-head-left">
-          <h2>
-            <span data-i18n="faq_h_1">Quick answers &amp;</span>
-            <span class="emphasis" data-i18n="faq_h_2">security transparency.</span>
-          </h2>
+          <h2 data-i18n="faq_h">Quick answers and security transparency.</h2>
         </div>
 
         <div class="faq-list">
@@ -464,7 +460,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
           <article class="faq-item">
             <h3 data-i18n="q2_t">Does CaptureUltra upload my screenshots or use telemetry?</h3>
             <p data-i18n="q2_b">
-              Never. Everything in the Windows app runs strictly on your PC: clipboard PNG copies, saved files, blurring, and Windows local OCR. Only this website uses basic privacy-friendly page analytics.
+              Never. Everything in the desktop app runs strictly offline on your computer: clipboard PNG copies, saved files, blurring, and local OCR across Windows, macOS, and Linux. Only this website uses basic privacy-friendly page analytics.
             </p>
           </article>
           <article class="faq-item">
@@ -476,7 +472,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
           <article class="faq-item">
             <h3 data-i18n="q4_t">Does CaptureUltra work on macOS and Linux?</h3>
             <p data-i18n="q4_b">
-              Yes! Native, free open-source builds are available for Windows 10/11 (C#), macOS 12+ Universal Intel &amp; Apple Silicon (Swift + Apple Vision OCR), and Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).
+              Yes. Native free open-source builds are available for Windows 10/11 (C#), macOS 12+ Universal Intel and Apple Silicon (Swift + Apple Vision OCR), and Linux X11/Wayland (.deb / .tar.gz + Tesseract OCR).
             </p>
           </article>
         </div>
@@ -486,13 +482,18 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
 
   <footer>
     <div class="container footer-inner">
-      <span class="footer-note"><span data-i18n="footer_by">Built by</span> <a class="footer-author" href="https://www.linkedin.com/in/diegogalmarini" target="_blank" rel="noopener">Diego Galmarini</a> · <span data-i18n="footer_rest">MIT License · captureultra.com</span></span>
+      <span class="footer-note">
+        <span data-i18n="footer_by">Built by</span>
+        <a class="footer-author" href="https://www.linkedin.com/in/diegogalmarini" target="_blank" rel="noopener">Diego Galmarini</a>
+        <span class="footer-license" data-i18n="footer_rest">MIT License · captureultra.com</span>
+      </span>
       <div class="footer-links">
         <a href="mailto:info@captureultra.com?subject=%5BCaptureUltra%5D%20Contact">info@captureultra.com</a>
         <a href="https://github.com/diegogalmarini/CaptureUltra" target="_blank" rel="noopener" data-github-link>GitHub</a>
         <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener">Releases</a>
         <button class="footer-version-link" type="button" data-open-changelog>
-          <span data-version-label>v1.1.3</span> · <span data-i18n="link_changelog">What's new</span>
+          <span data-version-label>v1.1.3</span>
+          <span data-i18n="link_changelog">What's new</span>
         </button>
         <a href="/llms.txt">llms.txt</a>
         <a href="#support" data-i18n="nav_support">Support</a>
@@ -504,23 +505,28 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     <div class="modal">
       <div class="modal-top">
         <h3 class="modal-title">
-          <img src="assets/logo.png" alt="">
+          <img src="assets/logo.png" alt="" width="28" height="28">
           <span id="modal-title-text" data-i18n="modal_title">Downloading CaptureUltra for Windows</span>
           <span class="modal-ver-badge" data-version-label>v1.1.3</span>
         </h3>
-        <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
+        <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="3" x2="13" y2="13"></line>
+            <line x1="13" y1="3" x2="3" y2="13"></line>
+          </svg>
+        </button>
       </div>
-      <p id="modal-intro-text" data-i18n="modal_intro">Your download should start now. Additional packages &amp; checksums:</p>
+      <p id="modal-intro-text" data-i18n="modal_intro">Your download should start now. Additional packages and checksums:</p>
       <ol class="modal-steps">
         <li id="modal-step-1" data-i18n="modal_s1">Unzip the folder and double-click Instalar-CaptureUltra.cmd (adds Start Menu + auto-start), or run CaptureUltra.exe directly.</li>
-        <li id="modal-step-2" data-i18n="modal_s2">If Windows SmartScreen appears on an early unsigned build, click 'More info' → 'Run anyway', or verify SHA256SUMS.txt on GitHub.</li>
-        <li id="modal-step-3" data-i18n="modal_s3">Press PrintScreen anytime. Drag an area, draw/blur, press O for OCR or Ctrl+C to copy.</li>
+        <li id="modal-step-2" data-i18n="modal_s2">If Windows SmartScreen appears on an early unsigned build, click 'More info' -> 'Run anyway', or verify SHA256SUMS.txt on GitHub.</li>
+        <li id="modal-step-3" data-i18n="modal_s3">Press PrintScreen anytime. Drag an area, draw or blur, press O for OCR or Ctrl+C to copy.</li>
       </ol>
       <div class="modal-box">
-        <a id="modal-exe-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe" data-i18n="modal_exe">Windows .exe</a> ·
-        <a id="modal-mac-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-macOS-Universal.zip">macOS (.zip)</a> ·
-        <a id="modal-linux-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.deb">Linux (.deb)</a> ·
-        <a id="modal-sha-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener" data-i18n="modal_sha">SHA-256</a> ·
+        <a id="modal-exe-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3.exe" data-i18n="modal_exe">Windows .exe</a>
+        <a id="modal-mac-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-macOS-Universal.zip">macOS (.zip)</a>
+        <a id="modal-linux-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.deb">Linux (.deb)</a>
+        <a id="modal-sha-link" href="https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener" data-i18n="modal_sha">SHA-256</a>
         <a href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener" data-i18n="modal_releases">Releases</a>
       </div>
       <div class="modal-actions">
@@ -534,21 +540,26 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     <div class="modal modal-changelog">
       <div class="modal-top">
         <h3 class="modal-title">
-          <img src="assets/logo.png" alt="">
+          <img src="assets/logo.png" alt="" width="28" height="28">
           <span id="changelog-title-text" data-i18n="cl_title">Release notes</span>
           <span class="modal-ver-badge" data-version-label>v1.1.3</span>
         </h3>
-        <button id="changelog-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
+        <button id="changelog-close-btn" class="modal-close" type="button" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="3" x2="13" y2="13"></line>
+            <line x1="13" y1="3" x2="3" y2="13"></line>
+          </svg>
+        </button>
       </div>
       <p class="changelog-sub" data-i18n="cl_sub">What changed in each version across Windows, macOS, and Linux:</p>
       <div id="changelog-list" class="changelog-list"></div>
       <div class="modal-actions">
-        <a class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener" data-i18n="cl_github_all">View all on GitHub →</a>
+        <a class="btn btn-dark" href="https://github.com/diegogalmarini/CaptureUltra/releases" target="_blank" rel="noopener" data-i18n="cl_github_all">View all on GitHub</a>
         <button id="changelog-close-footer" class="btn btn-ghost" type="button" data-i18n="modal_close">Close</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
