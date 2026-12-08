@@ -111,9 +111,9 @@ jobs:
              Arrastra CaptureUltra.app a tu carpeta Aplicaciones.
 
           2. PRIMER ARRANQUE (al ser software abierto sin firma anual de 99 USD):
-             - Haz clic derecho (Control+clic) sobre CaptureUltra.app -> Abrir.
-             - Si macOS bloquea la apertura, ve a:
-               Ajustes del Sistema -> Privacidad y seguridad -> "Abrir igualmente".
+             - Abre Terminal y ejecuta esta linea tras mover CaptureUltra.app a Aplicaciones:
+               xattr -cr /Applications/CaptureUltra.app && open /Applications/CaptureUltra.app
+             - O en Ajustes del Sistema -> Privacidad y seguridad -> "Abrir igualmente".
 
           3. PERMISO DE CAPTURA DE PANTALLA:
              Activa CaptureUltra en:

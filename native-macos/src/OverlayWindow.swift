@@ -1,17 +1,50 @@
 import Cocoa
 
+private final class GlassFrostBackdropView: NSView {
+    override var isFlipped: Bool { return true }
+    override func hitTest(_ point: NSPoint) -> NSView? { return nil }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard bounds.width > 2, bounds.height > 2 else { return }
+        let bgRect = bounds
+        if let grad = NSGradient(
+            starting: NSColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.90),
+            ending: NSColor(srgbRed: 252/255, green: 245/255, blue: 238/255, alpha: 0.84)
+        ) {
+            grad.draw(in: bgRect, angle: 90)
+        }
+        let sheenRect = NSRect(x: 0, y: 0, width: bounds.width, height: max(14, bounds.height * 0.45))
+        if let sheen = NSGradient(
+            starting: NSColor(white: 1.0, alpha: 0.50),
+            ending: NSColor(white: 1.0, alpha: 0.0)
+        ) {
+            sheen.draw(in: sheenRect, angle: 90)
+        }
+        let innerPath = NSBezierPath(roundedRect: bounds.insetBy(dx: 1.5, dy: 1.5), xRadius: 10.5, yRadius: 10.5)
+        NSColor(white: 1.0, alpha: 0.92).setStroke()
+        innerPath.lineWidth = 1.1
+        innerPath.stroke()
+    }
+}
+
 private final class LiquidGlassBarView: NSVisualEffectView {
+    override var isFlipped: Bool { return true }
+    private let frostBackdrop = GlassFrostBackdropView(frame: .zero)
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        material = .hudWindow
+        material = .popover
         blendingMode = .withinWindow
         state = .active
+        appearance = NSAppearance(named: .aqua)
         wantsLayer = true
         layer?.cornerRadius = 12
         layer?.masksToBounds = true
-        layer?.borderWidth = 1
-        layer?.borderColor = NSColor(white: 1.0, alpha: 0.45).cgColor
-        appearance = NSAppearance(named: .aqua)
+        layer?.borderWidth = 1.1
+        layer?.borderColor = NSColor(srgbRed: 28/255, green: 25/255, blue: 23/255, alpha: 0.24).cgColor
+        frostBackdrop.frame = bounds
+        frostBackdrop.autoresizingMask = [.width, .height]
+        addSubview(frostBackdrop)
     }
     required init?(coder: NSCoder) { fatalError() }
 }
@@ -20,7 +53,9 @@ private final class ToolGlyphButton: NSButton {
     var toolKind: ToolKind?
     var iconName: String = ""
     var iconTint: NSColor = NSColor(srgbRed: 24/255, green: 24/255, blue: 27/255, alpha: 1)
+    var hoverTint: NSColor = NSColor(srgbRed: 242/255, green: 92/255, blue: 5/255, alpha: 1)
     var isSelectedTool: Bool = false { didSet { needsDisplay = true } }
+    private var isHovered: Bool = false { didSet { needsDisplay = true } }
     var onRightClick: (() -> Void)?
 
     override init(frame frameRect: NSRect) {
@@ -30,6 +65,25 @@ private final class ToolGlyphButton: NSButton {
         setButtonType(.momentaryChange)
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas {
+            removeTrackingArea(area)
+        }
+        let ta = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(ta)
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHovered = true
+        super.mouseEntered(with: event)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHovered = false
+        super.mouseExited(with: event)
+    }
 
     override func rightMouseDown(with event: NSEvent) {
         if let cb = onRightClick {
@@ -46,6 +100,13 @@ private final class ToolGlyphButton: NSButton {
             NSColor(srgbRed: 242/255, green: 92/255, blue: 5/255, alpha: 0.96).setFill()
             path.fill()
             NSColor(white: 1.0, alpha: 0.7).setStroke()
+            path.lineWidth = 1
+            path.stroke()
+        } else if isEnabled && isHovered {
+            let path = NSBezierPath(roundedRect: r, xRadius: 8.5, yRadius: 8.5)
+            hoverTint.withAlphaComponent(0.14).setFill()
+            path.fill()
+            hoverTint.withAlphaComponent(0.45).setStroke()
             path.lineWidth = 1
             path.stroke()
         }
@@ -69,7 +130,7 @@ private final class ToolGlyphButton: NSButton {
         let ox = (bounds.width - s) / 2
         let oy = (bounds.height - s) / 2
         cg.translateBy(x: ox, y: oy)
-        cg.setLineWidth(1.9)
+        cg.setLineWidth(2.15)
 
         switch iconName {
         case "select":
@@ -103,13 +164,13 @@ private final class ToolGlyphButton: NSButton {
             cg.addLine(to: CGPoint(x: s * 0.74, y: s * 0.42))
             cg.strokePath()
         case "rect":
-            let rp = NSBezierPath(roundedRect: NSRect(x: s * 0.22, y: s * 0.26, width: s * 0.56, height: s * 0.48), xRadius: 3, yRadius: 3)
-            rp.lineWidth = 1.9
-            rp.stroke()
+            let rp = CGPath(roundedRect: CGRect(x: s * 0.22, y: s * 0.26, width: s * 0.56, height: s * 0.48), cornerWidth: 3, cornerHeight: 3, transform: nil)
+            cg.addPath(rp)
+            cg.strokePath()
         case "blur":
             cg.addEllipse(in: CGRect(x: s * 0.27, y: s * 0.22, width: s * 0.46, height: s * 0.56))
             cg.strokePath()
-            cg.setLineWidth(1.4)
+            cg.setLineWidth(1.5)
             cg.move(to: CGPoint(x: s * 0.38, y: s * 0.46))
             cg.addLine(to: CGPoint(x: s * 0.62, y: s * 0.46))
             cg.strokePath()
@@ -143,9 +204,9 @@ private final class ToolGlyphButton: NSButton {
             cg.move(to: CGPoint(x: s * 0.33, y: s * 0.36)); cg.addLine(to: CGPoint(x: s * 0.54, y: s * 0.36))
             cg.strokePath()
         case "copy":
-            let p1 = NSBezierPath(roundedRect: NSRect(x: s * 0.34, y: s * 0.22, width: s * 0.44, height: s * 0.44), xRadius: 2.5, yRadius: 2.5)
-            p1.lineWidth = 1.8
-            p1.stroke()
+            let p1 = CGPath(roundedRect: CGRect(x: s * 0.34, y: s * 0.22, width: s * 0.44, height: s * 0.44), cornerWidth: 2.5, cornerHeight: 2.5, transform: nil)
+            cg.addPath(p1)
+            cg.strokePath()
             cg.move(to: CGPoint(x: s * 0.22, y: s * 0.38))
             cg.addLine(to: CGPoint(x: s * 0.22, y: s * 0.78))
             cg.addLine(to: CGPoint(x: s * 0.62, y: s * 0.78))
@@ -245,7 +306,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     required init?(coder: NSCoder) { fatalError() }
 
     private func buildBars() {
-        let orange = NSColor(srgbRed: 234/255, green: 88/255, blue: 12/255, alpha: 1)
+        let orange = NSColor(srgbRed: 217/255, green: 72/255, blue: 6/255, alpha: 1)
         let darkInk = NSColor(srgbRed: 24/255, green: 24/255, blue: 27/255, alpha: 1)
 
         // Vertical tools bar
@@ -348,6 +409,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         let closeBtn = ToolGlyphButton(frame: NSRect(x: ax, y: 5, width: 34, height: 34))
         closeBtn.iconName = "close"
         closeBtn.iconTint = NSColor(srgbRed: 220/255, green: 38/255, blue: 38/255, alpha: 1)
+        closeBtn.hoverTint = NSColor(srgbRed: 220/255, green: 38/255, blue: 38/255, alpha: 1)
         closeBtn.toolTip = "Cancelar (Esc)"
         closeBtn.target = self
         closeBtn.action = #selector(closeClicked)
@@ -386,6 +448,25 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
 
         updateColorUI()
         setTool(.arrow)
+    }
+
+    fileprivate func verifyToolbarLayout() throws {
+        func check(_ cond: Bool, _ msg: String) throws {
+            if !cond {
+                throw NSError(domain: "ToolbarLayout", code: 1, userInfo: [NSLocalizedDescriptionKey: "ASSERT FAILED: \(msg)"])
+            }
+        }
+        try check(toolsBar.isFlipped && actionsBar.isFlipped && stylePopover.isFlipped, "LiquidGlassBarView must be top-down flipped")
+        try check(toolsBar.material == .popover && actionsBar.material == .popover, "LiquidGlassBarView material must be .popover")
+        try check(toolsBar.appearance?.name == .aqua && actionsBar.appearance?.name == .aqua, "LiquidGlassBarView appearance must be .aqua")
+        guard let selectBtn = toolButtons[.select],
+              let freehandBtn = toolButtons[.freehand],
+              let textBtn = toolButtons[.text] else {
+            try check(false, "Missing expected tool buttons")
+            return
+        }
+        try check(selectBtn.frame.minY < freehandBtn.frame.minY, "Select must appear above Freehand")
+        try check(textBtn.frame.minY < undoBtn.frame.minY, "Text must appear above Undo")
     }
 
     func start(shot: CGImage, union: CGRect, autoTranscribe: Bool) {
@@ -1303,6 +1384,9 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
 }
 
 final class OverlayCoordinator {
+    static func verifyToolbarLayout() throws {
+        try OverlayCanvasView(config: AppConfig()).verifyToolbarLayout()
+    }
     private var window: CaptureOverlayWindow?
     private var canvas: OverlayCanvasView?
     private let config: AppConfig

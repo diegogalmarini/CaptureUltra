@@ -24,6 +24,7 @@ final class TranscriptionWindowController: NSWindowController, NSTextViewDelegat
             defer: false
         )
         win.title = "Texto transcrito (OCR local) — CaptureUltra"
+        win.appearance = NSAppearance(named: .aqua)
         win.minSize = NSSize(width: 640, height: 360)
         win.center()
         super.init(window: win)

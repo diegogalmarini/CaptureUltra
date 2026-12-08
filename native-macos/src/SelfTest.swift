@@ -132,6 +132,8 @@ enum SelfTest {
             try assertTrue(FileManager.default.fileExists(atPath: tmpPng.path), "PNG exported")
             try? FileManager.default.removeItem(at: tmpPng)
             logLines.append("5. Export PNG: OK")
+            try OverlayCoordinator.verifyToolbarLayout()
+            logLines.append("6. macOS Liquid Glass & vertical toolbar order: OK")
             logLines.append("ALL_SELFTESTS_PASSED")
 
             let out = logLines.joined(separator: "\n") + "\n"
