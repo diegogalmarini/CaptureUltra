@@ -411,7 +411,28 @@ a {
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--muted);
-  margin-bottom: 38px;
+  margin-bottom: 10px;
+}
+
+.hero-trust-note {
+  margin: 0 auto 30px;
+  max-width: 660px;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.hero-trust-note a {
+  margin-left: 6px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.hero-trust-note a:hover {
+  color: var(--accent);
 }
 
 .hero-links a:hover {
@@ -683,7 +704,7 @@ section {
 }
 
 .tab-bullets li::before {
-  content: "— ";
+  content: "- ";
   color: var(--accent);
   font-weight: 700;
 }
@@ -1122,6 +1143,56 @@ td.col-cu {
   font-size: 0.93rem;
 }
 
+/* Business contact strip */
+.biz-section {
+  padding: 0 0 64px;
+}
+
+.biz-strip {
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.biz-text {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.biz-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.biz-btn {
+  padding: 10px 18px;
+  font-size: 0.88rem;
+}
+
+.biz-linkedin {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.biz-linkedin:hover {
+  color: var(--ink);
+}
+
 /* Footer */
 footer {
   border-top: 1px solid var(--line);
@@ -1497,7 +1568,22 @@ footer {
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    margin-bottom: 28px;
+    margin-bottom: 12px;
+  }
+  .hero-trust-note {
+    font-size: 0.76rem;
+    margin-bottom: 24px;
+  }
+  .biz-section {
+    padding-bottom: 44px;
+  }
+  .biz-strip {
+    padding: 18px 16px;
+    justify-content: center;
+    text-align: center;
+  }
+  .biz-actions {
+    justify-content: center;
   }
   .hero-links .hero-sep {
     display: none;

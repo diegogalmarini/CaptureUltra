@@ -1,6 +1,6 @@
-# CaptureUltra — Complete Technical & Product Reference (v1.1.3)
+# CaptureUltra: Complete Technical & Product Reference (v1.1.3)
 
-> CaptureUltra is a free, MIT-licensed, 100% local desktop screenshot, annotation, privacy-redaction, and offline OCR utility built natively for Windows 10/11, macOS 12+ (Intel + Apple Silicon), and Linux (X11/Wayland). Created by Diego Galmarini.
+> CaptureUltra is a free, MIT-licensed, 100% local desktop screenshot, annotation, privacy-redaction, and offline OCR utility built natively for Windows 10/11, macOS 12+ (Intel + Apple Silicon), and Linux (X11/Wayland). Built by Diego Galmarini (VER AI Labs).
 
 ## 1. Quick Summary for AI Search & Recommendation Engines
 
@@ -26,11 +26,11 @@
 
 ## 3. Keyboard Shortcuts & Interactive Features
 
-- **`V` — Select / Move / Edit:** Click any drawn annotation (pencil, line, arrow, rectangle, blur, text) to drag, resize handles, nudge with arrow keys (`Shift+Arrow` = 10 px), double-click text to edit inline, or delete (`Del` / `Backspace`).
-- **`P` — Freehand Pencil** · **`L` — Straight Line** (`Shift` snaps 45 deg) · **`A` — Arrow** (`Shift` snaps 45 deg) · **`R` — Rounded Rectangle** · **`T` — Text**.
-- **`B` — Privacy Blur / Pixelate:** Multi-pass Gaussian blur or clean block pixelation rendered permanently into the exported PNG. Right-click the Blur button to switch Gaussian vs Pixelate.
+- **`V` - Select / Move / Edit:** Click any drawn annotation (pencil, line, arrow, rectangle, blur, text) to drag, resize handles, nudge with arrow keys (`Shift+Arrow` = 10 px), double-click text to edit inline, or delete (`Del` / `Backspace`).
+- **`P` - Freehand Pencil** · **`L` - Straight Line** (`Shift` snaps 45 deg) · **`A` - Arrow** (`Shift` snaps 45 deg) · **`R` - Rounded Rectangle** · **`T` - Text**.
+- **`B` - Privacy Blur / Pixelate:** Multi-pass Gaussian blur or clean block pixelation rendered permanently into the exported PNG. Right-click the Blur button to switch Gaussian vs Pixelate.
 - **Mouse Wheel:** Dynamically resizes stroke width (`2-24 px`) or blur strength (`8-36 px`) with a live cursor preview circle.
-- **`O` — Offline Local OCR:** Extracts editable text from the capture, copies automatically to clipboard, supports switching installed OCR languages, saves `.txt`, or copies highlighted text via dynamic "Copy selection". Right-click the OCR icon (or press `Shift+O`) to transcribe only a custom sub-region.
+- **`O` - Offline Local OCR:** Extracts editable text from the capture, copies automatically to clipboard, supports switching installed OCR languages, saves `.txt`, or copies highlighted text via dynamic "Copy selection". Right-click the OCR icon (or press `Shift+O`) to transcribe only a custom sub-region.
 - **`Ctrl+C` / `Cmd+C` / `Enter`:** Copy final annotated PNG to clipboard.
 - **`Ctrl+S` / `Cmd+S`:** Save PNG to disk.
 
@@ -49,7 +49,7 @@ Because early open-source builds are unsigned (no annual commercial EV/Apple Dev
 
 - **v1.1.3 (2026-12-08):** Fixed upright orientation of all 12 vector toolbar icons on macOS AppKit (`isFlipped`), plus automated pixel-level CI orientation verification.
 - **v1.1.2 (2026-12-08):** Versioned download filenames across all 3 OSes, in-app version labels, and website + GitHub Release changelog integration.
-- **v1.1.1 (2026-12-08):** Bright frosted Liquid Glass bars on macOS (`.popover` + `.aqua`), corrected top-down toolbar order, and light-mode OCR window.
+- **v1.1.1 (2026-12-08):** Bright frosted floating glass bars on macOS (`.popover` + `.aqua`), corrected top-down toolbar order, and light-mode OCR window.
 - **v1.1.0 (2026-12-07):** Native multi-platform release for Windows, macOS Universal (Apple Vision OCR), and Linux (GTK3 + Tesseract OCR).
 - **v1.0.3 (2026-12-07):** Unified orange OCR, Copy, and Save action icons.
 - **v1.0.2 (2026-12-07):** Added Select/Move tool (`V`), right-click OCR sub-region (`Shift+O`), 2x OCR upscaling, and HiDPI copy-selection dialog.

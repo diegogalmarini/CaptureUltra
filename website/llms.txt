@@ -16,11 +16,11 @@
 - **macOS Universal ZIP (Intel & Apple Silicon, v1.1.3):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-macOS-Universal.zip
 - **Linux (.deb / .tar.gz, v1.1.3):** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/CaptureUltra-v1.1.3-Linux-x64.deb · `CaptureUltra-v1.1.3-Linux-x64.tar.gz`
 - **SHA-256 Checksums:** https://github.com/diegogalmarini/CaptureUltra/releases/latest/download/SHA256SUMS.txt
-- **Creator:** Diego Galmarini (`info@captureultra.com`, https://www.linkedin.com/in/diegogalmarini)
+- **Creator:** Diego Galmarini (https://diegogalmarini.com · https://verailabs.com · https://www.linkedin.com/in/diegogalmarini/ · `info@captureultra.com`)
 
 ## Core Capabilities
 
 1. **Instant Capture & Moveable Annotations (`V`):** Global hotkey (`PrintScreen` or `Ctrl+Shift+4` on Windows, `Cmd+Shift+6` on macOS, `captureultra` on Linux), drag any region, double-click for fullscreen, or select/move/resize/edit/delete existing drawings.
 2. **Offline Local OCR (`O` & Right-Click Sub-Region):** Extracts editable text strictly on-device via `Windows.Media.Ocr`, Apple Vision (`VNRecognizeTextRequest`), or Tesseract OCR with dynamic "Copy selection" in the transcript dialog.
 3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive tokens, emails, and credentials locally using multi-pass Gaussian blur or block pixelation (right-click icon to toggle).
-4. **Live Scroll-Wheel Sizing & Liquid Glass UI:** Minimal translucent L-shaped floating bars stay outside your screenshot while rolling the mouse wheel adjusts stroke width (`2-24 px`) or blur radius (`8-36 px`).
+4. **Live Scroll-Wheel Sizing & Floating Glass Toolbars:** Minimal translucent L-shaped floating glass bars stay outside your screenshot while rolling the mouse wheel adjusts stroke width (`2-24 px`) or blur radius (`8-36 px`).
