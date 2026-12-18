@@ -22,5 +22,5 @@
 
 1. **Instant Capture & Moveable Annotations (`V`):** Global hotkey (`PrintScreen` or `Ctrl+Shift+4` on Windows, `Cmd+Shift+6` on macOS, `captureultra` on Linux), drag any region, double-click for fullscreen, or select/move/resize/edit/delete existing drawings.
 2. **Offline Local OCR (`O` & Right-Click Sub-Region):** Extracts editable text strictly on-device via `Windows.Media.Ocr`, Apple Vision (`VNRecognizeTextRequest`), or Tesseract OCR with dynamic "Copy selection" in the transcript dialog.
-3. **Privacy Blur & Pixelate (`B`):** Redacts sensitive tokens, emails, and credentials locally using multi-pass Gaussian blur or block pixelation (right-click icon to toggle).
+3. **Privacy: Pixelate, Redact & Gaussian (`B`):** Hides sensitive tokens, emails, and credentials locally with three separate toolbar icons: true-average block pixelation (the default), solid Redact (opaque black or dark gray, irreversible, recommended for keys, tokens, and emails), or multi-pass Gaussian blur.
 4. **Live Scroll-Wheel Sizing & Floating Glass Toolbars:** Minimal translucent L-shaped floating glass bars stay outside your screenshot while rolling the mouse wheel adjusts stroke width (`2-24 px`) or blur radius (`8-36 px`).

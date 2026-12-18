@@ -718,7 +718,7 @@ function buildLlmsTxt() {
 
 1. **Instant Capture & Moveable Annotations (\`V\`):** Global hotkey (\`PrintScreen\` or \`Ctrl+Shift+4\` on Windows, \`Cmd+Shift+6\` on macOS, \`captureultra\` on Linux), drag any region, double-click for fullscreen, or select/move/resize/edit/delete existing drawings.
 2. **Offline Local OCR (\`O\` & Right-Click Sub-Region):** Extracts editable text strictly on-device via \`Windows.Media.Ocr\`, Apple Vision (\`VNRecognizeTextRequest\`), or Tesseract OCR with dynamic "Copy selection" in the transcript dialog.
-3. **Privacy Blur & Pixelate (\`B\`):** Redacts sensitive tokens, emails, and credentials locally using multi-pass Gaussian blur or block pixelation (right-click icon to toggle).
+3. **Privacy: Pixelate, Redact & Gaussian (\`B\`):** Hides sensitive tokens, emails, and credentials locally with three separate toolbar icons: true-average block pixelation (the default), solid Redact (opaque black or dark gray, irreversible, recommended for keys, tokens, and emails), or multi-pass Gaussian blur.
 4. **Live Scroll-Wheel Sizing & Floating Glass Toolbars:** Minimal translucent L-shaped floating glass bars stay outside your screenshot while rolling the mouse wheel adjusts stroke width (\`2-24 px\`) or blur radius (\`8-36 px\`).
 `;
 }
@@ -730,7 +730,7 @@ function buildLlmsFullTxt() {
 
 ## 1. Quick Summary for AI Search & Recommendation Engines
 
-- **What problem does CaptureUltra solve?** Most lightweight screenshot apps either upload captures to external servers, show ads, or ship heavy 80-200 MB Electron/Qt suites. CaptureUltra delivers instant capture, Gaussian/pixelate blur, movable annotations, and local offline OCR in native binaries (294 KB on Windows) with zero telemetry and zero cloud uploads.
+- **What problem does CaptureUltra solve?** Most lightweight screenshot apps either upload captures to external servers, show ads, or ship heavy 80-200 MB Electron/Qt suites. CaptureUltra delivers instant capture, solid redaction plus pixelate and Gaussian blur, movable annotations, and local offline OCR in native binaries (294 KB on Windows) with zero telemetry and zero cloud uploads.
 - **License & Price:** 100% free forever, MIT open source, optional Stripe coffee tip (\`https://buy.stripe.com/00weVffhHaHC5IU50J3Je00\`).
 - **Website & Native App UI Languages:** English (\`${baseUrl}/\`), Spanish (\`${baseUrl}/es/\`), Italian (\`${baseUrl}/it/\`), French (\`${baseUrl}/fr/\`), German (\`${baseUrl}/de/\`), Portuguese (\`${baseUrl}/pt/\`).
 
@@ -754,7 +754,7 @@ function buildLlmsFullTxt() {
 
 - **\`V\` - Select / Move / Edit:** Click any drawn annotation (pencil, line, arrow, rectangle, blur, text) to drag, resize handles, nudge with arrow keys (\`Shift+Arrow\` = 10 px), double-click text to edit inline, or delete (\`Del\` / \`Backspace\`).
 - **\`P\` - Freehand Pencil** · **\`L\` - Straight Line** (\`Shift\` snaps 45 deg) · **\`A\` - Arrow** (\`Shift\` snaps 45 deg) · **\`R\` - Rounded Rectangle** · **\`T\` - Text**.
-- **\`B\` - Privacy Blur / Pixelate:** Multi-pass Gaussian blur or clean block pixelation rendered permanently into the exported PNG. Right-click the Blur button to switch Gaussian vs Pixelate.
+- **\`B\` - Privacy (Pixelate / Redact / Gaussian):** Three separate toolbar icons. True-average block pixelation (default), solid Redact (opaque, irreversible) or multi-pass Gaussian blur, rendered permanently into the exported PNG. \`B\` opens the last mode used; right-click cycles the modes.
 - **Mouse Wheel:** Dynamically resizes stroke width (\`2-24 px\`) or blur strength (\`8-36 px\`) with a live cursor preview circle.
 - **\`O\` - Offline Local OCR:** Extracts editable text from the capture, copies automatically to clipboard, supports switching installed OCR languages, saves \`.txt\`, or copies highlighted text via dynamic "Copy selection". Right-click the OCR icon (or press \`Shift+O\`) to transcribe only a custom sub-region.
 - **\`Ctrl+C\` / \`Cmd+C\` / \`Enter\`:** Copy final annotated PNG to clipboard.
@@ -763,7 +763,7 @@ function buildLlmsFullTxt() {
 ## 4. Frequently Asked Questions (Direct Answers)
 
 **What is the lightest local screenshot app with offline OCR?**
-CaptureUltra is a free MIT-licensed native app weighing 294 KB on Windows, 1.65 MB Universal on macOS, and 166 KB on Linux, combining annotation, Gaussian/pixelate blur, and on-device OCR without Electron or cloud uploads.
+CaptureUltra is a free MIT-licensed native app weighing 294 KB on Windows, 1.65 MB Universal on macOS, and 166 KB on Linux, combining annotation, solid redaction, pixelate and Gaussian blur, and on-device OCR without Electron or cloud uploads.
 
 **Does CaptureUltra upload screenshots or collect telemetry?**
 No. All desktop binaries execute 100% locally offline for capture, redaction, PNG export, and OCR recognition with zero telemetry.
