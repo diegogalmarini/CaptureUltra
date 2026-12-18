@@ -1,5 +1,6 @@
 import Cocoa
 import CoreImage
+import ImageIO
 
 enum Renderer {
     static let ciContext = CIContext(options: [
@@ -348,12 +349,44 @@ enum Renderer {
         guard let img = renderAnnotated(baseImage: baseImage, crop: crop, annotations: annotations) else {
             throw NSError(domain: "CaptureUltra", code: 1, userInfo: [NSLocalizedDescriptionKey: "Render failed"])
         }
-        let rep = NSBitmapImageRep(cgImage: img)
-        guard let pngData = rep.representation(using: .png, properties: [:]) else {
+        guard let encoded = encodePngData(img) else {
             throw NSError(domain: "CaptureUltra", code: 2, userInfo: [NSLocalizedDescriptionKey: "PNG encoding failed"])
         }
+        let pngData = stripPngMetadata(encoded)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try pngData.write(to: url, options: .atomic)
+    }
+
+    /// Codifica con ImageIO sin propiedades: NSBitmapImageRep anade un bloque eXIf.
+    static func encodePngData(_ img: CGImage) -> Data? {
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out as CFMutableData, "public.png" as CFString, 1, nil) else {
+            return nil
+        }
+        CGImageDestinationAddImage(dest, img, nil)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return out as Data
+    }
+
+    /// Quita del PNG los bloques de metadatos (EXIF, texto, fecha). Solo conserva
+    /// los bloques de imagen y de color; borrar un bloque entero no rompe los CRC.
+    static func stripPngMetadata(_ data: Data) -> Data {
+        let signature: [UInt8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
+        let bytes = [UInt8](data)
+        guard bytes.count >= 8, Array(bytes[0..<8]) == signature else { return data }
+        let keep: Set<String> = ["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "sRGB", "gAMA", "cHRM", "iCCP", "sBIT", "pHYs"]
+        var out = signature
+        var pos = 8
+        while pos + 12 <= bytes.count {
+            let len = Int(bytes[pos]) << 24 | Int(bytes[pos + 1]) << 16 | Int(bytes[pos + 2]) << 8 | Int(bytes[pos + 3])
+            let end = pos + 12 + len
+            guard len >= 0, end <= bytes.count else { return data }
+            let type = String(bytes: bytes[(pos + 4)..<(pos + 8)], encoding: .ascii) ?? ""
+            if keep.contains(type) { out.append(contentsOf: bytes[pos..<end]) }
+            pos = end
+            if type == "IEND" { break }
+        }
+        return Data(out)
     }
 
     static func copyToClipboard(image: CGImage) {
