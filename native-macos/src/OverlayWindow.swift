@@ -57,6 +57,8 @@ private final class ToolGlyphButton: NSButton {
     var isSelectedTool: Bool = false { didSet { needsDisplay = true } }
     private var isHovered: Bool = false { didSet { needsDisplay = true } }
     var onRightClick: (() -> Void)?
+    /// Solo en los tres iconos de privacidad: el modo que activa el botón.
+    var blurMode: BlurKind?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -171,6 +173,30 @@ private final class ToolGlyphButton: NSButton {
             let rp = CGPath(roundedRect: CGRect(x: s * 0.22, y: s * 0.26, width: s * 0.56, height: s * 0.48), cornerWidth: 3, cornerHeight: 3, transform: nil)
             cg.addPath(rp)
             cg.strokePath()
+        case "pixelate":
+            // Damero de bloques: 3x3, casillas alternas rellenas
+            let cell = s * 0.15, gap = s * 0.03, x0 = s * 0.255, y0 = s * 0.255
+            for r in 0..<3 {
+                for c in 0..<3 {
+                    let rc = CGRect(x: x0 + CGFloat(c) * (cell + gap), y: y0 + CGFloat(r) * (cell + gap), width: cell, height: cell)
+                    if (r + c) % 2 == 0 {
+                        cg.fill(rc)
+                    } else {
+                        cg.setLineWidth(1.0)
+                        cg.stroke(rc.insetBy(dx: 0.5, dy: 0.5))
+                    }
+                }
+            }
+        case "redact":
+            // Tapado: bloque sólido entre dos líneas de texto
+            cg.move(to: CGPoint(x: s * 0.24, y: s * 0.73))
+            cg.addLine(to: CGPoint(x: s * 0.60, y: s * 0.73))
+            cg.move(to: CGPoint(x: s * 0.24, y: s * 0.27))
+            cg.addLine(to: CGPoint(x: s * 0.68, y: s * 0.27))
+            cg.strokePath()
+            let bar = CGPath(roundedRect: CGRect(x: s * 0.20, y: s * 0.39, width: s * 0.60, height: s * 0.22), cornerWidth: 2, cornerHeight: 2, transform: nil)
+            cg.addPath(bar)
+            cg.fillPath()
         case "blur":
             cg.addEllipse(in: CGRect(x: s * 0.27, y: s * 0.22, width: s * 0.46, height: s * 0.56))
             cg.strokePath()
@@ -279,6 +305,8 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     private let actionsBar = LiquidGlassBarView(frame: .zero)
     private let stylePopover = LiquidGlassBarView(frame: .zero)
     private var toolButtons: [ToolKind: ToolGlyphButton] = [:]
+    /// Un icono por modo de privacidad; los tres activan la herramienta .blur
+    private var blurButtons: [BlurKind: ToolGlyphButton] = [:]
     private let colorSwatchBtn = NSButton(frame: NSRect(x: 10, y: 0, width: 24, height: 24))
     private var undoBtn: ToolGlyphButton!
     private var ocrBtn: ToolGlyphButton!
@@ -330,6 +358,33 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         ]
         var y: CGFloat = 6
         for (tk, icon, tip) in specs {
+            if tk == .blur {
+                let modes: [(BlurKind, String, String)] = [
+                    (.pixelate, "pixelate", I18n.t("tip_blur_pixel")),
+                    (.redact, "redact", I18n.t("tip_blur_redact")),
+                    (.gaussian, "blur", I18n.t("tip_blur_gauss"))
+                ]
+                for (mode, mIcon, mTip) in modes {
+                    let bb = ToolGlyphButton(frame: NSRect(x: 5, y: y, width: 34, height: 34))
+                    bb.toolKind = .blur
+                    bb.blurMode = mode
+                    bb.iconName = mIcon
+                    bb.iconTint = darkInk
+                    bb.toolTip = mTip
+                    bb.target = self
+                    bb.action = #selector(blurModeToolClicked(_:))
+                    bb.onRightClick = { [weak self] in
+                        guard let self = self else { return }
+                        self.setTool(.blur)
+                        self.toggleBlurMode()
+                    }
+                    blurButtons[mode] = bb
+                    toolsBar.addSubview(bb)
+                    y += 37
+                }
+                _ = icon; _ = tip
+                continue
+            }
             let b = ToolGlyphButton(frame: NSRect(x: 5, y: y, width: 34, height: 34))
             b.toolKind = tk
             b.iconName = icon
@@ -337,13 +392,6 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
             b.toolTip = tip
             b.target = self
             b.action = #selector(toolClicked(_:))
-            if tk == .blur {
-                b.onRightClick = { [weak self] in
-                    guard let self = self else { return }
-                    self.setTool(.blur)
-                    self.toggleBlurMode()
-                }
-            }
             toolButtons[tk] = b
             toolsBar.addSubview(b)
             y += 37
@@ -554,6 +602,10 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     @objc private func toolClicked(_ sender: ToolGlyphButton) {
         if let tk = sender.toolKind { setTool(tk) }
     }
+    @objc private func blurModeToolClicked(_ sender: ToolGlyphButton) {
+        if let mode = sender.blurMode { setBlurMode(mode) }
+        setTool(.blur)
+    }
     @objc private func undoClicked() { undo() }
     @objc private func ocrClicked() { transcribeAndClose() }
     @objc private func copyClicked() { copyAndClose() }
@@ -567,6 +619,9 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         gaussBtn?.state = currentBlurMode == .gaussian ? .on : .off
         pixelBtn?.state = currentBlurMode == .pixelate ? .on : .off
         redactBtn?.state = currentBlurMode == .redact ? .on : .off
+        for (mode, btn) in blurButtons {
+            btn.isSelectedTool = (currentTool == .blur && mode == currentBlurMode)
+        }
     }
     @objc private func paletteColorClicked(_ sender: NSButton) {
         currentColor = sender.title
@@ -603,7 +658,9 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         toolButtons[.line]?.toolTip = I18n.t("tip_line")
         toolButtons[.arrow]?.toolTip = I18n.t("tip_arrow")
         toolButtons[.rect]?.toolTip = I18n.t("tip_rect")
-        toolButtons[.blur]?.toolTip = I18n.t("tip_blur")
+        blurButtons[.pixelate]?.toolTip = I18n.t("tip_blur_pixel")
+        blurButtons[.redact]?.toolTip = I18n.t("tip_blur_redact")
+        blurButtons[.gaussian]?.toolTip = I18n.t("tip_blur_gauss")
         toolButtons[.text]?.toolTip = I18n.t("tip_text")
         colorSwatchBtn.toolTip = I18n.t("tip_color")
         undoBtn?.toolTip = I18n.t("tip_undo")
@@ -619,6 +676,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         for (k, btn) in toolButtons {
             btn.isSelectedTool = (k == tk)
         }
+        updateBlurModeButtons()
     }
 
     private func setBlurMode(_ mode: BlurKind) {
