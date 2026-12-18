@@ -287,6 +287,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     private var closeBtn: ToolGlyphButton!
     private var gaussBtn: NSButton!
     private var pixelBtn: NSButton!
+    private var redactBtn: NSButton!
     private let textInput = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 28))
 
     var onFinishedCopy: ((String) -> Void)?
@@ -445,11 +446,18 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
             px += 25
         }
         gaussBtn = NSButton(title: "Gauss", target: self, action: #selector(gaussClicked))
-        gaussBtn.frame = NSRect(x: 10, y: 38, width: 70, height: 24)
+        gaussBtn.frame = NSRect(x: 8, y: 38, width: 48, height: 24)
         pixelBtn = NSButton(title: "Pixel", target: self, action: #selector(pixelClicked))
-        pixelBtn.frame = NSRect(x: 85, y: 38, width: 70, height: 24)
-        stylePopover.addSubview(gaussBtn)
-        stylePopover.addSubview(pixelBtn)
+        pixelBtn.frame = NSRect(x: 58, y: 38, width: 48, height: 24)
+        redactBtn = NSButton(title: "Redact", target: self, action: #selector(redactClicked))
+        redactBtn.frame = NSRect(x: 108, y: 38, width: 50, height: 24)
+        redactBtn.toolTip = I18n.t("blur_redact")
+        for b in [gaussBtn!, pixelBtn!, redactBtn!] {
+            b.setButtonType(.pushOnPushOff)
+            b.font = NSFont.systemFont(ofSize: 11, weight: .semibold)
+            stylePopover.addSubview(b)
+        }
+        updateBlurModeButtons()
         stylePopover.frame = NSRect(x: 0, y: 0, width: 165, height: 72)
         stylePopover.isHidden = true
         addSubview(stylePopover)
@@ -553,6 +561,13 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
     @objc private func closeClicked() { cancelCapture() }
     @objc private func gaussClicked() { setBlurMode(.gaussian) }
     @objc private func pixelClicked() { setBlurMode(.pixelate) }
+    @objc private func redactClicked() { setBlurMode(.redact) }
+
+    private func updateBlurModeButtons() {
+        gaussBtn?.state = currentBlurMode == .gaussian ? .on : .off
+        pixelBtn?.state = currentBlurMode == .pixelate ? .on : .off
+        redactBtn?.state = currentBlurMode == .redact ? .on : .off
+    }
     @objc private func paletteColorClicked(_ sender: NSButton) {
         currentColor = sender.title
         config.defaultColor = currentColor
@@ -608,12 +623,19 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
 
     private func setBlurMode(_ mode: BlurKind) {
         currentBlurMode = mode
-        config.defaultBlurMode = (mode == .pixelate) ? "pixelate" : "gaussian"
+        config.defaultBlurMode = AppConfig.blurModeString(mode)
+        config.blurModeUserSet = true
+        updateBlurModeButtons()
         stylePopover.isHidden = true
     }
 
     private func toggleBlurMode() {
-        setBlurMode(currentBlurMode == .gaussian ? .pixelate : .gaussian)
+        // Clic derecho: Gauss -> Pixel -> Redact -> Gauss
+        switch currentBlurMode {
+        case .gaussian: setBlurMode(.pixelate)
+        case .pixelate: setBlurMode(.redact)
+        case .redact: setBlurMode(.gaussian)
+        }
     }
 
     private func enterOcrSubRegionMode() {
@@ -696,6 +718,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         return annotations.map { src in
             let dst = AnnotationItem(kind: src.kind)
             dst.blurMode = src.blurMode
+            dst.redactColorHex = src.redactColorHex
             dst.strength = src.strength
             dst.strokeWidthPx = src.strokeWidthPx * s
             dst.blurRadiusPx = src.blurRadiusPx * s
@@ -721,7 +744,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
             blurs.append(act)
         }
         if blurs.isEmpty { return nil }
-        let key = "\(selection)|" + blurs.map { "\($0.bounds)-\($0.blurMode.rawValue)-\($0.blurRadiusPx)" }.joined(separator: "|")
+        let key = "\(selection)|" + blurs.map { "\($0.bounds)-\($0.blurMode.rawValue)-\($0.blurRadiusPx)-\($0.redactColorHex)" }.joined(separator: "|")
         if key == blurredPreviewKey, let cached = blurredPreviewCG { return cached }
         let sx = scaleFactorX()
         let sy = scaleFactorY()
@@ -729,6 +752,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         let imgBlurs: [AnnotationItem] = blurs.map { b in
             let nb = AnnotationItem(kind: .blur)
             nb.blurMode = b.blurMode
+            nb.redactColorHex = b.redactColorHex
             nb.strength = b.strength
             nb.blurRadiusPx = b.blurRadiusPx * s
             nb.bounds = toImageRect(b.bounds)
@@ -1096,6 +1120,7 @@ private final class OverlayCanvasView: NSView, NSTextFieldDelegate {
         item.strokeWidthPx = strokeWidthPx
         item.blurRadiusPx = blurRadiusPx
         item.blurMode = currentBlurMode
+        item.redactColorHex = config.resolvedRedactColorHex()
         item.startPoint = cp
         item.endPoint = cp
         item.bounds = CGRect(origin: cp, size: .zero)

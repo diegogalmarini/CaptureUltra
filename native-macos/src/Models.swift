@@ -14,6 +14,8 @@ enum ToolKind: Int, Codable {
 enum BlurKind: Int, Codable {
     case gaussian = 0
     case pixelate = 1
+    // Tapado sólido opaco: no conserva ningún píxel original del área.
+    case redact = 2
 }
 
 struct CodablePoint: Codable {
@@ -38,7 +40,9 @@ struct CodableRect: Codable {
 
 final class AnnotationItem {
     var kind: ToolKind
-    var blurMode: BlurKind = .gaussian
+    var blurMode: BlurKind = .pixelate
+    // Color sólido del modo Redact (opaco, sin transparencia).
+    var redactColorHex: String = AppConfig.redactBlackHex
     var strength: Int = 2
     var strokeWidthPx: CGFloat = 5
     var blurRadiusPx: CGFloat = 18
@@ -150,6 +154,12 @@ struct AppConfig: Codable {
     var quickSave: Bool
     var defaultColor: String
     var defaultBlurMode: String
+    // Opcionales para que las configuraciones de la 1.2.0 sigan decodificando.
+    // true cuando el usuario eligió el modo a mano; en la 1.2.0 "gaussian" era
+    // el valor por defecto y no prueba una elección.
+    var blurModeUserSet: Bool?
+    // "black" (por defecto) o "dark_gray".
+    var redactColor: String?
     var defaultBlurStrength: Int
     var defaultStrokeSize: Int
     var ocrLanguage: String
@@ -160,7 +170,9 @@ struct AppConfig: Codable {
         saveDir = AppConfig.defaultSaveDir()
         quickSave = false
         defaultColor = "#F25C05"
-        defaultBlurMode = "gaussian"
+        defaultBlurMode = "pixelate"
+        blurModeUserSet = false
+        redactColor = "black"
         defaultBlurStrength = 2
         defaultStrokeSize = 2
         ocrLanguage = "auto"
@@ -190,14 +202,56 @@ struct AppConfig: Codable {
         return trimmed.isEmpty ? AppConfig.defaultSaveDir() : trimmed
     }
 
+    static let redactBlackHex = "#000000"
+    static let redactDarkGrayHex = "#2B2B2B"
+
     func resolvedBlurMode() -> BlurKind {
-        return defaultBlurMode.lowercased() == "pixelate" ? .pixelate : .gaussian
+        return AppConfig.parseBlurMode(defaultBlurMode)
+    }
+
+    static func parseBlurMode(_ value: String) -> BlurKind {
+        switch value.lowercased() {
+        case "gaussian": return .gaussian
+        case "redact": return .redact
+        default: return .pixelate
+        }
+    }
+
+    static func blurModeString(_ mode: BlurKind) -> String {
+        switch mode {
+        case .gaussian: return "gaussian"
+        case .redact: return "redact"
+        case .pixelate: return "pixelate"
+        }
+    }
+
+    func resolvedRedactColorHex() -> String {
+        return (redactColor ?? "").lowercased() == "dark_gray" ? AppConfig.redactDarkGrayHex : AppConfig.redactBlackHex
+    }
+
+    // 1.3.0: el modo por defecto pasa de "gaussian" a "pixelate". Solo
+    // "pixelate" o "redact" prueban una elección; un "gaussian" sin marca era
+    // el antiguo valor por defecto y pasa a pixelado, la opción más segura.
+    mutating func migrateBlurDefault() {
+        if blurModeUserSet == true { return }
+        let mode = defaultBlurMode.lowercased()
+        if mode == "pixelate" || mode == "redact" {
+            blurModeUserSet = true
+            return
+        }
+        defaultBlurMode = "pixelate"
+    }
+
+    static func decode(from data: Data) -> AppConfig? {
+        guard var cfg = try? JSONDecoder().decode(AppConfig.self, from: data) else { return nil }
+        cfg.migrateBlurDefault()
+        return cfg
     }
 
     static func load() -> AppConfig {
         let url = defaultConfigURL()
         guard let data = try? Data(contentsOf: url),
-              let cfg = try? JSONDecoder().decode(AppConfig.self, from: data) else {
+              let cfg = AppConfig.decode(from: data) else {
             return AppConfig()
         }
         return cfg

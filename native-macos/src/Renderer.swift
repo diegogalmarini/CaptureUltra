@@ -50,6 +50,123 @@ enum Renderer {
         return (shot, union)
     }
 
+    /// Color RGB opaco del tapado. Valores no válidos caen a negro; el alfa de
+    /// un "#AARRGGBB" se descarta porque el tapado siempre es opaco.
+    static func parseRedactColor(_ hex: String) -> (r: UInt8, g: UInt8, b: UInt8) {
+        var clean = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if clean.hasPrefix("#") { clean.removeFirst() }
+        if clean.count == 8 { clean.removeFirst(2) }
+        guard clean.count == 6, let val = UInt32(clean, radix: 16) else { return (0, 0, 0) }
+        return (UInt8((val >> 16) & 0xFF), UInt8((val >> 8) & 0xFF), UInt8(val & 0xFF))
+    }
+
+    /// Bloque efectivo: nunca menor que el elegido ni que un tercio del alto,
+    /// para que una línea de texto quede como mucho en tres filas de bloques.
+    static func effectivePixelBlock(chosen: Int, rectHeight: Int) -> Int {
+        let byHeight = Int((Double(rectHeight) / 3.0).rounded(.up))
+        return max(2, chosen, byHeight)
+    }
+
+    /// Bloque elegido a partir del tamaño del pincel (mismo criterio que antes).
+    static func chosenPixelBlock(_ ann: AnnotationItem) -> Int {
+        let scale = ann.blurRadiusPx >= 8 ? max(6.0, min(28.0, ann.blurRadiusPx * 0.72)) : CGFloat(ann.strength * 6 + 6)
+        return Int(scale.rounded())
+    }
+
+    /// Copia la imagen a un búfer RGBA8 propio en su mismo espacio de color RGB.
+    private static func makeRGBAContext(for image: CGImage) -> CGContext? {
+        let w = image.width
+        let h = image.height
+        func make(_ space: CGColorSpace?) -> CGContext? {
+            guard let space = space, space.model == .rgb else { return nil }
+            return CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                             space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        }
+        guard let ctx = make(image.colorSpace) ?? make(CGColorSpace(name: CGColorSpace.sRGB)) else { return nil }
+        ctx.interpolationQuality = .none
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return ctx
+    }
+
+    /// Rellena el rectángulo (coordenadas de arriba abajo) con un color opaco.
+    static func redactRegion(_ image: CGImage, rect: CGRect, hex: String) -> CGImage? {
+        guard let ctx = makeRGBAContext(for: image), let raw = ctx.data else { return nil }
+        let c = parseRedactColor(hex)
+        let bpr = ctx.bytesPerRow
+        let buf = raw.bindMemory(to: UInt8.self, capacity: bpr * image.height)
+        let x0 = max(0, Int(rect.minX)), x1 = min(image.width, Int(rect.maxX))
+        let y0 = max(0, Int(rect.minY)), y1 = min(image.height, Int(rect.maxY))
+        guard x1 > x0, y1 > y0 else { return image }
+        for y in y0..<y1 {
+            var p = y * bpr + x0 * 4
+            for _ in x0..<x1 {
+                buf[p] = c.r
+                buf[p + 1] = c.g
+                buf[p + 2] = c.b
+                buf[p + 3] = 255
+                p += 4
+            }
+        }
+        return ctx.makeImage()
+    }
+
+    /// Pixelado por bloques: cada bloque es la media exacta de sus píxeles.
+    /// No se usa CIPixellate, que toma una muestra por bloque y deja la rejilla
+    /// centrada en el rectángulo en lugar de alineada con él.
+    static func pixelateRegion(_ image: CGImage, rect: CGRect, block: Int) -> CGImage? {
+        guard block >= 1, let ctx = makeRGBAContext(for: image), let raw = ctx.data else { return nil }
+        let bpr = ctx.bytesPerRow
+        let buf = raw.bindMemory(to: UInt8.self, capacity: bpr * image.height)
+        let x0 = max(0, Int(rect.minX)), x1 = min(image.width, Int(rect.maxX))
+        let y0 = max(0, Int(rect.minY)), y1 = min(image.height, Int(rect.maxY))
+        guard x1 > x0, y1 > y0 else { return image }
+        var by = y0
+        while by < y1 {
+            let bh = min(block, y1 - by)
+            var bx = x0
+            while bx < x1 {
+                let bw = min(block, x1 - bx)
+                var s0 = 0, s1 = 0, s2 = 0, s3 = 0
+                for y in by..<(by + bh) {
+                    var p = y * bpr + bx * 4
+                    for _ in 0..<bw {
+                        s0 += Int(buf[p]); s1 += Int(buf[p + 1]); s2 += Int(buf[p + 2]); s3 += Int(buf[p + 3])
+                        p += 4
+                    }
+                }
+                let n = bw * bh
+                let m0 = UInt8((s0 + n / 2) / n), m1 = UInt8((s1 + n / 2) / n)
+                let m2 = UInt8((s2 + n / 2) / n), m3 = UInt8((s3 + n / 2) / n)
+                for y in by..<(by + bh) {
+                    var p = y * bpr + bx * 4
+                    for _ in 0..<bw {
+                        buf[p] = m0; buf[p + 1] = m1; buf[p + 2] = m2; buf[p + 3] = m3
+                        p += 4
+                    }
+                }
+                bx += block
+            }
+            by += block
+        }
+        return ctx.makeImage()
+    }
+
+    private static func gaussianRegion(_ image: CGImage, rect: CGRect, radius: CGFloat) -> CGImage? {
+        let size = CGSize(width: image.width, height: image.height)
+        // CoreImage usa coordenadas de abajo arriba
+        let ciRect = CGRect(x: rect.origin.x, y: size.height - rect.maxY, width: rect.width, height: rect.height)
+        let working = CIImage(cgImage: image)
+        let blur = CIFilter(name: "CIGaussianBlur")
+        blur?.setValue(working.clampedToExtent(), forKey: kCIInputImageKey)
+        blur?.setValue(radius, forKey: kCIInputRadiusKey)
+        let filtered = (blur?.outputImage ?? working).cropped(to: ciRect)
+        let comp = CIFilter(name: "CISourceOverCompositing")
+        comp?.setValue(filtered, forKey: kCIInputImageKey)
+        comp?.setValue(working, forKey: kCIInputBackgroundImageKey)
+        guard let out = comp?.outputImage?.cropped(to: CGRect(origin: .zero, size: size)) else { return nil }
+        return ciContext.createCGImage(out, from: CGRect(origin: .zero, size: size))
+    }
+
     static func applyBlursToCrop(baseImage: CGImage, crop: CGRect, annotations: [AnnotationItem]) -> CGImage? {
         let imgW = CGFloat(baseImage.width)
         let imgH = CGFloat(baseImage.height)
@@ -60,8 +177,8 @@ enum Renderer {
         let blurs = annotations.filter { $0.kind == .blur && $0.bounds.width >= 2 && $0.bounds.height >= 2 }
         if blurs.isEmpty { return cropped }
 
-        var working = CIImage(cgImage: cropped)
         let cropSize = CGSize(width: cropped.width, height: cropped.height)
+        var current: CGImage = cropped
 
         for ann in blurs {
             let local = CGRect(
@@ -73,39 +190,24 @@ enum Renderer {
             let clippedLocal = local.intersection(CGRect(origin: .zero, size: cropSize)).integral
             guard clippedLocal.width >= 2, clippedLocal.height >= 2 else { continue }
 
-            // Convert top-down coordinates to CoreImage bottom-up coordinates
-            let ciRect = CGRect(
-                x: clippedLocal.origin.x,
-                y: cropSize.height - clippedLocal.maxY,
-                width: clippedLocal.width,
-                height: clippedLocal.height
-            )
-
-            let filtered: CIImage
-            if ann.blurMode == .pixelate {
-                let scale = ann.blurRadiusPx >= 8 ? max(6.0, min(28.0, ann.blurRadiusPx * 0.72)) : CGFloat(ann.strength * 6 + 6)
-                let pix = CIFilter(name: "CIPixellate")
-                pix?.setValue(working.clampedToExtent(), forKey: kCIInputImageKey)
-                pix?.setValue(scale, forKey: kCIInputScaleKey)
-                pix?.setValue(CIVector(x: ciRect.midX, y: ciRect.midY), forKey: kCIInputCenterKey)
-                filtered = (pix?.outputImage ?? working).cropped(to: ciRect)
-            } else {
+            let next: CGImage?
+            switch ann.blurMode {
+            case .redact:
+                next = redactRegion(current, rect: clippedLocal, hex: ann.redactColorHex)
+            case .pixelate:
+                let block = effectivePixelBlock(chosen: chosenPixelBlock(ann), rectHeight: Int(clippedLocal.height))
+                next = pixelateRegion(current, rect: clippedLocal, block: block)
+            case .gaussian:
                 let radius = ann.blurRadiusPx >= 8 ? ann.blurRadiusPx * 0.85 : CGFloat(ann.strength * 8 + 4)
-                let blur = CIFilter(name: "CIGaussianBlur")
-                blur?.setValue(working.clampedToExtent(), forKey: kCIInputImageKey)
-                blur?.setValue(radius, forKey: kCIInputRadiusKey)
-                filtered = (blur?.outputImage ?? working).cropped(to: ciRect)
+                next = gaussianRegion(current, rect: clippedLocal, radius: radius)
             }
-
-            let comp = CIFilter(name: "CISourceOverCompositing")
-            comp?.setValue(filtered, forKey: kCIInputImageKey)
-            comp?.setValue(working, forKey: kCIInputBackgroundImageKey)
-            if let out = comp?.outputImage?.cropped(to: CGRect(origin: .zero, size: cropSize)) {
-                working = out
-            }
+            // Si un modo de privacidad no puede aplicarse, no se devuelve la
+            // imagen sin tapar: se falla para que no se copie ni se guarde.
+            guard let applied = next else { return nil }
+            current = applied
         }
 
-        return ciContext.createCGImage(working, from: CGRect(origin: .zero, size: cropSize)) ?? cropped
+        return current
     }
 
     static func drawVectorAnnotation(cg: CGContext, ann: AnnotationItem, offsetX: CGFloat, offsetY: CGFloat, flippedCoords: Bool) {
