@@ -100,6 +100,7 @@ namespace CapturUltra
             _toolsBar.ToolChanged += SetTool;
             _toolsBar.ColorPickerToggled += ToggleStylePopover;
             _toolsBar.BlurModeToggleRequested += ToggleBlurMode;
+            _toolsBar.BlurModeSelected += SetBlurMode;
             _toolsBar.UndoRequested += Undo;
 
             _actionsBar.TranscribeRequested += TranscribeAndClose;

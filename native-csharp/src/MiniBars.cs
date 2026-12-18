@@ -424,6 +424,10 @@ namespace CapturUltra
     internal sealed class ToolsVerticalBar : RoundedGlassBar
     {
         private readonly Dictionary<ToolKind, MiniIconButton> _toolBtns = new Dictionary<ToolKind, MiniIconButton>();
+        // Un icono por modo de privacidad: los tres activan la herramienta Blur
+        private readonly Dictionary<BlurKind, MiniIconButton> _blurBtns = new Dictionary<BlurKind, MiniIconButton>();
+        private ToolKind _activeTool = ToolKind.Arrow;
+        private BlurKind _blurMode = BlurKind.Pixelate;
         private readonly Panel _colorSwatch;
         private readonly MiniIconButton _btnUndo;
         private readonly ToolTip _tip = new ToolTip();
@@ -431,6 +435,7 @@ namespace CapturUltra
         public event Action<ToolKind> ToolChanged;
         public event Action ColorPickerToggled;
         public event Action BlurModeToggleRequested;
+        public event Action<BlurKind> BlurModeSelected;
         public event Action UndoRequested;
 
         public ToolsVerticalBar(string initialColor)
@@ -459,6 +464,33 @@ namespace CapturUltra
             for (int i = 0; i < order.Length; i++)
             {
                 ToolKind tk = order[i];
+                if (tk == ToolKind.Blur)
+                {
+                    BlurKind[] modes = new BlurKind[] { BlurKind.Pixelate, BlurKind.Redact, BlurKind.Gaussian };
+                    string[] icons = new string[] { "pixelate", "redact", "blur" };
+                    for (int m = 0; m < modes.Length; m++)
+                    {
+                        BlurKind mode = modes[m];
+                        MiniIconButton bb = new MiniIconButton(icons[m], fg, fgActive, hoverBg, hoverBd);
+                        bb.Location = new Point(5, y);
+                        bb.Click += delegate
+                        {
+                            if (BlurModeSelected != null) BlurModeSelected(mode);
+                            SetActiveTool(ToolKind.Blur);
+                            if (ToolChanged != null) ToolChanged(ToolKind.Blur);
+                        };
+                        bb.RightClicked += delegate
+                        {
+                            SetActiveTool(ToolKind.Blur);
+                            if (ToolChanged != null) ToolChanged(ToolKind.Blur);
+                            if (BlurModeToggleRequested != null) BlurModeToggleRequested();
+                        };
+                        _blurBtns[mode] = bb;
+                        Controls.Add(bb);
+                        y += 37;
+                    }
+                    continue;
+                }
                 MiniIconButton btn = new MiniIconButton(names[i], fg, fgActive, hoverBg, hoverBd);
                 btn.Location = new Point(5, y);
                 btn.Click += delegate
@@ -466,19 +498,7 @@ namespace CapturUltra
                     SetActiveTool(tk);
                     if (ToolChanged != null) ToolChanged(tk);
                 };
-                if (tk == ToolKind.Blur)
-                {
-                    btn.RightClicked += delegate
-                    {
-                        SetActiveTool(ToolKind.Blur);
-                        if (ToolChanged != null) ToolChanged(ToolKind.Blur);
-                        if (BlurModeToggleRequested != null) BlurModeToggleRequested();
-                    };
-                }
-                string initialTip = (tk == ToolKind.Blur)
-                    ? I18n.Tf("tip_blur_mode", I18n.T("blur_pixel_short"))
-                    : I18n.T(tipKeys[i]);
-                _tip.SetToolTip(btn, initialTip);
+                _tip.SetToolTip(btn, I18n.T(tipKeys[i]));
                 _toolBtns[tk] = btn;
                 Controls.Add(btn);
                 y += 37;
@@ -515,6 +535,7 @@ namespace CapturUltra
             y += 40;
 
             Height = y;
+            SetBlurTips();
             SetColor(initialColor);
             SetActiveTool(ToolKind.Arrow);
             SetHistoryState(false);
@@ -554,10 +575,23 @@ namespace CapturUltra
 
         public void SetActiveTool(ToolKind tool)
         {
+            _activeTool = tool;
             foreach (KeyValuePair<ToolKind, MiniIconButton> kv in _toolBtns)
             {
                 kv.Value.Checked = (kv.Key == tool);
             }
+            foreach (KeyValuePair<BlurKind, MiniIconButton> kv in _blurBtns)
+            {
+                kv.Value.Checked = (tool == ToolKind.Blur && kv.Key == _blurMode);
+            }
+        }
+
+        private void SetBlurTips()
+        {
+            MiniIconButton b;
+            if (_blurBtns.TryGetValue(BlurKind.Pixelate, out b)) _tip.SetToolTip(b, I18n.T("tip_blur_pixel"));
+            if (_blurBtns.TryGetValue(BlurKind.Redact, out b)) _tip.SetToolTip(b, I18n.T("tip_blur_redact"));
+            if (_blurBtns.TryGetValue(BlurKind.Gaussian, out b)) _tip.SetToolTip(b, I18n.T("tip_blur_gauss"));
         }
 
         public void SetColor(string hex)
@@ -566,16 +600,11 @@ namespace CapturUltra
             _colorSwatch.Invalidate();
         }
 
+        /// Marca el icono del modo activo (si la herramienta Blur está activa).
         public void SetBlurModeTip(BlurKind mode)
         {
-            MiniIconButton btn;
-            if (_toolBtns.TryGetValue(ToolKind.Blur, out btn))
-            {
-                string key = mode == BlurKind.Gaussian ? "blur_gauss_short"
-                    : (mode == BlurKind.Redact ? "blur_redact_short" : "blur_pixel_short");
-                string label = I18n.T(key);
-                _tip.SetToolTip(btn, I18n.Tf("tip_blur_mode", label));
-            }
+            _blurMode = mode;
+            SetActiveTool(_activeTool);
         }
 
         public void RefreshTooltips(BlurKind blurMode)
@@ -587,6 +616,7 @@ namespace CapturUltra
             if (_toolBtns.TryGetValue(ToolKind.Arrow, out b)) _tip.SetToolTip(b, I18n.T("tip_arrow"));
             if (_toolBtns.TryGetValue(ToolKind.Rect, out b)) _tip.SetToolTip(b, I18n.T("tip_rect"));
             if (_toolBtns.TryGetValue(ToolKind.Text, out b)) _tip.SetToolTip(b, I18n.T("tip_text"));
+            SetBlurTips();
             SetBlurModeTip(blurMode);
             _tip.SetToolTip(_colorSwatch, I18n.T("tip_color"));
             _tip.SetToolTip(_btnUndo, I18n.T("tip_undo"));

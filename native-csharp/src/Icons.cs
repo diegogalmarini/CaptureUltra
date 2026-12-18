@@ -222,6 +222,43 @@ namespace CapturUltra
                                 g.DrawLine(thin, s * 0.42f, s * 0.70f, s * 0.58f, s * 0.70f);
                             }
                         }
+                        else if (name == "pixelate")
+                        {
+                            // Damero de bloques con hueco: se lee como "pixelado" a 20 px
+                            float cell = s * 0.20f, gap = s * 0.04f, x0 = s * 0.18f, y0 = s * 0.18f;
+                            using (SolidBrush br = new SolidBrush(fg))
+                            {
+                                for (int r = 0; r < 3; r++)
+                                    for (int c = 0; c < 3; c++)
+                                    {
+                                        RectangleF rc = new RectangleF(x0 + c * (cell + gap), y0 + r * (cell + gap), cell, cell);
+                                        if ((r + c) % 2 == 0) g.FillRectangle(br, rc);
+                                        else
+                                        {
+                                            using (Pen thin = new Pen(fg, stroke * 0.5f))
+                                            {
+                                                g.DrawRectangle(thin, rc.X + stroke * 0.25f, rc.Y + stroke * 0.25f, rc.Width - stroke * 0.5f, rc.Height - stroke * 0.5f);
+                                            }
+                                        }
+                                    }
+                            }
+                        }
+                        else if (name == "redact")
+                        {
+                            // Barra de tapado: bloque sólido sobre una línea de texto
+                            using (SolidBrush br = new SolidBrush(fg))
+                            using (GraphicsPath gp = Renderer.CreateRoundedRect(s * 0.16f, s * 0.36f, s * 0.68f, s * 0.28f, s * 0.06f))
+                            {
+                                g.FillPath(br, gp);
+                            }
+                            using (Pen thin = new Pen(fg, stroke * 0.72f))
+                            {
+                                thin.StartCap = LineCap.Round;
+                                thin.EndCap = LineCap.Round;
+                                g.DrawLine(thin, s * 0.20f, s * 0.22f, s * 0.62f, s * 0.22f);
+                                g.DrawLine(thin, s * 0.20f, s * 0.78f, s * 0.70f, s * 0.78f);
+                            }
+                        }
                         else if (name == "text")
                         {
                             g.DrawLine(pen, s * 0.22f, s * 0.23f, s * 0.78f, s * 0.23f);
