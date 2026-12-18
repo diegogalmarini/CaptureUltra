@@ -83,7 +83,7 @@ jobs:
           Compress-Archive -Path "$stage\*" -DestinationPath ".\release-assets\CaptureUltra-v$ver-Windows-x64.zip" -Force
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-assets
           path: |
@@ -142,7 +142,7 @@ jobs:
           zip -j "./release-assets/CaptureUltra-v${VER}-macOS-Universal.zip" release-stage-mac/LEEME-macOS.txt
 
       - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-assets
           path: release-assets/CaptureUltra-v*-macOS-Universal.zip
@@ -172,15 +172,16 @@ jobs:
           cp ./native-linux/dist/CaptureUltra-v*-Linux-x64.tar.gz ./release-assets/
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-assets
           path: |
             release-assets/CaptureUltra-v*-Linux-x64.deb
             release-assets/CaptureUltra-v*-Linux-x64.tar.gz
 
+  # Junta los ficheros y calcula los SHA-256 en cada run, para probar la
+  # descarga sin publicar; solo el ultimo paso, con un tag v*, publica.
   publish-release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     steps:
@@ -188,7 +189,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Download all OS artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: all-assets
           merge-multiple: true
@@ -215,7 +216,8 @@ jobs:
           cat release_notes.md
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
         with:
           body_path: release_notes.md
           files: |
