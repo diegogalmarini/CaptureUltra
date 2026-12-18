@@ -59,11 +59,16 @@ class Rect:
 
 @dataclass
 class BlurAnnotation:
-    """Área rectangular difuminada o pixelada para ocultar datos privados."""
+    """Área rectangular difuminada, pixelada o tapada para ocultar datos privados.
+
+    "redact" rellena el área con un color sólido opaco: no queda ningún píxel
+    original y no se puede revertir.
+    """
 
     rect: Rect
-    mode: Literal["gaussian", "pixelate"] = "gaussian"
+    mode: Literal["gaussian", "pixelate", "redact"] = "pixelate"
     strength: int = 2  # 1 (S), 2 (M), 3 (L)
+    redact_color: str = "#000000"
 
 
 @dataclass

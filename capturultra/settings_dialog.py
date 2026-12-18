@@ -234,9 +234,15 @@ class SettingsDialog(QDialog):
         save_form.addRow("", self._quick_save_cb)
 
         self._blur_mode_combo = QComboBox(self)
-        self._blur_mode_combo.addItem("Difuminado gaussiano", "gaussian")
         self._blur_mode_combo.addItem("Pixelado por bloques", "pixelate")
+        self._blur_mode_combo.addItem("Tapado sólido (irreversible)", "redact")
+        self._blur_mode_combo.addItem("Difuminado gaussiano", "gaussian")
         save_form.addRow("Modo de privacidad:", self._blur_mode_combo)
+
+        self._redact_color_combo = QComboBox(self)
+        self._redact_color_combo.addItem("Negro", "black")
+        self._redact_color_combo.addItem("Gris oscuro", "dark_gray")
+        save_form.addRow("Color del tapado:", self._redact_color_combo)
 
         self._ocr_lang_combo = QComboBox(self)
         self._ocr_lang_combo.addItem("Automático (detectar idioma)", "auto")
@@ -328,6 +334,8 @@ class SettingsDialog(QDialog):
         self._quick_save_cb.setChecked(self._config.quick_save)
         idx = self._blur_mode_combo.findData(self._config.default_blur_mode)
         self._blur_mode_combo.setCurrentIndex(max(0, idx))
+        rc_idx = self._redact_color_combo.findData(self._config.redact_color)
+        self._redact_color_combo.setCurrentIndex(max(0, rc_idx))
         ocr_idx = self._ocr_lang_combo.findData(self._config.ocr_language)
         self._ocr_lang_combo.setCurrentIndex(max(0, ocr_idx))
         self._ocr_auto_copy_cb.setChecked(self._config.ocr_auto_copy)
@@ -371,7 +379,11 @@ class SettingsDialog(QDialog):
         self._config.secondary_hotkey = secondary
         self._config.save_dir = self._save_dir_edit.text().strip() or str(self._config.resolved_save_dir())
         self._config.quick_save = self._quick_save_cb.isChecked()
-        self._config.default_blur_mode = self._blur_mode_combo.currentData()
+        chosen_mode = self._blur_mode_combo.currentData()
+        if chosen_mode != self._config.default_blur_mode:
+            self._config.blur_mode_user_set = True
+        self._config.default_blur_mode = chosen_mode
+        self._config.redact_color = self._redact_color_combo.currentData() or "black"
         if self._ocr_lang_combo.currentData():
             self._config.ocr_language = self._ocr_lang_combo.currentData()
         self._config.ocr_auto_copy = self._ocr_auto_copy_cb.isChecked()

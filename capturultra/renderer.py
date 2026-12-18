@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from typing import Iterable
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageStat
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen, QPolygonF
 
@@ -43,13 +43,68 @@ def pil_to_qimage(pil_img: Image.Image) -> QImage:
     return qimg.copy()
 
 
+REDACT_BLACK = "#000000"
+REDACT_DARK_GRAY = "#2B2B2B"
+
+
+def parse_redact_color(value: str | None) -> tuple[int, int, int]:
+    """Color RGB opaco del tapado; cualquier valor no válido cae a negro."""
+    raw = (value or "").strip().lstrip("#")
+    if len(raw) == 8:  # AARRGGBB: el alfa se descarta, el tapado siempre es opaco
+        raw = raw[2:]
+    if len(raw) != 6:
+        return (0, 0, 0)
+    try:
+        return (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
+    except ValueError:
+        return (0, 0, 0)
+
+
+def effective_pixel_block(chosen_block: int, rect_height: int) -> int:
+    """Bloque efectivo: nunca menor que el elegido ni que un tercio del alto.
+
+    Así una línea de texto queda como mucho en tres filas de bloques.
+    """
+    return max(2, int(chosen_block), math.ceil(rect_height / 3))
+
+
+def _apply_redact(pil_img: Image.Image, box: tuple[int, int, int, int], rgb: tuple[int, int, int]) -> None:
+    left, top, right, bottom = box
+    if pil_img.mode == "RGBA":
+        fill: tuple[int, ...] = (*rgb, 255)
+    elif pil_img.mode == "RGB":
+        fill = rgb
+    else:
+        fill = Image.new("RGB", (1, 1), rgb).convert(pil_img.mode).getpixel((0, 0))  # type: ignore[assignment]
+    pil_img.paste(Image.new(pil_img.mode, (right - left, bottom - top), fill), (left, top))
+
+
+def _apply_pixelate(pil_img: Image.Image, box: tuple[int, int, int, int], block: int) -> None:
+    """Cada bloque pasa a ser la media exacta de sus propios píxeles.
+
+    No se usa reescalado bilineal: muestrea pocos píxeles y deja gradientes.
+    """
+    left, top, right, bottom = box
+    for by in range(top, bottom, block):
+        bb = min(by + block, bottom)
+        for bx in range(left, right, block):
+            br = min(bx + block, right)
+            tile = pil_img.crop((bx, by, br, bb))
+            n = tile.width * tile.height
+            sums = ImageStat.Stat(tile).sum
+            mean = tuple(int((int(round(v)) + n // 2) // n) for v in sums)
+            fill = mean[0] if len(mean) == 1 else mean
+            pil_img.paste(Image.new(pil_img.mode, tile.size, fill), (bx, by))  # type: ignore[arg-type]
+
+
 def apply_blur_region(
     pil_img: Image.Image,
     rect: Rect,
-    mode: str = "gaussian",
+    mode: str = "pixelate",
     strength: int = 2,
+    redact_color: str | None = None,
 ) -> Image.Image:
-    """Aplica difuminado gaussiano o pixelado sobre un rectángulo dentro de pil_img (in-place sobre copia)."""
+    """Aplica difuminado gaussiano, pixelado o tapado sólido sobre un rectángulo de pil_img (in-place)."""
     clamped = rect.clamped(pil_img.width, pil_img.height)
     left, top, right, bottom = clamped.to_int_tuple()
     w = right - left
@@ -58,14 +113,11 @@ def apply_blur_region(
         return pil_img
 
     s = max(1, min(3, int(strength)))
-    if mode == "pixelate":
-        patch = pil_img.crop((left, top, right, bottom))
-        block = PIXELATE_BLOCKS.get(s, 16)
-        small_w = max(1, round(w / block))
-        small_h = max(1, round(h / block))
-        down = patch.resize((small_w, small_h), resample=Image.Resampling.BILINEAR)
-        pixelated = down.resize((w, h), resample=Image.Resampling.NEAREST)
-        pil_img.paste(pixelated, (left, top))
+    if mode == "redact":
+        _apply_redact(pil_img, (left, top, right, bottom), parse_redact_color(redact_color))
+    elif mode == "pixelate":
+        block = effective_pixel_block(PIXELATE_BLOCKS.get(s, 16), h)
+        _apply_pixelate(pil_img, (left, top, right, bottom), block)
     else:
         radius = GAUSSIAN_RADII.get(s, 20)
         # Incluir margen para evitar artefactos en los bordes del recorte
@@ -108,7 +160,9 @@ def apply_blurs_to_crop(
                 ann.rect.w,
                 ann.rect.h,
             )
-            apply_blur_region(cropped, local_rect, mode=ann.mode, strength=ann.strength)
+            apply_blur_region(
+                cropped, local_rect, mode=ann.mode, strength=ann.strength, redact_color=ann.redact_color
+            )
     return cropped
 
 

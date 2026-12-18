@@ -66,6 +66,9 @@ QToolButton:disabled {
 }
 """
 
+BLUR_MODES = ("gaussian", "pixelate", "redact")
+BLUR_MODE_LABELS = {"gaussian": "Gaussiano", "pixelate": "Pixelado", "redact": "Tapado"}
+
 
 def _apply_shadow(widget: QWidget) -> None:
     shadow = QGraphicsDropShadowEffect(widget)
@@ -87,13 +90,13 @@ class StylePopover(QFrame):
         parent: QWidget | None = None,
         initial_color: str = "#FF3B30",
         initial_size: int = 2,
-        initial_blur_mode: str = "gaussian",
+        initial_blur_mode: str = "pixelate",
     ) -> None:
         super().__init__(parent)
         self.setObjectName("CapturUltraStylePopover")
         self._color = initial_color
         self._size = max(1, min(3, initial_size))
-        self._blur_mode = initial_blur_mode if initial_blur_mode in ("gaussian", "pixelate") else "gaussian"
+        self._blur_mode = initial_blur_mode if initial_blur_mode in BLUR_MODES else "pixelate"
 
         _apply_shadow(self)
         self._build_ui()
@@ -160,8 +163,16 @@ class StylePopover(QFrame):
         self._btn_pixel.setCursor(Qt.CursorShape.PointingHandCursor)
         self._btn_pixel.clicked.connect(lambda: self._pick_blur_mode("pixelate"))
 
+        self._btn_redact = QPushButton("Redact", self._blur_box)
+        self._btn_redact.setCheckable(True)
+        self._btn_redact.setFixedHeight(22)
+        self._btn_redact.setToolTip("Tapado sólido: irreversible, recomendado para claves, tokens y correos")
+        self._btn_redact.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._btn_redact.clicked.connect(lambda: self._pick_blur_mode("redact"))
+
         bl.addWidget(self._btn_gauss, 1)
         bl.addWidget(self._btn_pixel, 1)
+        bl.addWidget(self._btn_redact, 1)
         root.addWidget(self._blur_box)
 
     def _apply_styles(self) -> None:
@@ -222,9 +233,10 @@ class StylePopover(QFrame):
             btn.setChecked(lv == self._size)
 
     def set_blur_mode(self, mode: str) -> None:
-        self._blur_mode = mode if mode in ("gaussian", "pixelate") else "gaussian"
+        self._blur_mode = mode if mode in BLUR_MODES else "pixelate"
         self._btn_gauss.setChecked(self._blur_mode == "gaussian")
         self._btn_pixel.setChecked(self._blur_mode == "pixelate")
+        self._btn_redact.setChecked(self._blur_mode == "redact")
 
     def set_blur_options_visible(self, visible: bool) -> None:
         self._blur_box.setVisible(visible)
@@ -244,7 +256,7 @@ class ToolsVerticalBar(QFrame):
         self.setObjectName("CapturUltraMiniBar")
         self._current_tool = "arrow"
         self._current_color = initial_color
-        self._blur_mode = "gaussian"
+        self._blur_mode = "pixelate"
 
         _apply_shadow(self)
         self._setup_ui()
@@ -267,7 +279,7 @@ class ToolsVerticalBar(QFrame):
             ("freehand", "Lápiz (P)"),
             ("arrow", "Flecha (A)"),
             ("rect", "Rectángulo (R)"),
-            ("blur", "Difuminar (B) · Clic derecho: Gauss/Pixel"),
+            ("blur", "Privacidad: Pixelado (B) · Clic derecho: Gaussiano → Pixelado → Tapado"),
             ("text", "Texto (T)"),
         ]
         for tid, tip in tools:
@@ -328,11 +340,11 @@ class ToolsVerticalBar(QFrame):
             btn.setChecked(tid == tool_id)
 
     def set_blur_mode(self, mode: str) -> None:
-        self._blur_mode = mode if mode in ("gaussian", "pixelate") else "gaussian"
-        label = "Gaussiano" if self._blur_mode == "gaussian" else "Pixelado"
+        self._blur_mode = mode if mode in BLUR_MODES else "pixelate"
+        label = BLUR_MODE_LABELS[self._blur_mode]
         btn = self._tool_buttons.get("blur")
         if btn is not None:
-            btn.setToolTip(f"Difuminar: {label} (B) · Clic derecho para cambiar")
+            btn.setToolTip(f"Privacidad: {label} (B) · Clic derecho: Gaussiano → Pixelado → Tapado")
 
     def set_color(self, hex_color: str) -> None:
         self._current_color = hex_color

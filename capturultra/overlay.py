@@ -255,11 +255,14 @@ class CaptureOverlay(QWidget):
     def _set_blur_mode(self, mode: str) -> None:
         self._blur_mode = mode
         self._config.default_blur_mode = mode  # type: ignore[assignment]
+        self._config.blur_mode_user_set = True
         self._tools_bar.set_blur_mode(mode)
         self._style_popover.set_blur_mode(mode)
 
     def _toggle_blur_mode(self) -> None:
-        next_mode = "pixelate" if self._blur_mode == "gaussian" else "gaussian"
+        # Clic derecho: Gauss -> Pixel -> Redact -> Gauss
+        cycle = {"gaussian": "pixelate", "pixelate": "redact", "redact": "gaussian"}
+        next_mode = cycle.get(self._blur_mode, "pixelate")
         self._set_blur_mode(next_mode)
 
     def _toggle_style_popover(self) -> None:
@@ -302,7 +305,7 @@ class CaptureOverlay(QWidget):
         sel = self._selection.clamped(self._capture.physical_width, self._capture.physical_height)
         key = (
             sel.to_int_tuple(),
-            tuple((b.rect.to_int_tuple(), b.mode, b.strength) for b in blurs),
+            tuple((b.rect.to_int_tuple(), b.mode, b.strength, b.redact_color) for b in blurs),
         )
         if key == self._blur_cache_key and self._blur_cache_pixmap is not None:
             return self._blur_cache_pixmap
@@ -624,6 +627,7 @@ class CaptureOverlay(QWidget):
                 rect=Rect(clamped.x(), clamped.y(), 0, 0),
                 mode=self._blur_mode,  # type: ignore[arg-type]
                 strength=self._size,
+                redact_color=self._config.resolved_redact_color(),
             )
         elif self._tool == "rect":
             self._active_annotation = RectAnnotation(

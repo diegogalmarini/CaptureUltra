@@ -36,7 +36,11 @@ class AppConfig:
     save_dir: str = ""
     quick_save: bool = False
     default_color: str = "#FF3B30"
-    default_blur_mode: Literal["gaussian", "pixelate"] = "gaussian"
+    default_blur_mode: Literal["gaussian", "pixelate", "redact"] = "pixelate"
+    # True cuando el usuario eligió el modo a mano. Hasta la 1.2.0 se guardaba
+    # siempre "gaussian" por defecto, así que ese valor no prueba una elección.
+    blur_mode_user_set: bool = False
+    redact_color: Literal["black", "dark_gray"] = "black"
     default_blur_strength: int = 2
     default_stroke_size: int = 2  # 1=S, 2=M, 3=L
     show_notifications: bool = True
@@ -46,10 +50,15 @@ class AppConfig:
     def __post_init__(self) -> None:
         if not self.save_dir:
             self.save_dir = str(default_save_dir())
-        if self.default_blur_mode not in ("gaussian", "pixelate"):
-            self.default_blur_mode = "gaussian"
+        if self.default_blur_mode not in ("gaussian", "pixelate", "redact"):
+            self.default_blur_mode = "pixelate"
+        if self.redact_color not in ("black", "dark_gray"):
+            self.redact_color = "black"
         self.default_blur_strength = max(1, min(3, int(self.default_blur_strength)))
         self.default_stroke_size = max(1, min(3, int(self.default_stroke_size)))
+
+    def resolved_redact_color(self) -> str:
+        return "#2B2B2B" if self.redact_color == "dark_gray" else "#000000"
 
     def resolved_save_dir(self) -> Path:
         p = Path(self.save_dir) if self.save_dir else default_save_dir()
@@ -81,6 +90,21 @@ class AppConfig:
                 return cls()
             valid_fields = {f for f in cls.__dataclass_fields__}
             filtered = {k: v for k, v in raw.items() if k in valid_fields}
+            _migrate_blur_default(filtered)
             return cls(**filtered)
         except Exception:
             return cls()
+
+
+def _migrate_blur_default(values: dict) -> None:
+    """1.3.0: el modo por defecto pasa de gaussiano a pixelado.
+
+    Solo "pixelate" o "redact" prueban que el usuario eligió; un "gaussian"
+    sin marca era el antiguo valor por defecto y pasa a pixelado.
+    """
+    if values.get("blur_mode_user_set"):
+        return
+    if values.get("default_blur_mode") in ("pixelate", "redact"):
+        values["blur_mode_user_set"] = True
+        return
+    values["default_blur_mode"] = "pixelate"
