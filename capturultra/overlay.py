@@ -131,6 +131,7 @@ class CaptureOverlay(QWidget):
         self._tools_bar.tool_changed.connect(self._set_tool)
         self._tools_bar.color_picker_toggled.connect(self._toggle_style_popover)
         self._tools_bar.blur_mode_toggle_requested.connect(self._toggle_blur_mode)
+        self._tools_bar.blur_mode_selected.connect(self._set_blur_mode)
         self._tools_bar.undo_requested.connect(self.undo)
         self._tools_bar.set_blur_mode(self._blur_mode)
 

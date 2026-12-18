@@ -79,8 +79,27 @@ def create_tool_icon(name: str, color: str = "#F1F5F9", size: int = 20) -> QIcon
         p.drawLine(QPointF(s * 0.44, s * 0.24), QPointF(s * 0.76, s * 0.24))
         p.drawLine(QPointF(s * 0.76, s * 0.24), QPointF(s * 0.76, s * 0.56))
 
-    elif name == "blur":
-        # Cuadrícula de difuminado / gota de privacidad
+    elif name == "redact":
+        # Tapado: bloque sólido entre dos líneas de texto
+        p.drawLine(QPointF(s * 0.20, s * 0.22), QPointF(s * 0.62, s * 0.22))
+        p.drawLine(QPointF(s * 0.20, s * 0.78), QPointF(s * 0.70, s * 0.78))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(fg)
+        p.drawRoundedRect(QRectF(s * 0.16, s * 0.36, s * 0.68, s * 0.28), 1.5, 1.5)
+
+    elif name == "gauss":
+        # Gaussiano: gota con dos líneas de difuminado
+        drop = QPainterPath()
+        drop.moveTo(s * 0.50, s * 0.16)
+        drop.cubicTo(s * 0.62, s * 0.32, s * 0.76, s * 0.46, s * 0.76, s * 0.60)
+        drop.arcTo(QRectF(s * 0.24, s * 0.34, s * 0.52, s * 0.52), 0.0, -180.0)
+        drop.cubicTo(s * 0.24, s * 0.46, s * 0.38, s * 0.32, s * 0.50, s * 0.16)
+        p.drawPath(drop)
+        p.drawLine(QPointF(s * 0.40, s * 0.60), QPointF(s * 0.60, s * 0.60))
+        p.drawLine(QPointF(s * 0.44, s * 0.70), QPointF(s * 0.56, s * 0.70))
+
+    elif name in ("blur", "pixelate"):
+        # Pixelado: cuadrícula de bloques
         cell = s * 0.18
         start = s * 0.22
         p.setPen(Qt.PenStyle.NoPen)

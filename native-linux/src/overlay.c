@@ -230,6 +230,20 @@ static const char *hit_test_ann_handle(const OverlayState *st, int x, int y) {
     return NULL;
 }
 
+/* Barra vertical: una casilla por herramienta y una por cada modo de
+   privacidad (pixelado, tapado, gaussiano); las tres activan TOOL_BLUR. */
+typedef struct { ToolKind tool; int blur_mode; const char *glyph; } ToolSlot;
+#define N_TOOL_SLOTS 9
+static const ToolSlot TOOL_SLOTS[N_TOOL_SLOTS] = {
+    {TOOL_SELECT, -1, "select"}, {TOOL_FREEHAND, -1, "freehand"}, {TOOL_LINE, -1, "line"},
+    {TOOL_ARROW, -1, "arrow"}, {TOOL_RECT, -1, "rect"},
+    {TOOL_BLUR, BLUR_PIXELATE, "pixelate"}, {TOOL_BLUR, BLUR_REDACT, "redact"}, {TOOL_BLUR, BLUR_GAUSSIAN, "gauss"},
+    {TOOL_TEXT, -1, "text"}
+};
+/* Desplazamientos dentro de la barra, contados desde tools_bar.y + 6 */
+#define TOOLS_SWATCH_Y (N_TOOL_SLOTS * 37 + 8)
+#define TOOLS_UNDO_Y   (TOOLS_SWATCH_Y + 29)
+
 static void overlay_position_bars(OverlayState *st) {
     if (!st->has_selection || st->selection.width < 8 || st->selection.height < 8) {
         st->tools_bar = (CuRect){0, 0, 0, 0};
@@ -238,7 +252,7 @@ static void overlay_position_bars(OverlayState *st) {
         return;
     }
     int gap = 6;
-    int tw = 44, th = 340;
+    int tw = 44, th = TOOLS_UNDO_Y + 40;
     int aw = 158, ah = 44;
 
     int ax = st->selection.x + st->selection.width - aw;
@@ -334,11 +348,28 @@ static void draw_glyph(cairo_t *cr, const char *name, double bx, double by, doub
     } else if (strcmp(name, "rect") == 0) {
         cu_cairo_rounded_rect(cr, bx + sz * 0.22, by + sz * 0.26, sz * 0.56, sz * 0.48, 3.0);
         cairo_stroke(cr);
-    } else if (strcmp(name, "blur") == 0) {
+    } else if (strcmp(name, "blur") == 0 || strcmp(name, "gauss") == 0) {
         cairo_arc(cr, bx + sz * 0.50, by + sz * 0.58, sz * 0.22, 0, M_PI);
         cairo_line_to(cr, bx + sz * 0.50, by + sz * 0.20);
         cairo_close_path(cr);
         cairo_stroke(cr);
+        cairo_move_to(cr, bx + sz * 0.41, by + sz * 0.60); cairo_line_to(cr, bx + sz * 0.59, by + sz * 0.60);
+        cairo_move_to(cr, bx + sz * 0.44, by + sz * 0.70); cairo_line_to(cr, bx + sz * 0.56, by + sz * 0.70);
+        cairo_stroke(cr);
+    } else if (strcmp(name, "pixelate") == 0) {
+        double cell = sz * 0.15, gap = sz * 0.03, x0 = bx + sz * 0.255, y0 = by + sz * 0.255;
+        for (int r = 0; r < 3; r++)
+            for (int c = 0; c < 3; c++) {
+                cairo_rectangle(cr, x0 + c * (cell + gap), y0 + r * (cell + gap), cell, cell);
+                if ((r + c) % 2 == 0) cairo_fill(cr);
+                else { cairo_set_line_width(cr, 1.0); cairo_stroke(cr); cairo_set_line_width(cr, 1.8); }
+            }
+    } else if (strcmp(name, "redact") == 0) {
+        cairo_move_to(cr, bx + sz * 0.24, by + sz * 0.27); cairo_line_to(cr, bx + sz * 0.60, by + sz * 0.27);
+        cairo_move_to(cr, bx + sz * 0.24, by + sz * 0.73); cairo_line_to(cr, bx + sz * 0.68, by + sz * 0.73);
+        cairo_stroke(cr);
+        cu_cairo_rounded_rect(cr, bx + sz * 0.20, by + sz * 0.39, sz * 0.60, sz * 0.22, 2.0);
+        cairo_fill(cr);
     } else if (strcmp(name, "text") == 0) {
         cairo_move_to(cr, bx + sz * 0.24, by + sz * 0.25); cairo_line_to(cr, bx + sz * 0.76, by + sz * 0.25);
         cairo_move_to(cr, bx + sz * 0.50, by + sz * 0.25); cairo_line_to(cr, bx + sz * 0.50, by + sz * 0.76);
@@ -490,24 +521,11 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer data) {
 
     if (st->tools_bar.width > 0) {
         draw_glass_capsule(cr, st->tools_bar);
-        static const ToolKind order[7] = {TOOL_SELECT, TOOL_FREEHAND, TOOL_LINE, TOOL_ARROW, TOOL_RECT, TOOL_BLUR, TOOL_TEXT};
-        static const char *names[7] = {"select", "freehand", "line", "arrow", "rect", "blur", "text"};
         int ty = st->tools_bar.y + 6;
-        for (int i = 0; i < 7; i++) {
-            draw_glyph(cr, names[i], st->tools_bar.x + 5, ty, 34, 24/255.0, 24/255.0, 27/255.0, st->current_tool == order[i]);
-            if (order[i] == TOOL_BLUR) {
-                /* La barra se dibuja con Cairo y no tiene tooltips: una letra
-                   indica el modo activo (G gaussiano, P pixelado, R tapado). */
-                const char *badge = st->blur_mode == BLUR_GAUSSIAN ? "G" : (st->blur_mode == BLUR_REDACT ? "R" : "P");
-                cairo_save(cr);
-                cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-                cairo_set_font_size(cr, 9.0);
-                if (st->current_tool == TOOL_BLUR) cairo_set_source_rgb(cr, 1, 1, 1);
-                else cairo_set_source_rgb(cr, 242/255.0, 92/255.0, 5/255.0);
-                cairo_move_to(cr, st->tools_bar.x + 30, ty + 31);
-                cairo_show_text(cr, badge);
-                cairo_restore(cr);
-            }
+        for (int i = 0; i < N_TOOL_SLOTS; i++) {
+            const ToolSlot *sl = &TOOL_SLOTS[i];
+            bool on = st->current_tool == sl->tool && (sl->blur_mode < 0 || (int)st->blur_mode == sl->blur_mode);
+            draw_glyph(cr, sl->glyph, st->tools_bar.x + 5, ty, 34, 24/255.0, 24/255.0, 27/255.0, on);
             ty += 37;
         }
         ty += 8;
@@ -688,7 +706,7 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer data)
         }
         if (st->tools_bar.width > 0 && cu_rect_contains(st->tools_bar, x, y)) {
             int idx = (y - (st->tools_bar.y + 6)) / 37;
-            if (idx == 5) {
+            if (idx >= 0 && idx < N_TOOL_SLOTS && TOOL_SLOTS[idx].tool == TOOL_BLUR) {
                 /* Clic derecho: Gauss -> Pixel -> Redact -> Gauss */
                 st->blur_mode = (st->blur_mode == BLUR_GAUSSIAN) ? BLUR_PIXELATE
                               : (st->blur_mode == BLUR_PIXELATE ? BLUR_REDACT : BLUR_GAUSSIAN);
@@ -749,13 +767,18 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer data)
     if (st->tools_bar.width > 0 && cu_rect_contains(st->tools_bar, x, y)) {
         int ry = y - (st->tools_bar.y + 6);
         int idx = ry / 37;
-        static const ToolKind order[7] = {TOOL_SELECT, TOOL_FREEHAND, TOOL_LINE, TOOL_ARROW, TOOL_RECT, TOOL_BLUR, TOOL_TEXT};
-        if (idx >= 0 && idx < 7) {
-            st->current_tool = order[idx];
-        } else if (ry >= 265 && ry <= 295) {
+        if (idx >= 0 && idx < N_TOOL_SLOTS) {
+            st->current_tool = TOOL_SLOTS[idx].tool;
+            if (TOOL_SLOTS[idx].blur_mode >= 0) {
+                st->blur_mode = TOOL_SLOTS[idx].blur_mode;
+                snprintf(st->cfg->default_blur_mode, sizeof(st->cfg->default_blur_mode), "%s",
+                         config_blur_mode_string(st->blur_mode));
+                st->cfg->blur_mode_user_set = true;
+            }
+        } else if (ry >= TOOLS_SWATCH_Y - 2 && ry <= TOOLS_SWATCH_Y + 28) {
             st->show_popover = true;
-            st->popover_bar = (CuRect){st->tools_bar.x - 172, st->tools_bar.y + 250, 165, 42};
-        } else if (ry > 295) {
+            st->popover_bar = (CuRect){st->tools_bar.x - 172, st->tools_bar.y + TOOLS_SWATCH_Y - 15, 165, 42};
+        } else if (ry > TOOLS_SWATCH_Y + 28) {
             undo_action(st);
         }
         gtk_widget_queue_draw(st->area);

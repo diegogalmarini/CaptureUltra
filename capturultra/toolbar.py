@@ -68,6 +68,12 @@ QToolButton:disabled {
 
 BLUR_MODES = ("gaussian", "pixelate", "redact")
 BLUR_MODE_LABELS = {"gaussian": "Gaussiano", "pixelate": "Pixelado", "redact": "Tapado"}
+# Un icono por modo de privacidad en la barra vertical, en este orden
+BLUR_MODE_BUTTONS = (
+    ("pixelate", "pixelate", "Pixelado (B) · bloques sólidos, el modo por defecto"),
+    ("redact", "redact", "Tapado (B) · color sólido, lo más seguro para claves, tokens y correos"),
+    ("gaussian", "gauss", "Desenfoque gaussiano (B) · suave, no sirve para texto pequeño"),
+)
 
 
 def _apply_shadow(widget: QWidget) -> None:
@@ -249,6 +255,7 @@ class ToolsVerticalBar(QFrame):
     tool_changed = Signal(str)
     color_picker_toggled = Signal()
     blur_mode_toggle_requested = Signal()
+    blur_mode_selected = Signal(str)
     undo_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None, initial_color: str = "#FF3B30") -> None:
@@ -279,10 +286,26 @@ class ToolsVerticalBar(QFrame):
             ("freehand", "Lápiz (P)"),
             ("arrow", "Flecha (A)"),
             ("rect", "Rectángulo (R)"),
-            ("blur", "Privacidad: Pixelado (B) · Clic derecho: Gaussiano → Pixelado → Tapado"),
+            ("blur", ""),
             ("text", "Texto (T)"),
         ]
+        self._blur_buttons: dict[str, QToolButton] = {}
         for tid, tip in tools:
+            if tid == "blur":
+                for mode, icon_name, mode_tip in BLUR_MODE_BUTTONS:
+                    bb = QToolButton(self)
+                    bb.setCheckable(True)
+                    bb.setIcon(create_tool_icon(icon_name))
+                    bb.setIconSize(QSize(16, 16))
+                    bb.setFixedSize(26, 26)
+                    bb.setToolTip(mode_tip)
+                    bb.setCursor(Qt.CursorShape.PointingHandCursor)
+                    bb.clicked.connect(lambda _c=False, m=mode: self._on_blur_mode_clicked(m))
+                    bb.installEventFilter(self)
+                    self._tool_group.addButton(bb)
+                    self._blur_buttons[mode] = bb
+                    layout.addWidget(bb, 0, Qt.AlignmentFlag.AlignHCenter)
+                continue
             btn = QToolButton(self)
             btn.setCheckable(True)
             btn.setIcon(create_tool_icon(tid))
@@ -291,8 +314,6 @@ class ToolsVerticalBar(QFrame):
             btn.setToolTip(tip)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.clicked.connect(lambda _c=False, t=tid: self._on_tool_clicked(t))
-            if tid == "blur":
-                btn.installEventFilter(self)
             self._tool_group.addButton(btn)
             self._tool_buttons[tid] = btn
             layout.addWidget(btn, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -322,13 +343,19 @@ class ToolsVerticalBar(QFrame):
         layout.addWidget(self._btn_undo, 0, Qt.AlignmentFlag.AlignHCenter)
 
     def eventFilter(self, watched, event) -> bool:
-        if watched is self._tool_buttons.get("blur") and event.type() == QEvent.Type.MouseButtonPress:
+        if watched in self._blur_buttons.values() and event.type() == QEvent.Type.MouseButtonPress:
             if event.button() == Qt.MouseButton.RightButton:
                 self.set_active_tool("blur")
                 self.tool_changed.emit("blur")
                 self.blur_mode_toggle_requested.emit()
                 return True
         return super().eventFilter(watched, event)
+
+    def _on_blur_mode_clicked(self, mode: str) -> None:
+        self.blur_mode_selected.emit(mode)
+        self.set_blur_mode(mode)
+        self.set_active_tool("blur")
+        self.tool_changed.emit("blur")
 
     def _on_tool_clicked(self, tool_id: str) -> None:
         self.set_active_tool(tool_id)
@@ -338,13 +365,13 @@ class ToolsVerticalBar(QFrame):
         self._current_tool = tool_id
         for tid, btn in self._tool_buttons.items():
             btn.setChecked(tid == tool_id)
+        for mode, btn in self._blur_buttons.items():
+            btn.setChecked(tool_id == "blur" and mode == self._blur_mode)
 
     def set_blur_mode(self, mode: str) -> None:
         self._blur_mode = mode if mode in BLUR_MODES else "pixelate"
-        label = BLUR_MODE_LABELS[self._blur_mode]
-        btn = self._tool_buttons.get("blur")
-        if btn is not None:
-            btn.setToolTip(f"Privacidad: {label} (B) · Clic derecho: Gaussiano → Pixelado → Tapado")
+        # Marca el icono del modo activo si la herramienta de privacidad está activa
+        self.set_active_tool(self._current_tool)
 
     def set_color(self, hex_color: str) -> None:
         self._current_color = hex_color
