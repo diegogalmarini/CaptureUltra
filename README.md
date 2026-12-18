@@ -28,7 +28,10 @@
 - **6-language native UI (`EN, ES, IT, FR, DE, PT`)**: Automatically matches your OS language (falling back to English) with an in-app language selector on Windows & macOS.
 - **100% private & offline**: Never uploads screenshots to the cloud.
 - **Built-in local OCR (`O`)**: Uses native offline OCR (`Windows.Media.Ocr`, Apple Vision, or Tesseract) with auto language detection and clipboard copy. Right-click OCR (`Shift+O`) to transcribe only a sub-region.
-- **Instant privacy blur (`B`)**: Multi-pass Gaussian blur or block pixelation (right-click icon to toggle).
+- **Instant privacy blur (`B`)**: Three privacy modes, applied to the image itself before it is copied, saved or sent to OCR. Right-click the Blur icon to cycle Gaussian → Pixelate → Redact:
+  - **Pixelate** (default): each block becomes the exact average of its own pixels, and blocks are never smaller than a third of the rectangle height, so a line of text cannot stay readable.
+  - **Redact**: fills the area with a solid opaque color (black, or dark gray in settings). No original pixel survives, so it cannot be reversed or guessed whatever the text size. **Use Redact for API keys, tokens, passwords and email addresses.**
+  - **Gaussian**: multi-pass blur that keeps the look of the screenshot. Fine for faces or background details; avoid it for short secrets, since blurred text can sometimes be matched or reconstructed.
 - **Floating glass toolbars & movable annotations**: Select/Move (`V`), Pencil (`P`), Line (`L`), Arrow (`A`, Shift 45° snap), Rectangle (`R`), Blur (`B`), Text (`T`), Undo (`Ctrl+Z` / `Cmd+Z`), OCR (`O`), Copy (`Ctrl+C`), Save (`Ctrl+S`).
 - **Live scroll-wheel brush sizing**: Roll mouse wheel anytime to adjust stroke or blur diameter (`2-24 px` / `8-36 px`) with a live circle indicator.
 - **Global capture shortcuts**: `PrintScreen` or `Ctrl+Shift+4` on Windows, `Cmd+Shift+6` on macOS, `captureultra` on Linux.

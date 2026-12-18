@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de CaptureUltra quedan documentados aqui, con el mismo historial disponible en GitHub Releases y en captureultra.com.
 
+## [v1.3.0] - 2026-12-18
+
+- Nuevo modo de privacidad **Redact** (tapado solido) en Windows, macOS, Linux y la version Python: rellena el area con un color opaco (negro por defecto, gris oscuro opcional) sin transparencia ni mezcla con los pixeles originales, por lo que no se puede revertir ni adivinar. Recomendado para claves, tokens y correos.
+- El clic derecho sobre la herramienta de difuminado rota Gauss -> Pixel -> Redact, con textos actualizados en los 6 idiomas.
+- Pixelado mas seguro: cada bloque es la media real de sus pixeles (sin reescalado bilineal ni muestreo) y el bloque nunca es menor que un tercio del alto del rectangulo, para que una linea de texto no quede legible.
+- El modo por defecto pasa a ser el pixelado. Se respeta la eleccion del usuario: las configuraciones con pixelado guardado se mantienen; las de la v1.2.0 con el gaussiano por defecto pasan a pixelado.
+- Linux: la captura en Wayland ya no escribe la pantalla completa en un archivo fijo de `/tmp` (grim la entrega en memoria y el resto de herramientas usan una carpeta privada que se borra siempre) y el OCR envia la imagen a Tesseract por la entrada estandar.
+- Linux: la vista previa del difuminado se actualiza mientras se arrastra el rectangulo.
+- Pruebas automaticas nuevas en los 3 sistemas y en Python: todos los pixeles tapados son del color solido, cada bloque pixelado es uniforme, el PNG exportado esta aplanado y sin metadatos de texto, EXIF ni fecha, y el OCR no recupera el texto tapado.
+
 ## [v1.2.0] - 2026-12-08
 
 - Interfaz nativa en 6 idiomas (Ingles, Espanol, Italiano, Frances, Aleman y Portugues) en Windows, macOS y Linux con deteccion automatica del sistema operativo e ingles por defecto para otros idiomas.
