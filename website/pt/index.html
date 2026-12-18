@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaptureUltra: Capturas de tela locais, desfoque e OCR offline para Windows, macOS e Linux</title>
-  <meta name="description" content="Não encontrava o capturador perfeito, então criei o CaptureUltra: app nativo gratuito e open source para Windows, macOS e Linux com barras flutuantes de vidro, anotações móveis, desfoque de privacidade e OCR local sem enviar nada para a nuvem.">
+  <meta name="description" content="App gratuito e open source de captura para Windows, macOS e Linux: anote, oculte dados com tarja sólida, pixelização ou desfoque e OCR offline. Sem nuvem.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://captureultra.com/pt/">
   <link rel="alternate" hreflang="en" href="https://captureultra.com/">
@@ -20,14 +20,14 @@
   <meta property="og:site_name" content="CaptureUltra">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="CaptureUltra: Capturas locais e OCR offline grátis (Windows, macOS e Linux)">
-  <meta property="og:description" content="Pressione PrintScreen, anote com barras flutuantes de vidro, desfoque dados sensíveis ou copie texto offline com OCR local. Zero anúncios, zero nuvem.">
+  <meta property="og:description" content="Pressione PrintScreen, anote com barras flutuantes de vidro, oculte dados com tarja sólida, pixelização ou desfoque, ou copie texto offline com OCR. Zero anúncios, zero nuvem.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://captureultra.com/pt/">
   <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CaptureUltra: Capturas locais e OCR offline grátis (Windows, macOS e Linux)">
-  <meta name="twitter:description" content="Pressione PrintScreen, anote com barras flutuantes de vidro, desfoque dados sensíveis ou copie texto offline com OCR local. Zero anúncios, zero nuvem.">
+  <meta name="twitter:description" content="Pressione PrintScreen, anote com barras flutuantes de vidro, oculte dados com tarja sólida, pixelização ou desfoque, ou copie texto offline com OCR. Zero anúncios, zero nuvem.">
   <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
 
   <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=20">
 
   <script type="application/ld+json">
   {
@@ -71,7 +71,7 @@
           "https://captureultra.com/assets/preview-light.png",
           "https://captureultra.com/assets/preview-dark.png"
         ],
-        "description": "Utilitário gratuito e open source (MIT) de captura de tela para Windows (294 KB), macOS Universal (Apple Vision OCR) e Linux (GTK3 e Tesseract OCR) com desfoque gaussiano, anotações móveis e OCR local offline.",
+        "description": "Utilitário gratuito e open source (MIT) de captura de tela para Windows (294 KB), macOS Universal (Apple Vision OCR) e Linux (GTK3 e Tesseract OCR) com três modos de privacidade (tarja sólida, pixelização padrão e desfoque gaussiano), anotações móveis e OCR local offline.",
         "author": {
           "@type": "Person",
           "name": "Diego Galmarini",
@@ -97,7 +97,7 @@
             "name": "Qual é o capturador local mais leve com OCR offline para Windows?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "CaptureUltra é um app nativo, gratuito e open source para Windows (executável único de 294 KB), macOS e Linux, com OCR local offline, desfoque gaussiano, anotações móveis e zero envio para a nuvem."
+              "text": "CaptureUltra é um app nativo, gratuito e open source para Windows (executável único de 294 KB), macOS e Linux, com OCR local offline, três modos de privacidade (tarja sólida, pixelização e desfoque gaussiano), anotações móveis e zero envio para a nuvem."
             }
           },
           {
@@ -234,6 +234,10 @@
           Pressione PrintScreen, selecione qualquer área, anote com barras flutuantes de vidro, desfoque dados privados ou transcreva texto offline com OCR local. Zero anúncios, zero envios à nuvem.
         </p>
 
+        <p class="hero-redact">
+          <strong>Tarja:</strong> cobre chaves, tokens e e-mails com uma cor sólida que não pode ser revertida.
+        </p>
+
         <div class="os-switch-wrap">
           <div class="os-switch" role="tablist" aria-label="Select platform">
             <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
@@ -323,7 +327,7 @@
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
             <span class="tab-num">03</span>
-            <span class="tab-label">Desfoque privado (B)</span>
+            <span class="tab-label">Pixel · Tarja · Gauss (B)</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
             <span class="tab-num">04</span>
@@ -431,7 +435,7 @@
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+Renderer.<span class="c-fn">ApplyBlurRegion</span>(img, crop, BlurKind.Redact, 2);   <span class="c-cm">// Privacy</span>
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>
@@ -525,7 +529,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
         <div class="faq-list">
           <article class="faq-item">
             <h3>Qual é o capturador local mais leve com OCR offline para Windows?</h3>
-            <p>CaptureUltra é um app nativo, gratuito e open source para Windows (executável único de 294 KB), macOS e Linux, com OCR local offline, desfoque gaussiano, anotações móveis e zero envio para a nuvem.</p>
+            <p>CaptureUltra é um app nativo, gratuito e open source para Windows (executável único de 294 KB), macOS e Linux, com OCR local offline, três modos de privacidade (tarja sólida, pixelização e desfoque gaussiano), anotações móveis e zero envio para a nuvem.</p>
           </article>
           <article class="faq-item">
             <h3>O CaptureUltra envia minhas capturas ou coleta telemetria?</h3>
@@ -627,7 +631,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="/i18n-runtime.js?v=19"></script>
-  <script src="/app.js?v=19"></script>
+  <script src="/i18n-runtime.js?v=20"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>

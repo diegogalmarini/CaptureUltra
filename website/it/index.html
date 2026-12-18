@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaptureUltra: Cattura schermo locale, sfocatura e OCR offline per Windows, macOS e Linux</title>
-  <meta name="description" content="Non trovavo lo strumento di cattura perfetto, così ho creato CaptureUltra: app nativa gratuita e open source per Windows, macOS e Linux con sfocatura privacy, annotazioni spostabili, OCR offline e zero upload sul cloud.">
+  <meta name="description" content="App gratuita e open source per screenshot su Windows, macOS e Linux: annota, nascondi i dati con copertura piena, pixel o sfocatura, OCR offline. Zero cloud.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://captureultra.com/it/">
   <link rel="alternate" hreflang="en" href="https://captureultra.com/">
@@ -20,14 +20,14 @@
   <meta property="og:site_name" content="CaptureUltra">
   <meta property="og:locale" content="it_IT">
   <meta property="og:title" content="CaptureUltra: Screenshot locali e OCR offline gratis (Windows, macOS, Linux)">
-  <meta property="og:description" content="Premi Stamp, annota con barre flottanti in vetro, sfoca i dati sensibili o trascrivi il testo offline con OCR locale. Zero pubblicità, zero cloud.">
+  <meta property="og:description" content="Premi Stamp, annota con barre flottanti in vetro, nascondi i dati con copertura piena, pixel o sfocatura, o trascrivi il testo offline. Zero pubblicità, zero cloud.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://captureultra.com/it/">
   <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CaptureUltra: Screenshot locali e OCR offline gratis (Windows, macOS, Linux)">
-  <meta name="twitter:description" content="Premi Stamp, annota con barre flottanti in vetro, sfoca i dati sensibili o trascrivi il testo offline con OCR locale. Zero pubblicità, zero cloud.">
+  <meta name="twitter:description" content="Premi Stamp, annota con barre flottanti in vetro, nascondi i dati con copertura piena, pixel o sfocatura, o trascrivi il testo offline. Zero pubblicità, zero cloud.">
   <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
 
   <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=20">
 
   <script type="application/ld+json">
   {
@@ -71,7 +71,7 @@
           "https://captureultra.com/assets/preview-light.png",
           "https://captureultra.com/assets/preview-dark.png"
         ],
-        "description": "Utility gratuita e open source (MIT) per screenshot su Windows (294 KB), macOS Universal (Apple Vision OCR) e Linux (GTK3, Tesseract OCR) con sfocatura gaussiana, annotazioni spostabili e OCR offline.",
+        "description": "Utility gratuita e open source (MIT) per screenshot su Windows (294 KB), macOS Universal (Apple Vision OCR) e Linux (GTK3, Tesseract OCR) con tre modalità privacy (copertura piena, pixel predefinito e sfocatura gaussiana), annotazioni spostabili e OCR offline.",
         "author": {
           "@type": "Person",
           "name": "Diego Galmarini",
@@ -97,7 +97,7 @@
             "name": "Qual è lo strumento locale più leggero con OCR offline per Windows?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "CaptureUltra è un'app nativa gratuita e open source per Windows (un singolo eseguibile da 294 KB), macOS e Linux, con OCR locale offline, sfocatura gaussiana, annotazioni spostabili e zero upload sul cloud."
+              "text": "CaptureUltra è un'app nativa gratuita e open source per Windows (un singolo eseguibile da 294 KB), macOS e Linux, con OCR locale offline, tre modalità privacy (copertura piena, pixel e sfocatura gaussiana), annotazioni spostabili e zero upload sul cloud."
             }
           },
           {
@@ -234,6 +234,10 @@
           Premi Stamp, seleziona un'area, annota con barre flottanti in vetro, sfoca dati privati o trascrivi testo offline con OCR locale. Zero pubblicità, zero upload sul cloud.
         </p>
 
+        <p class="hero-redact">
+          <strong>Copertura:</strong> copre chiavi, token ed email con un colore pieno che non si può annullare.
+        </p>
+
         <div class="os-switch-wrap">
           <div class="os-switch" role="tablist" aria-label="Select platform">
             <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
@@ -323,7 +327,7 @@
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
             <span class="tab-num">03</span>
-            <span class="tab-label">Sfocatura privacy (B)</span>
+            <span class="tab-label">Pixel · Copertura · Gauss (B)</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
             <span class="tab-num">04</span>
@@ -431,7 +435,7 @@
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+Renderer.<span class="c-fn">ApplyBlurRegion</span>(img, crop, BlurKind.Redact, 2);   <span class="c-cm">// Privacy</span>
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>
@@ -525,7 +529,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
         <div class="faq-list">
           <article class="faq-item">
             <h3>Qual è lo strumento locale più leggero con OCR offline per Windows?</h3>
-            <p>CaptureUltra è un'app nativa gratuita e open source per Windows (un singolo eseguibile da 294 KB), macOS e Linux, con OCR locale offline, sfocatura gaussiana, annotazioni spostabili e zero upload sul cloud.</p>
+            <p>CaptureUltra è un'app nativa gratuita e open source per Windows (un singolo eseguibile da 294 KB), macOS e Linux, con OCR locale offline, tre modalità privacy (copertura piena, pixel e sfocatura gaussiana), annotazioni spostabili e zero upload sul cloud.</p>
           </article>
           <article class="faq-item">
             <h3>CaptureUltra carica i miei screenshot o usa telemetria?</h3>
@@ -627,7 +631,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="/i18n-runtime.js?v=19"></script>
-  <script src="/app.js?v=19"></script>
+  <script src="/i18n-runtime.js?v=20"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>

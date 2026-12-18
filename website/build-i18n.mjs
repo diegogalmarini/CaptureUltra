@@ -10,7 +10,7 @@ const websiteDir = __dirname;
 const version = fs.readFileSync(path.join(rootDir, "VERSION"), "utf8").trim() || "1.3.0";
 const data = JSON.parse(fs.readFileSync(path.join(websiteDir, "i18n-data.json"), "utf8"));
 const langs = data.languages;
-const assetVer = "19";
+const assetVer = "20";
 const lastMod = "2026-12-08";
 const baseUrl = "https://captureultra.com";
 
@@ -256,6 +256,10 @@ ${mobileLangLinks}
           ${escHtml(ui.hero_lead)}
         </p>
 
+        <p class="hero-redact">
+          <strong>${escHtml(ui.hero_redact_label)}</strong> ${escHtml(ui.hero_redact)}
+        </p>
+
         <div class="os-switch-wrap">
           <div class="os-switch" role="tablist" aria-label="Select platform">
             <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
@@ -453,7 +457,7 @@ ${mobileLangLinks}
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+Renderer.<span class="c-fn">ApplyBlurRegion</span>(img, crop, BlurKind.Redact, 2);   <span class="c-cm">// Privacy</span>
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>

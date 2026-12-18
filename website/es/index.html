@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaptureUltra: Capturas locales, difuminado y OCR offline para Windows, macOS y Linux</title>
-  <meta name="description" content="No encontraba el capturador perfecto, así que creé CaptureUltra: app nativa gratuita y abierta para Windows, macOS y Linux con barras flotantes de cristal, anotaciones móviles, difuminado privado y OCR local sin subir nada a la nube.">
+  <meta name="description" content="Capturador gratuito y abierto para Windows, macOS y Linux: anota, oculta datos con tapado sólido, pixelado o difuminado y usa OCR sin conexión. Sin nube.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://captureultra.com/es/">
   <link rel="alternate" hreflang="en" href="https://captureultra.com/">
@@ -20,14 +20,14 @@
   <meta property="og:site_name" content="CaptureUltra">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="CaptureUltra: Capturas locales y OCR offline gratis (Windows, macOS y Linux)">
-  <meta property="og:description" content="Pulsa Imp Pant, anota con barras flotantes de cristal, difumina datos privados o transcribe texto offline con OCR local. Cero anuncios, cero nube.">
+  <meta property="og:description" content="Pulsa Imp Pant, anota con barras flotantes de cristal, oculta datos con tapado sólido, pixelado o difuminado, o transcribe texto offline. Cero anuncios, cero nube.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://captureultra.com/es/">
   <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CaptureUltra: Capturas locales y OCR offline gratis (Windows, macOS y Linux)">
-  <meta name="twitter:description" content="Pulsa Imp Pant, anota con barras flotantes de cristal, difumina datos privados o transcribe texto offline con OCR local. Cero anuncios, cero nube.">
+  <meta name="twitter:description" content="Pulsa Imp Pant, anota con barras flotantes de cristal, oculta datos con tapado sólido, pixelado o difuminado, o transcribe texto offline. Cero anuncios, cero nube.">
   <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
 
   <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=20">
 
   <script type="application/ld+json">
   {
@@ -71,7 +71,7 @@
           "https://captureultra.com/assets/preview-light.png",
           "https://captureultra.com/assets/preview-dark.png"
         ],
-        "description": "Utilidad gratuita y de código abierto (MIT) para capturas de pantalla en Windows (294 KB), macOS Universal (Apple Vision OCR) y Linux (GTK3 y Tesseract OCR), con difuminado gaussiano y pixelado, anotaciones móviles y OCR local sin conexión.",
+        "description": "Utilidad gratuita y de código abierto (MIT) para capturas de pantalla en Windows (294 KB), macOS Universal (Apple Vision OCR) y Linux (GTK3 y Tesseract OCR), con tres modos de privacidad (tapado sólido, pixelado por defecto y difuminado gaussiano), anotaciones móviles y OCR local sin conexión.",
         "author": {
           "@type": "Person",
           "name": "Diego Galmarini",
@@ -97,7 +97,7 @@
             "name": "¿Cuál es el capturador local más ligero con OCR offline para Windows?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "CaptureUltra es una app nativa, gratuita y de código abierto para Windows (un único ejecutable de 294 KB), macOS y Linux, con OCR local, difuminado gaussiano, anotaciones que se pueden mover y atajo global, sin subir capturas a la nube."
+              "text": "CaptureUltra es una app nativa, gratuita y de código abierto para Windows (un único ejecutable de 294 KB), macOS y Linux, con OCR local, tres modos de privacidad (tapado sólido, pixelado y difuminado gaussiano), anotaciones que se pueden mover y atajo global, sin subir capturas a la nube."
             }
           },
           {
@@ -234,6 +234,10 @@
           Pulsa Imp Pant, selecciona cualquier zona, anota con barras flotantes de cristal, difumina datos privados o transcribe texto offline con OCR local. Cero anuncios, cero subidas a la nube.
         </p>
 
+        <p class="hero-redact">
+          <strong>Tapado:</strong> cubre claves, tokens y correos con un color sólido que no se puede revertir.
+        </p>
+
         <div class="os-switch-wrap">
           <div class="os-switch" role="tablist" aria-label="Select platform">
             <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
@@ -323,7 +327,7 @@
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
             <span class="tab-num">03</span>
-            <span class="tab-label">Difuminado privado (B)</span>
+            <span class="tab-label">Pixelado · Tapado · Gauss (B)</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
             <span class="tab-num">04</span>
@@ -431,7 +435,7 @@
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+Renderer.<span class="c-fn">ApplyBlurRegion</span>(img, crop, BlurKind.Redact, 2);   <span class="c-cm">// Privacy</span>
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>
@@ -525,7 +529,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
         <div class="faq-list">
           <article class="faq-item">
             <h3>¿Cuál es el capturador local más ligero con OCR offline para Windows?</h3>
-            <p>CaptureUltra es una app nativa, gratuita y de código abierto para Windows (un único ejecutable de 294 KB), macOS y Linux, con OCR local, difuminado gaussiano, anotaciones que se pueden mover y atajo global, sin subir capturas a la nube.</p>
+            <p>CaptureUltra es una app nativa, gratuita y de código abierto para Windows (un único ejecutable de 294 KB), macOS y Linux, con OCR local, tres modos de privacidad (tapado sólido, pixelado y difuminado gaussiano), anotaciones que se pueden mover y atajo global, sin subir capturas a la nube.</p>
           </article>
           <article class="faq-item">
             <h3>¿Sube mis capturas o envía telemetría desde la app?</h3>
@@ -627,7 +631,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="/i18n-runtime.js?v=19"></script>
-  <script src="/app.js?v=19"></script>
+  <script src="/i18n-runtime.js?v=20"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>

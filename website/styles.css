@@ -325,6 +325,19 @@ a {
   line-height: 1.6;
 }
 
+.hero-redact {
+  margin: -16px auto 28px;
+  max-width: 580px;
+  font-size: 0.95rem;
+  color: var(--body);
+  line-height: 1.55;
+}
+
+.hero-redact strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .hero-cta-pill {
   display: inline-flex;
   align-items: center;

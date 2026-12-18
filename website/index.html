@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaptureUltra: Free Local Screenshot, Blur &amp; Offline OCR for Windows, macOS &amp; Linux</title>
-  <meta name="description" content="I couldn't find the perfect screenshot tool, so I built CaptureUltra: a free, open-source native app for Windows, macOS and Linux with floating glass toolbars, movable annotations, privacy blur, offline OCR and zero cloud uploads.">
+  <meta name="description" content="Free open-source screenshot app for Windows, macOS &amp; Linux: annotate, hide data with solid redact, pixelate or blur, and run offline OCR. No cloud uploads.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://captureultra.com/">
   <link rel="alternate" hreflang="en" href="https://captureultra.com/">
@@ -20,14 +20,14 @@
   <meta property="og:site_name" content="CaptureUltra">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="CaptureUltra: Free Local Screenshots &amp; Offline OCR (Windows, macOS, Linux)">
-  <meta property="og:description" content="Press PrintScreen, annotate with floating glass toolbars, blur private data, or extract text offline via OCR. Native, 294 KB on Windows, MIT open source.">
+  <meta property="og:description" content="Press PrintScreen, annotate with floating glass toolbars, hide private data with solid redact, pixelate or blur, or extract text offline via OCR. Native, MIT.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://captureultra.com/">
   <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CaptureUltra: Free Local Screenshots &amp; Offline OCR (Windows, macOS, Linux)">
-  <meta name="twitter:description" content="Press PrintScreen, annotate with floating glass toolbars, blur private data, or extract text offline via OCR. Native, 294 KB on Windows, MIT open source.">
+  <meta name="twitter:description" content="Press PrintScreen, annotate with floating glass toolbars, hide private data with solid redact, pixelate or blur, or extract text offline via OCR. Native, MIT.">
   <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
 
   <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=20">
 
   <script type="application/ld+json">
   {
@@ -71,7 +71,7 @@
           "https://captureultra.com/assets/preview-light.png",
           "https://captureultra.com/assets/preview-dark.png"
         ],
-        "description": "Free open-source native screenshot utility for Windows (294 KB), macOS (Universal, Apple Vision OCR) and Linux (GTK3, Tesseract OCR) with offline local OCR, Gaussian/pixelate privacy blur, movable annotations, scroll-wheel stroke sizing, and floating glass toolbars.",
+        "description": "Free open-source native screenshot utility for Windows (294 KB), macOS (Universal, Apple Vision OCR) and Linux (GTK3, Tesseract OCR) with offline local OCR, three privacy modes (solid redact, pixelate by default, and Gaussian blur), movable annotations, scroll-wheel stroke sizing, and floating glass toolbars.",
         "author": {
           "@type": "Person",
           "name": "Diego Galmarini",
@@ -97,7 +97,7 @@
             "name": "What is the lightest local screenshot tool with offline OCR for Windows?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "CaptureUltra is a free, open-source native app for Windows (a single 294 KB executable), macOS and Linux, with offline local OCR, Gaussian privacy blur, movable annotations and a global capture shortcut without cloud uploads."
+              "text": "CaptureUltra is a free, open-source native app for Windows (a single 294 KB executable), macOS and Linux, with offline local OCR, three privacy modes (solid Redact, pixelate, and Gaussian blur), movable annotations and a global capture shortcut without cloud uploads."
             }
           },
           {
@@ -234,6 +234,10 @@
           Press PrintScreen, select any region, annotate with floating glass toolbars, blur sensitive data, or transcribe text offline via local OCR. Zero ads, zero cloud uploads.
         </p>
 
+        <p class="hero-redact">
+          <strong>Redact:</strong> covers keys, tokens, and emails with a solid color that cannot be reversed.
+        </p>
+
         <div class="os-switch-wrap">
           <div class="os-switch" role="tablist" aria-label="Select platform">
             <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
@@ -323,7 +327,7 @@
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
             <span class="tab-num">03</span>
-            <span class="tab-label">Privacy Blur (B)</span>
+            <span class="tab-label">Pixelate · Redact · Gauss (B)</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
             <span class="tab-num">04</span>
@@ -431,7 +435,7 @@
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+Renderer.<span class="c-fn">ApplyBlurRegion</span>(img, crop, BlurKind.Redact, 2);   <span class="c-cm">// Privacy</span>
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>
@@ -525,7 +529,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
         <div class="faq-list">
           <article class="faq-item">
             <h3>What is the lightest local screenshot tool with offline OCR for Windows?</h3>
-            <p>CaptureUltra is a free, open-source native app for Windows (a single 294 KB executable), macOS and Linux, with offline local OCR, Gaussian privacy blur, movable annotations and a global capture shortcut without cloud uploads.</p>
+            <p>CaptureUltra is a free, open-source native app for Windows (a single 294 KB executable), macOS and Linux, with offline local OCR, three privacy modes (solid Redact, pixelate, and Gaussian blur), movable annotations and a global capture shortcut without cloud uploads.</p>
           </article>
           <article class="faq-item">
             <h3>Does CaptureUltra upload my screenshots or use telemetry?</h3>
@@ -627,7 +631,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="/i18n-runtime.js?v=19"></script>
-  <script src="/app.js?v=19"></script>
+  <script src="/i18n-runtime.js?v=20"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>

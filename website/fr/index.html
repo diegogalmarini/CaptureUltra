@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaptureUltra : Captures locales, floutage et OCR hors ligne pour Windows, macOS et Linux</title>
-  <meta name="description" content="Je ne trouvais pas l'outil de capture parfait, alors j'ai créé CaptureUltra : une application native gratuite et open source pour Windows, macOS et Linux avec floutage confidentiel, annotations déplaçables, OCR hors ligne et zéro cloud.">
+  <meta name="description" content="Outil de capture gratuit et open source pour Windows, macOS et Linux : annotez, masquez, pixélisez ou floutez vos données, OCR hors ligne. Zéro cloud.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://captureultra.com/fr/">
   <link rel="alternate" hreflang="en" href="https://captureultra.com/">
@@ -20,14 +20,14 @@
   <meta property="og:site_name" content="CaptureUltra">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="CaptureUltra : Captures locales et OCR hors ligne gratuits (Windows, macOS, Linux)">
-  <meta property="og:description" content="Appuyez sur Impr. écran, annotez avec des barres flottantes en verre, floutez vos données sensibles ou extrayez du texte hors ligne. Zéro pub, zéro cloud.">
+  <meta property="og:description" content="Appuyez sur Impr. écran, annotez avec des barres en verre, masquez, pixélisez ou floutez vos données sensibles, ou extrayez du texte hors ligne. Zéro pub, zéro cloud.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://captureultra.com/fr/">
   <meta property="og:image" content="https://captureultra.com/assets/preview-light.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CaptureUltra : Captures locales et OCR hors ligne gratuits (Windows, macOS, Linux)">
-  <meta name="twitter:description" content="Appuyez sur Impr. écran, annotez avec des barres flottantes en verre, floutez vos données sensibles ou extrayez du texte hors ligne. Zéro pub, zéro cloud.">
+  <meta name="twitter:description" content="Appuyez sur Impr. écran, annotez avec des barres en verre, masquez, pixélisez ou floutez vos données sensibles, ou extrayez du texte hors ligne. Zéro pub, zéro cloud.">
   <meta name="twitter:image" content="https://captureultra.com/assets/preview-light.png">
 
   <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=20">
 
   <script type="application/ld+json">
   {
@@ -71,7 +71,7 @@
           "https://captureultra.com/assets/preview-light.png",
           "https://captureultra.com/assets/preview-dark.png"
         ],
-        "description": "Utilitaire gratuit et open source (MIT) de capture d'écran pour Windows (294 KB), macOS Universal (Apple Vision OCR) et Linux (GTK3, Tesseract OCR) avec floutage gaussien, annotations déplaçables et OCR local hors ligne.",
+        "description": "Utilitaire gratuit et open source (MIT) de capture d'écran pour Windows (294 KB), macOS Universal (Apple Vision OCR) et Linux (GTK3, Tesseract OCR) avec trois modes de confidentialité (masquage plein, pixélisation par défaut et flou gaussien), annotations déplaçables et OCR local hors ligne.",
         "author": {
           "@type": "Person",
           "name": "Diego Galmarini",
@@ -97,7 +97,7 @@
             "name": "Quel est l'outil de capture local le plus léger avec OCR hors ligne ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "CaptureUltra est une application native gratuite et open source pour Windows (294 KB), macOS et Linux, avec OCR hors ligne, floutage gaussien, annotations déplaçables et aucun envoi vers le cloud."
+              "text": "CaptureUltra est une application native gratuite et open source pour Windows (294 KB), macOS et Linux, avec OCR hors ligne, trois modes de confidentialité (masquage plein, pixélisation et flou gaussien), annotations déplaçables et aucun envoi vers le cloud."
             }
           },
           {
@@ -234,6 +234,10 @@
           Appuyez sur Impr. écran, sélectionnez une zone, annotez avec des barres flottantes en verre, floutez vos données privées ou extrayez du texte hors ligne par OCR local. Sans publicité ni envoi cloud.
         </p>
 
+        <p class="hero-redact">
+          <strong>Masquage plein :</strong> recouvre clés, jetons et e-mails d'une couleur pleine impossible à annuler.
+        </p>
+
         <div class="os-switch-wrap">
           <div class="os-switch" role="tablist" aria-label="Select platform">
             <button type="button" class="os-tab is-active" role="tab" aria-selected="true" data-os-tab="win">
@@ -323,7 +327,7 @@
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
             <span class="tab-num">03</span>
-            <span class="tab-label">Floutage privé (B)</span>
+            <span class="tab-label">Pixel · Masquage · Gauss (B)</span>
           </button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
             <span class="tab-num">04</span>
@@ -431,7 +435,7 @@
                 </div>
                 <pre class="code-lines"><code><span class="c-fn">RegisterHotKey</span>(VK_SNAPSHOT);        <span class="c-cm">// Imp Pant</span>
 <span class="c-kw">var</span> crop = Overlay.<span class="c-fn">SelectArea</span>();
-Renderer.<span class="c-fn">ApplyGaussianBlur</span>(crop);   <span class="c-cm">// Privacy</span>
+Renderer.<span class="c-fn">ApplyBlurRegion</span>(img, crop, BlurKind.Redact, 2);   <span class="c-cm">// Privacy</span>
 <span class="c-kw">var</span> text = OcrEngine.<span class="c-fn">ReadLocal</span>();   <span class="c-cm">// OCR offline</span>
 Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm">// Ctrl+C</span><span class="c-cur"></span></code></pre>
               </div>
@@ -525,7 +529,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
         <div class="faq-list">
           <article class="faq-item">
             <h3>Quel est l'outil de capture local le plus léger avec OCR hors ligne ?</h3>
-            <p>CaptureUltra est une application native gratuite et open source pour Windows (294 KB), macOS et Linux, avec OCR hors ligne, floutage gaussien, annotations déplaçables et aucun envoi vers le cloud.</p>
+            <p>CaptureUltra est une application native gratuite et open source pour Windows (294 KB), macOS et Linux, avec OCR hors ligne, trois modes de confidentialité (masquage plein, pixélisation et flou gaussien), annotations déplaçables et aucun envoi vers le cloud.</p>
           </article>
           <article class="faq-item">
             <h3>CaptureUltra envoie-t-il mes captures ou de la télémétrie ?</h3>
@@ -627,7 +631,7 @@ Clipboard.<span class="c-fn">SetImage</span>(crop);           <span class="c-cm"
     </div>
   </div>
 
-  <script src="/i18n-runtime.js?v=19"></script>
-  <script src="/app.js?v=19"></script>
+  <script src="/i18n-runtime.js?v=20"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>
