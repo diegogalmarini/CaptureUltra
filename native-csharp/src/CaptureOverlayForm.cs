@@ -215,14 +215,18 @@ namespace CapturUltra
         private void SetBlurMode(BlurKind mode)
         {
             _currentBlurMode = mode;
-            _config.default_blur_mode = mode == BlurKind.Pixelate ? "pixelate" : "gaussian";
+            _config.default_blur_mode = AppConfig.BlurModeToString(mode);
+            _config.blur_mode_user_set = true;
             _toolsBar.SetBlurModeTip(mode);
             _stylePopover.SetBlurMode(mode);
         }
 
         private void ToggleBlurMode()
         {
-            SetBlurMode(_currentBlurMode == BlurKind.Gaussian ? BlurKind.Pixelate : BlurKind.Gaussian);
+            // Clic derecho: Gauss -> Pixel -> Redact -> Gauss
+            BlurKind next = _currentBlurMode == BlurKind.Gaussian ? BlurKind.Pixelate
+                : (_currentBlurMode == BlurKind.Pixelate ? BlurKind.Redact : BlurKind.Gaussian);
+            SetBlurMode(next);
         }
 
         private void ToggleStylePopover()
@@ -411,7 +415,7 @@ namespace CapturUltra
             sb.Append(_selection.ToString());
             for (int i = 0; i < blurs.Count; i++)
             {
-                sb.Append('|').Append(blurs[i].Bounds.ToString()).Append((int)blurs[i].BlurMode).Append(blurs[i].Strength);
+                sb.Append('|').Append(blurs[i].Bounds.ToString()).Append((int)blurs[i].BlurMode).Append(blurs[i].Strength).Append(blurs[i].BlurRadiusPx).Append(blurs[i].RedactColorHex);
             }
             string key = sb.ToString();
             if (key == _blurCacheKey && _blurCache != null)
@@ -1048,6 +1052,7 @@ namespace CapturUltra
             item.StrokeWidthPx = _strokeWidthPx;
             item.BlurRadiusPx = _blurRadiusPx;
             item.BlurMode = _currentBlurMode;
+            item.RedactColorHex = _config.ResolvedRedactColorHex();
             item.StartPoint = cp;
             item.EndPoint = cp;
             item.Bounds = new Rectangle(cp.X, cp.Y, 0, 0);

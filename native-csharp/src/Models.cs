@@ -21,7 +21,9 @@ namespace CapturUltra
     public enum BlurKind
     {
         Gaussian = 0,
-        Pixelate = 1
+        Pixelate = 1,
+        // Tapado sólido opaco: no conserva ningún píxel original del área.
+        Redact = 2
     }
 
     public sealed class AnnotationItem
@@ -31,6 +33,8 @@ namespace CapturUltra
         public int Strength { get; set; }
         public int StrokeWidthPx { get; set; }
         public int BlurRadiusPx { get; set; }
+        // Color sólido del modo Redact (opaco, sin transparencia).
+        public string RedactColorHex { get; set; }
         public string ColorHex { get; set; }
         public Rectangle Bounds { get; set; }
         public Point StartPoint { get; set; }
@@ -42,7 +46,8 @@ namespace CapturUltra
         {
             ColorHex = "#F25C05";
             Strength = 2;
-            BlurMode = BlurKind.Gaussian;
+            BlurMode = BlurKind.Pixelate;
+            RedactColorHex = AppConfig.RedactBlackHex;
             Points = new List<Point>();
             TextValue = "";
         }
@@ -186,6 +191,12 @@ namespace CapturUltra
         public bool quick_save { get; set; }
         public string default_color { get; set; }
         public string default_blur_mode { get; set; }
+        // true cuando el usuario ha elegido el modo a mano (barra o ajustes).
+        // Las configuraciones de la 1.2.0 no lo tienen: allí "gaussian" era el
+        // valor por defecto y no se puede distinguir de una elección.
+        public bool blur_mode_user_set { get; set; }
+        // "black" (por defecto) o "dark_gray".
+        public string redact_color { get; set; }
         public int default_blur_strength { get; set; }
         public int default_stroke_size { get; set; }
         public bool show_notifications { get; set; }
@@ -200,7 +211,9 @@ namespace CapturUltra
             save_dir = DefaultSaveDir();
             quick_save = false;
             default_color = "#F25C05";
-            default_blur_mode = "gaussian";
+            default_blur_mode = "pixelate";
+            blur_mode_user_set = false;
+            redact_color = "black";
             default_blur_strength = 2;
             default_stroke_size = 2;
             show_notifications = true;
@@ -234,11 +247,33 @@ namespace CapturUltra
             return save_dir;
         }
 
+        public const string RedactBlackHex = "#000000";
+        public const string RedactDarkGrayHex = "#2B2B2B";
+
         public BlurKind ResolvedBlurMode()
         {
-            return string.Equals(default_blur_mode, "pixelate", StringComparison.OrdinalIgnoreCase)
-                ? BlurKind.Pixelate
-                : BlurKind.Gaussian;
+            return ParseBlurMode(default_blur_mode);
+        }
+
+        public static BlurKind ParseBlurMode(string value)
+        {
+            if (string.Equals(value, "gaussian", StringComparison.OrdinalIgnoreCase)) return BlurKind.Gaussian;
+            if (string.Equals(value, "redact", StringComparison.OrdinalIgnoreCase)) return BlurKind.Redact;
+            return BlurKind.Pixelate;
+        }
+
+        public static string BlurModeToString(BlurKind mode)
+        {
+            if (mode == BlurKind.Gaussian) return "gaussian";
+            if (mode == BlurKind.Redact) return "redact";
+            return "pixelate";
+        }
+
+        public string ResolvedRedactColorHex()
+        {
+            return string.Equals(redact_color, "dark_gray", StringComparison.OrdinalIgnoreCase)
+                ? RedactDarkGrayHex
+                : RedactBlackHex;
         }
 
         public List<string> ActiveHotkeys()
@@ -259,13 +294,31 @@ namespace CapturUltra
             return list;
         }
 
+        // 1.3.0: el modo por defecto pasa de "gaussian" a "pixelate".
+        // Hasta la 1.2.0 se guardaba siempre "gaussian" aunque el usuario no lo
+        // hubiera elegido, así que solo "pixelate" o "redact" prueban una
+        // elección. Un "gaussian" sin marca se trata como el antiguo valor por
+        // defecto y pasa a pixelado, que es la opción más segura.
+        public void MigrateBlurDefault()
+        {
+            if (blur_mode_user_set) return;
+            if (string.Equals(default_blur_mode, "pixelate", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(default_blur_mode, "redact", StringComparison.OrdinalIgnoreCase))
+            {
+                blur_mode_user_set = true;
+                return;
+            }
+            default_blur_mode = "pixelate";
+        }
+
         public void Normalize()
         {
             if (string.IsNullOrEmpty(primary_hotkey)) primary_hotkey = "PrintScreen";
             if (secondary_hotkey == null) secondary_hotkey = "";
             if (string.IsNullOrEmpty(save_dir)) save_dir = DefaultSaveDir();
             if (string.IsNullOrEmpty(default_color)) default_color = "#F25C05";
-            if (default_blur_mode != "gaussian" && default_blur_mode != "pixelate") default_blur_mode = "gaussian";
+            if (default_blur_mode != "gaussian" && default_blur_mode != "pixelate" && default_blur_mode != "redact") default_blur_mode = "pixelate";
+            if (redact_color != "black" && redact_color != "dark_gray") redact_color = "black";
             if (default_blur_strength < 1) default_blur_strength = 1;
             if (default_blur_strength > 3) default_blur_strength = 3;
             if (default_stroke_size < 1) default_stroke_size = 1;
@@ -324,6 +377,7 @@ namespace CapturUltra
                 JavaScriptSerializer js = new JavaScriptSerializer();
                 AppConfig cfg = js.Deserialize<AppConfig>(raw);
                 if (cfg == null) cfg = new AppConfig();
+                cfg.MigrateBlurDefault();
                 cfg.Normalize();
                 return cfg;
             }

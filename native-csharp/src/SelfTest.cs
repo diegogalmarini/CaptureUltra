@@ -172,6 +172,218 @@ namespace CapturUltra
             if (!cond) throw new Exception("FALLO ASSERT: " + msg);
         }
 
+        private static int[] ReadArgb(Bitmap bmp)
+        {
+            Rectangle r = new Rectangle(0, 0, bmp.Width, bmp.Height);
+            BitmapData bd = bmp.LockBits(r, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            try
+            {
+                int[] px = new int[bmp.Width * bmp.Height];
+                for (int y = 0; y < bmp.Height; y++)
+                {
+                    Marshal.Copy(IntPtr.Add(bd.Scan0, y * bd.Stride), px, y * bmp.Width, bmp.Width);
+                }
+                return px;
+            }
+            finally
+            {
+                bmp.UnlockBits(bd);
+            }
+        }
+
+        // Lista los tipos de chunk de un PNG (IHDR, IDAT, tEXt...).
+        private static List<string> PngChunkTypes(string path)
+        {
+            byte[] data = File.ReadAllBytes(path);
+            List<string> types = new List<string>();
+            int pos = 8;
+            while (pos + 8 <= data.Length)
+            {
+                int len = (data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3];
+                string type = Encoding.ASCII.GetString(data, pos + 4, 4);
+                types.Add(type);
+                pos += 12 + len;
+                if (type == "IEND") break;
+            }
+            return types;
+        }
+
+        // 12-16. Modos de privacidad: Redact sólido, pixelado por media real,
+        // salida aplanada (PNG, OCR) y PNG sin metadatos.
+        private static void RunPrivacyModeTests(StringBuilder log)
+        {
+            string secret = "API_KEY sk-live-4f9a2c7e81";
+            using (Bitmap src = RenderSyntheticText(new string[] { secret, "correo.privado@ejemplo.com" }))
+            {
+                Rectangle crop = new Rectangle(0, 0, src.Width, src.Height);
+                Rectangle area = new Rectangle(30, 36, 700, 44);
+                int[] srcPx = ReadArgb(src);
+                int inkInArea = 0;
+                for (int y = area.Top; y < area.Bottom; y++)
+                    for (int x = area.Left; x < area.Right; x++)
+                        if ((srcPx[y * src.Width + x] & 0xFFFFFF) != 0xFFFFFF) inkInArea++;
+                Assert(inkInArea > 500, "El texto de prueba debe pintar el area a tapar");
+
+                // 12. Redact negro y gris oscuro: todos los pixeles del area son el color solido opaco
+                string[] colors = new string[] { AppConfig.RedactBlackHex, AppConfig.RedactDarkGrayHex, "#80FF0000" };
+                for (int ci = 0; ci < colors.Length; ci++)
+                {
+                    AnnotationItem red = new AnnotationItem();
+                    red.Kind = ToolKind.Blur;
+                    red.BlurMode = BlurKind.Redact;
+                    red.RedactColorHex = colors[ci];
+                    red.Bounds = area;
+                    Color expectedC = Renderer.ParseRedactColor(colors[ci]);
+                    int expected = expectedC.ToArgb();
+                    using (Bitmap outBmp = Renderer.RenderAnnotated(src, crop, new List<AnnotationItem> { red }))
+                    {
+                        int[] px = ReadArgb(outBmp);
+                        int bad = 0;
+                        for (int y = area.Top; y < area.Bottom; y++)
+                            for (int x = area.Left; x < area.Right; x++)
+                                if (px[y * outBmp.Width + x] != expected) bad++;
+                        Assert(bad == 0, "Redact: pixeles distintos del color solido = " + bad + " (" + colors[ci] + ")");
+                        Assert(((uint)expected >> 24) == 255, "Redact debe ser opaco");
+                        // Fuera del area no se toca nada
+                        Assert(px[0] == srcPx[0] && px[px.Length - 1] == srcPx[srcPx.Length - 1], "Redact no debe tocar fuera del area");
+                    }
+                }
+                log.AppendLine("12. Redact solido (negro, gris oscuro, color con alfa forzado a opaco): todos los pixeles del area = color solido OK");
+
+                // 13. Pixelado: cada bloque es uniforme y es la media real de sus pixeles
+                Rectangle[] pixAreas = new Rectangle[] { area, new Rectangle(30, 30, 700, 60) };
+                int[] radii = new int[] { 0, 8 };
+                for (int ai = 0; ai < pixAreas.Length; ai++)
+                {
+                    Rectangle pa = pixAreas[ai];
+                    AnnotationItem pix = new AnnotationItem();
+                    pix.Kind = ToolKind.Blur;
+                    pix.BlurMode = BlurKind.Pixelate;
+                    pix.Strength = 2;
+                    pix.BlurRadiusPx = radii[ai];
+                    pix.Bounds = pa;
+                    int chosen = radii[ai] >= 4 ? Math.Max(6, radii[ai]) : 16;
+                    int block = Renderer.EffectivePixelBlock(chosen, pa.Height);
+                    Assert(block >= (int)Math.Ceiling(pa.Height / 3.0), "Bloque minimo = alto/3");
+                    using (Bitmap outBmp = Renderer.RenderAnnotated(src, crop, new List<AnnotationItem> { pix }))
+                    {
+                        int[] px = ReadArgb(outBmp);
+                        int blocks = 0;
+                        for (int by = pa.Top; by < pa.Bottom; by += block)
+                        {
+                            int bh = Math.Min(block, pa.Bottom - by);
+                            for (int bx = pa.Left; bx < pa.Right; bx += block)
+                            {
+                                int bw = Math.Min(block, pa.Right - bx);
+                                int first = px[by * outBmp.Width + bx];
+                                long sr = 0, sg = 0, sb = 0;
+                                for (int y = by; y < by + bh; y++)
+                                {
+                                    for (int x = bx; x < bx + bw; x++)
+                                    {
+                                        Assert(px[y * outBmp.Width + x] == first, string.Format("Bloque no uniforme en ({0},{1})", bx, by));
+                                        int sp = srcPx[y * src.Width + x];
+                                        sr += (sp >> 16) & 255; sg += (sp >> 8) & 255; sb += sp & 255;
+                                    }
+                                }
+                                long n = (long)bw * bh;
+                                int mr = (int)((sr + n / 2) / n), mg = (int)((sg + n / 2) / n), mb = (int)((sb + n / 2) / n);
+                                Assert(Math.Abs(((first >> 16) & 255) - mr) <= 1 && Math.Abs(((first >> 8) & 255) - mg) <= 1 && Math.Abs((first & 255) - mb) <= 1,
+                                    "El bloque debe ser la media real de sus pixeles");
+                                blocks++;
+                            }
+                        }
+                        log.AppendLine(string.Format("13{0}. Pixelado {1}x{2}: bloque={3}px, bloques={4}, todos uniformes y = media real OK",
+                            ai == 0 ? "a" : "b", pa.Width, pa.Height, block, blocks));
+                    }
+                }
+
+                // 14. Exportacion PNG: aplanada, sin metadatos (sin tEXt/iTXt/zTXt/eXIf/tIME)
+                string tmpPng = Path.Combine(Path.GetTempPath(), "CaptureUltra_selftest_" + Guid.NewGuid().ToString("N") + ".png");
+                try
+                {
+                    AnnotationItem red = new AnnotationItem();
+                    red.Kind = ToolKind.Blur;
+                    red.BlurMode = BlurKind.Redact;
+                    red.Bounds = area;
+                    Renderer.ExportPng(src, crop, new List<AnnotationItem> { red }, tmpPng);
+                    List<string> chunks = PngChunkTypes(tmpPng);
+                    string[] forbidden = new string[] { "tEXt", "iTXt", "zTXt", "eXIf", "tIME" };
+                    for (int i = 0; i < forbidden.Length; i++)
+                    {
+                        Assert(!chunks.Contains(forbidden[i]), "El PNG exportado no debe llevar el chunk " + forbidden[i]);
+                    }
+                    using (Bitmap loaded = new Bitmap(tmpPng))
+                    {
+                        int[] px = ReadArgb(loaded);
+                        int bad = 0;
+                        for (int y = area.Top; y < area.Bottom; y++)
+                            for (int x = area.Left; x < area.Right; x++)
+                                if (px[y * loaded.Width + x] != Color.Black.ToArgb()) bad++;
+                        Assert(bad == 0, "El PNG guardado debe llevar el area tapada (aplanada)");
+                    }
+                    log.AppendLine("14. PNG exportado aplanado; chunks=" + string.Join(",", chunks.ToArray()) + " (sin metadatos de texto, EXIF ni fecha) OK");
+                }
+                finally
+                {
+                    try { File.Delete(tmpPng); } catch { }
+                }
+
+                // 15. OCR: lee la imagen aplanada y no puede recuperar el secreto
+                List<string> ocrLangs = OcrEngineLocal.GetInstalledLanguageTags();
+                bool en = false;
+                for (int i = 0; i < ocrLangs.Count; i++) if (ocrLangs[i].StartsWith("en", StringComparison.OrdinalIgnoreCase)) en = true;
+                if (en)
+                {
+                    OcrOutcome plain = OcrEngineLocal.TranscribeWithLanguage(src, "en-US");
+                    bool plainReads = plain.Text.Replace(" ", "").ToLowerInvariant().Contains("4f9a");
+                    BlurKind[] modes = new BlurKind[] { BlurKind.Redact, BlurKind.Pixelate };
+                    for (int mi = 0; mi < modes.Length; mi++)
+                    {
+                        AnnotationItem a = new AnnotationItem();
+                        a.Kind = ToolKind.Blur;
+                        a.BlurMode = modes[mi];
+                        a.Bounds = area;
+                        using (Bitmap flat = Renderer.ApplyBlursToCrop(src, crop, new List<AnnotationItem> { a }))
+                        {
+                            OcrOutcome o = OcrEngineLocal.TranscribeWithLanguage(flat, "en-US");
+                            string low = o.Text.Replace(" ", "").ToLowerInvariant();
+                            Assert(!low.Contains("4f9a") && !low.Contains("sk-live") && !low.Contains("api_key"), "OCR no debe leer el secreto tapado (" + modes[mi] + "): " + o.Text);
+                            Assert(low.Contains("ejemplo"), "OCR debe seguir leyendo el texto no tapado (" + modes[mi] + ")");
+                        }
+                    }
+                    log.AppendLine(string.Format("15. OCR sobre imagen aplanada: sin tapar lee el secreto={0}; con Redact y Pixelado no lo lee OK", plainReads));
+                }
+                else
+                {
+                    log.AppendLine("15. OCR sobre imagen aplanada: SKIP (en-US OCR no instalado)");
+                }
+            }
+
+            // 16. Config: pixelado por defecto y respeto de la eleccion del usuario
+            AppConfig fresh = new AppConfig();
+            Assert(fresh.ResolvedBlurMode() == BlurKind.Pixelate, "El modo por defecto debe ser pixelado");
+            string tmpCfg = Path.Combine(Path.GetTempPath(), "CaptureUltra_cfg_" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                File.WriteAllText(tmpCfg, "{\"default_blur_mode\":\"gaussian\"}", Encoding.UTF8);
+                Assert(AppConfig.Load(tmpCfg).ResolvedBlurMode() == BlurKind.Pixelate, "Config 1.2.0 con gaussian implicito pasa a pixelado");
+                File.WriteAllText(tmpCfg, "{\"default_blur_mode\":\"pixelate\"}", Encoding.UTF8);
+                AppConfig kept = AppConfig.Load(tmpCfg);
+                Assert(kept.ResolvedBlurMode() == BlurKind.Pixelate && kept.blur_mode_user_set, "Config con pixelate se respeta");
+                File.WriteAllText(tmpCfg, "{\"default_blur_mode\":\"gaussian\",\"blur_mode_user_set\":true}", Encoding.UTF8);
+                Assert(AppConfig.Load(tmpCfg).ResolvedBlurMode() == BlurKind.Gaussian, "Eleccion explicita de gaussian se respeta");
+                File.WriteAllText(tmpCfg, "{\"default_blur_mode\":\"redact\",\"redact_color\":\"dark_gray\"}", Encoding.UTF8);
+                AppConfig rc = AppConfig.Load(tmpCfg);
+                Assert(rc.ResolvedBlurMode() == BlurKind.Redact && rc.ResolvedRedactColorHex() == AppConfig.RedactDarkGrayHex, "Config redact + gris oscuro");
+            }
+            finally
+            {
+                try { File.Delete(tmpCfg); } catch { }
+            }
+            log.AppendLine("16. Config: pixelado por defecto, migracion 1.2.0 y eleccion del usuario respetada OK");
+        }
+
         public static int Run(string reportPath)
         {
             StringBuilder log = new StringBuilder();
@@ -485,6 +697,8 @@ namespace CapturUltra
                 }
                 I18n.SetLanguage("auto");
                 log.AppendLine("11. 6-language I18n + TranscriptionForm HiDPI (en/es/it/fr/de/pt): OK");
+
+                RunPrivacyModeTests(log);
 
                 log.AppendLine("ALL_SELFTESTS_PASSED");
                 if (!string.IsNullOrEmpty(reportPath))

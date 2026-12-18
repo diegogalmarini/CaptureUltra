@@ -273,9 +273,10 @@ namespace CapturUltra
         private readonly List<Button> _sizeButtons = new List<Button>();
         private readonly Button _btnGauss;
         private readonly Button _btnPixel;
+        private readonly Button _btnRedact;
         private string _colorHex = "#F25C05";
         private int _size = 2;
-        private BlurKind _blurMode = BlurKind.Gaussian;
+        private BlurKind _blurMode = BlurKind.Pixelate;
 
         public event Action<string> ColorSelected;
         public event Action<int> SizeSelected;
@@ -324,25 +325,36 @@ namespace CapturUltra
                 sx += 50;
             }
 
-            _btnGauss = CreateOptionButton("Gauss", new Rectangle(10, 68, 70, 24));
+            _btnGauss = CreateOptionButton("Gauss", new Rectangle(10, 68, 46, 24));
+            _btnGauss.Font = new Font("Segoe UI", 8f, FontStyle.Bold);
             _btnGauss.Click += delegate
             {
                 SetBlurMode(BlurKind.Gaussian);
                 if (BlurModeSelected != null) BlurModeSelected(BlurKind.Gaussian);
             };
-            _btnPixel = CreateOptionButton("Pixel", new Rectangle(85, 68, 70, 24));
+            _btnPixel = CreateOptionButton("Pixel", new Rectangle(60, 68, 44, 24));
+            _btnPixel.Font = new Font("Segoe UI", 8f, FontStyle.Bold);
             _btnPixel.Click += delegate
             {
                 SetBlurMode(BlurKind.Pixelate);
                 if (BlurModeSelected != null) BlurModeSelected(BlurKind.Pixelate);
             };
+            _btnRedact = CreateOptionButton("Redact", new Rectangle(108, 68, 47, 24));
+            _btnRedact.Font = new Font("Segoe UI", 8f, FontStyle.Bold);
+            _btnRedact.Padding = Padding.Empty;
+            _btnRedact.Click += delegate
+            {
+                SetBlurMode(BlurKind.Redact);
+                if (BlurModeSelected != null) BlurModeSelected(BlurKind.Redact);
+            };
             Controls.Add(_btnGauss);
             Controls.Add(_btnPixel);
+            Controls.Add(_btnRedact);
 
             SetBlurOptionsVisible(false);
             SetColor("#F25C05");
             SetSize(2);
-            SetBlurMode(BlurKind.Gaussian);
+            SetBlurMode(BlurKind.Pixelate);
         }
 
         private static Button CreateOptionButton(string text, Rectangle bounds)
@@ -394,12 +406,16 @@ namespace CapturUltra
             _btnPixel.BackColor = (mode == BlurKind.Pixelate) ? Color.FromArgb(242, 92, 5) : Color.FromArgb(250, 248, 246);
             _btnPixel.ForeColor = (mode == BlurKind.Pixelate) ? Color.White : Color.FromArgb(30, 41, 59);
             _btnPixel.FlatAppearance.BorderColor = (mode == BlurKind.Pixelate) ? Color.FromArgb(194, 65, 12) : Color.FromArgb(70, 28, 25, 23);
+            _btnRedact.BackColor = (mode == BlurKind.Redact) ? Color.FromArgb(242, 92, 5) : Color.FromArgb(250, 248, 246);
+            _btnRedact.ForeColor = (mode == BlurKind.Redact) ? Color.White : Color.FromArgb(30, 41, 59);
+            _btnRedact.FlatAppearance.BorderColor = (mode == BlurKind.Redact) ? Color.FromArgb(194, 65, 12) : Color.FromArgb(70, 28, 25, 23);
         }
 
         public void SetBlurOptionsVisible(bool visible)
         {
             _btnGauss.Visible = visible;
             _btnPixel.Visible = visible;
+            _btnRedact.Visible = visible;
             Size = new Size(165, visible ? 102 : 72);
             Invalidate();
         }
@@ -460,7 +476,7 @@ namespace CapturUltra
                     };
                 }
                 string initialTip = (tk == ToolKind.Blur)
-                    ? I18n.Tf("tip_blur_mode", I18n.T("blur_gauss_short"))
+                    ? I18n.Tf("tip_blur_mode", I18n.T("blur_pixel_short"))
                     : I18n.T(tipKeys[i]);
                 _tip.SetToolTip(btn, initialTip);
                 _toolBtns[tk] = btn;
@@ -555,7 +571,9 @@ namespace CapturUltra
             MiniIconButton btn;
             if (_toolBtns.TryGetValue(ToolKind.Blur, out btn))
             {
-                string label = I18n.T(mode == BlurKind.Gaussian ? "blur_gauss_short" : "blur_pixel_short");
+                string key = mode == BlurKind.Gaussian ? "blur_gauss_short"
+                    : (mode == BlurKind.Redact ? "blur_redact_short" : "blur_pixel_short");
+                string label = I18n.T(key);
                 _tip.SetToolTip(btn, I18n.Tf("tip_blur_mode", label));
             }
         }

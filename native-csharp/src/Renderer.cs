@@ -54,10 +54,15 @@ namespace CapturUltra
 
         public static void ApplyBlurRegion(Bitmap img, Rectangle rect, BlurKind mode, int strength)
         {
-            ApplyBlurRegion(img, rect, mode, strength, 0);
+            ApplyBlurRegion(img, rect, mode, strength, 0, null);
         }
 
         public static void ApplyBlurRegion(Bitmap img, Rectangle rect, BlurKind mode, int strength, int radiusPx)
+        {
+            ApplyBlurRegion(img, rect, mode, strength, radiusPx, null);
+        }
+
+        public static void ApplyBlurRegion(Bitmap img, Rectangle rect, BlurKind mode, int strength, int radiusPx, string redactColorHex)
         {
             Rectangle clamped = AnnotationItem.ClampRect(rect, img.Width, img.Height);
             if (clamped.Width < 2 || clamped.Height < 2)
@@ -65,10 +70,14 @@ namespace CapturUltra
                 return;
             }
             int idx = Math.Max(0, Math.Min(2, strength - 1));
-            if (mode == BlurKind.Pixelate)
+            if (mode == BlurKind.Redact)
             {
-                int block = radiusPx >= 4 ? Math.Max(6, radiusPx) : PixelateBlocks[idx];
-                ApplyPixelate(img, clamped, block);
+                ApplyRedact(img, clamped, ParseRedactColor(redactColorHex));
+            }
+            else if (mode == BlurKind.Pixelate)
+            {
+                int chosen = radiusPx >= 4 ? Math.Max(6, radiusPx) : PixelateBlocks[idx];
+                ApplyPixelate(img, clamped, EffectivePixelBlock(chosen, clamped.Height));
             }
             else
             {
@@ -77,23 +86,100 @@ namespace CapturUltra
             }
         }
 
+        // Color opaco del tapado. Cualquier valor no válido cae a negro y el
+        // canal alfa se fuerza a 255: el tapado nunca deja ver lo que hay debajo.
+        public static Color ParseRedactColor(string hex)
+        {
+            Color c = Color.Black;
+            try
+            {
+                if (!string.IsNullOrEmpty(hex)) c = ColorTranslator.FromHtml(hex);
+            }
+            catch { c = Color.Black; }
+            return Color.FromArgb(255, c.R, c.G, c.B);
+        }
+
+        // Tamaño de bloque efectivo: nunca menor que el elegido ni que un tercio
+        // del alto del rectángulo, para que una línea de texto quede como mucho
+        // en tres filas de bloques y no se pueda leer.
+        public static int EffectivePixelBlock(int chosenBlock, int rectHeight)
+        {
+            int minByHeight = (int)Math.Ceiling(rectHeight / 3.0);
+            return Math.Max(Math.Max(2, chosenBlock), minByHeight);
+        }
+
+        private static void ApplyRedact(Bitmap img, Rectangle rect, Color color)
+        {
+            BitmapData bd = img.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            try
+            {
+                int stride = bd.Stride;
+                byte[] row = new byte[rect.Width * 4];
+                for (int x = 0; x < rect.Width; x++)
+                {
+                    row[x * 4] = color.B;
+                    row[x * 4 + 1] = color.G;
+                    row[x * 4 + 2] = color.R;
+                    row[x * 4 + 3] = 255;
+                }
+                for (int y = 0; y < rect.Height; y++)
+                {
+                    Marshal.Copy(row, 0, IntPtr.Add(bd.Scan0, y * stride), row.Length);
+                }
+            }
+            finally
+            {
+                img.UnlockBits(bd);
+            }
+        }
+
+        // Pixelado por bloques: cada bloque se sustituye por la media exacta de
+        // sus propios píxeles. No se usa reescalado bilineal, que muestrea solo
+        // unos pocos píxeles y deja gradientes que delatan el contenido.
         private static void ApplyPixelate(Bitmap img, Rectangle rect, int blockSize)
         {
-            int smallW = Math.Max(1, (int)Math.Round((double)rect.Width / blockSize));
-            int smallH = Math.Max(1, (int)Math.Round((double)rect.Height / blockSize));
-            using (Bitmap small = new Bitmap(smallW, smallH, PixelFormat.Format32bppArgb))
+            BitmapData bd = img.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            try
             {
-                using (Graphics gs = Graphics.FromImage(small))
+                int stride = bd.Stride;
+                int byteCount = stride * rect.Height;
+                byte[] buf = new byte[byteCount];
+                Marshal.Copy(bd.Scan0, buf, 0, byteCount);
+                for (int by = 0; by < rect.Height; by += blockSize)
                 {
-                    gs.InterpolationMode = InterpolationMode.Bilinear;
-                    gs.DrawImage(img, new Rectangle(0, 0, smallW, smallH), rect, GraphicsUnit.Pixel);
+                    int bh = Math.Min(blockSize, rect.Height - by);
+                    for (int bx = 0; bx < rect.Width; bx += blockSize)
+                    {
+                        int bw = Math.Min(blockSize, rect.Width - bx);
+                        long sb = 0, sg = 0, sr = 0, sa = 0;
+                        for (int y = by; y < by + bh; y++)
+                        {
+                            int p = y * stride + bx * 4;
+                            for (int x = 0; x < bw; x++, p += 4)
+                            {
+                                sb += buf[p]; sg += buf[p + 1]; sr += buf[p + 2]; sa += buf[p + 3];
+                            }
+                        }
+                        long n = (long)bw * bh;
+                        byte mb = (byte)((sb + n / 2) / n);
+                        byte mg = (byte)((sg + n / 2) / n);
+                        byte mr = (byte)((sr + n / 2) / n);
+                        byte ma = (byte)((sa + n / 2) / n);
+                        for (int y = by; y < by + bh; y++)
+                        {
+                            int p = y * stride + bx * 4;
+                            for (int x = 0; x < bw; x++, p += 4)
+                            {
+                                buf[p] = mb; buf[p + 1] = mg; buf[p + 2] = mr; buf[p + 3] = ma;
+                            }
+                        }
+                    }
                 }
-                using (Graphics g = Graphics.FromImage(img))
-                {
-                    g.InterpolationMode = InterpolationMode.NearestNeighbor;
-                    g.PixelOffsetMode = PixelOffsetMode.Half;
-                    g.DrawImage(small, rect, new Rectangle(0, 0, smallW, smallH), GraphicsUnit.Pixel);
-                }
+                Marshal.Copy(buf, 0, bd.Scan0, byteCount);
+            }
+            finally
+            {
+                img.UnlockBits(bd);
             }
         }
 
@@ -250,7 +336,7 @@ namespace CapturUltra
                             ann.Bounds.Y - clampedCrop.Y,
                             ann.Bounds.Width,
                             ann.Bounds.Height);
-                        ApplyBlurRegion(cropped, localRect, ann.BlurMode, ann.Strength, ann.BlurRadiusPx);
+                        ApplyBlurRegion(cropped, localRect, ann.BlurMode, ann.Strength, ann.BlurRadiusPx, ann.RedactColorHex);
                     }
                 }
             }

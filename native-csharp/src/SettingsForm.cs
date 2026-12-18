@@ -144,6 +144,7 @@ namespace CapturUltra
         private TextBox _saveDirBox;
         private CheckBox _quickSaveCb;
         private ComboBox _blurCombo;
+        private ComboBox _redactColorCombo;
         private ComboBox _ocrLangCombo;
         private ComboBox _uiLangCombo;
         private CheckBox _ocrAutoCopyCb;
@@ -259,10 +260,19 @@ namespace CapturUltra
             saveGroup.Controls.Add(_quickSaveCb);
 
             saveGroup.Controls.Add(MakeLabel(I18n.T("lbl_blur_mode"), new Point(14, 88)));
-            _blurCombo = MakeCombo(new Rectangle(190, 84, 412, 26));
-            _blurCombo.Items.Add(new ComboPair { Value = "gaussian", Label = I18n.T("blur_gaussian") });
+            _blurCombo = MakeCombo(new Rectangle(190, 84, 250, 26));
             _blurCombo.Items.Add(new ComboPair { Value = "pixelate", Label = I18n.T("blur_pixelate") });
+            _blurCombo.Items.Add(new ComboPair { Value = "redact", Label = I18n.T("blur_redact") });
+            _blurCombo.Items.Add(new ComboPair { Value = "gaussian", Label = I18n.T("blur_gaussian") });
             saveGroup.Controls.Add(_blurCombo);
+
+            // Color del tapado sólido (Redact): negro por defecto, gris oscuro opcional.
+            _redactColorCombo = MakeCombo(new Rectangle(448, 84, 154, 26));
+            _redactColorCombo.Items.Add(new ComboPair { Value = "black", Label = I18n.T("redact_black") });
+            _redactColorCombo.Items.Add(new ComboPair { Value = "dark_gray", Label = I18n.T("redact_dark_gray") });
+            saveGroup.Controls.Add(_redactColorCombo);
+            ToolTip redactTip = new ToolTip();
+            redactTip.SetToolTip(_redactColorCombo, I18n.T("lbl_redact_color"));
 
             saveGroup.Controls.Add(MakeLabel(I18n.T("lbl_ocr_lang"), new Point(14, 120)));
             _ocrLangCombo = MakeCombo(new Rectangle(190, 116, 412, 26));
@@ -379,6 +389,7 @@ namespace CapturUltra
             _saveDirBox.Text = _config.ResolvedSaveDir();
             _quickSaveCb.Checked = _config.quick_save;
             SelectComboValue(_blurCombo, _config.default_blur_mode);
+            SelectComboValue(_redactColorCombo, _config.redact_color);
             SelectComboValue(_ocrLangCombo, _config.ocr_language);
             SelectComboValue(_uiLangCombo, _config.ui_language);
             _ocrAutoCopyCb.Checked = _config.ocr_auto_copy;
@@ -436,7 +447,16 @@ namespace CapturUltra
             _config.save_dir = string.IsNullOrEmpty(_saveDirBox.Text.Trim()) ? _config.ResolvedSaveDir() : _saveDirBox.Text.Trim();
             _config.quick_save = _quickSaveCb.Checked;
             ComboPair bp = _blurCombo.SelectedItem as ComboPair;
-            if (bp != null) _config.default_blur_mode = bp.Value;
+            if (bp != null)
+            {
+                if (!string.Equals(bp.Value, _config.default_blur_mode, StringComparison.OrdinalIgnoreCase))
+                {
+                    _config.blur_mode_user_set = true;
+                }
+                _config.default_blur_mode = bp.Value;
+            }
+            ComboPair rcp = _redactColorCombo.SelectedItem as ComboPair;
+            if (rcp != null) _config.redact_color = rcp.Value;
             ComboPair op = _ocrLangCombo.SelectedItem as ComboPair;
             if (op != null) _config.ocr_language = op.Value;
             ComboPair lp = _uiLangCombo.SelectedItem as ComboPair;
