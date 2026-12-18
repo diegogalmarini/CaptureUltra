@@ -2,7 +2,7 @@
 // CaptureUltra website runtime (captureultra.com)
 // Reads localized copy from /i18n-runtime.js (window.CU_I18N)
 // ============================================================
-const CU_VER = (typeof window !== "undefined" && window.CU_VERSION) ? window.CU_VERSION : "1.2.0";
+const CU_VER = (typeof window !== "undefined" && window.CU_VERSION) ? window.CU_VERSION : "1.3.0";
 
 const SITE_CONFIG = {
   VERSION: CU_VER,
@@ -21,6 +21,7 @@ const SITE_CONFIG = {
 };
 
 const CHANGELOG_META = [
+  { version: "v1.3.0", date: "2026-12-18" },
   { version: "v1.2.0", date: "2026-12-08" },
   { version: "v1.1.3", date: "2026-12-08" },
   { version: "v1.1.2", date: "2026-12-08" },
@@ -99,7 +100,7 @@ function renderFeatureTab(idx) {
 }
 
 function applyVersionLabels(ver) {
-  const clean = String(ver || SITE_CONFIG.VERSION || "1.2.0").replace(/^v/i, "");
+  const clean = String(ver || SITE_CONFIG.VERSION || "1.3.0").replace(/^v/i, "");
   SITE_CONFIG.VERSION = clean;
   document.querySelectorAll("[data-version-label]").forEach(function (el) {
     el.textContent = "v" + clean;
