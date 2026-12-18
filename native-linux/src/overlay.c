@@ -120,10 +120,21 @@ static GdkPixbuf *get_blur_preview(OverlayState *st) {
         tmp[blur_n++] = st->active;
     }
     if (blur_n == 0) return NULL;
+    /* La clave cubre todo lo que cambia el resultado: antes solo usaba la
+       esquina del último rectángulo, así que al arrastrar (o al cambiar de
+       modo) la vista previa no se rehacía hasta soltar el ratón. */
+    guint32 h = 2166136261u;
+    for (int i = 0; i < blur_n; i++) {
+        const AnnotationItem *b = tmp[i];
+        int vals[7] = {b->bounds.x, b->bounds.y, b->bounds.width, b->bounds.height,
+                       (int)b->blur_mode, b->strength, b->blur_radius_px};
+        for (int k = 0; k < 7; k++) { h ^= (guint32)vals[k]; h *= 16777619u; }
+        for (const char *c = b->redact_color_hex; *c; c++) { h ^= (guint32)(unsigned char)*c; h *= 16777619u; }
+    }
     char key[128];
-    snprintf(key, sizeof(key), "%d,%d,%d,%d:%d:%d:%d",
+    snprintf(key, sizeof(key), "%d,%d,%d,%d:%d:%08x",
         st->selection.x, st->selection.y, st->selection.width, st->selection.height,
-        blur_n, tmp[blur_n - 1]->bounds.x, tmp[blur_n - 1]->bounds.y);
+        blur_n, (unsigned int)h);
     if (strcmp(key, st->blur_cache_key) == 0 && st->blur_preview) return st->blur_preview;
     invalidate_blur(st);
     st->blur_preview = cu_apply_blurs_to_crop(st->desktop, st->selection, tmp, blur_n);
@@ -484,6 +495,19 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer data) {
         int ty = st->tools_bar.y + 6;
         for (int i = 0; i < 7; i++) {
             draw_glyph(cr, names[i], st->tools_bar.x + 5, ty, 34, 24/255.0, 24/255.0, 27/255.0, st->current_tool == order[i]);
+            if (order[i] == TOOL_BLUR) {
+                /* La barra se dibuja con Cairo y no tiene tooltips: una letra
+                   indica el modo activo (G gaussiano, P pixelado, R tapado). */
+                const char *badge = st->blur_mode == BLUR_GAUSSIAN ? "G" : (st->blur_mode == BLUR_REDACT ? "R" : "P");
+                cairo_save(cr);
+                cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+                cairo_set_font_size(cr, 9.0);
+                if (st->current_tool == TOOL_BLUR) cairo_set_source_rgb(cr, 1, 1, 1);
+                else cairo_set_source_rgb(cr, 242/255.0, 92/255.0, 5/255.0);
+                cairo_move_to(cr, st->tools_bar.x + 30, ty + 31);
+                cairo_show_text(cr, badge);
+                cairo_restore(cr);
+            }
             ty += 37;
         }
         ty += 8;
@@ -665,7 +689,12 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer data)
         if (st->tools_bar.width > 0 && cu_rect_contains(st->tools_bar, x, y)) {
             int idx = (y - (st->tools_bar.y + 6)) / 37;
             if (idx == 5) {
-                st->blur_mode = (st->blur_mode == BLUR_GAUSSIAN) ? BLUR_PIXELATE : BLUR_GAUSSIAN;
+                /* Clic derecho: Gauss -> Pixel -> Redact -> Gauss */
+                st->blur_mode = (st->blur_mode == BLUR_GAUSSIAN) ? BLUR_PIXELATE
+                              : (st->blur_mode == BLUR_PIXELATE ? BLUR_REDACT : BLUR_GAUSSIAN);
+                snprintf(st->cfg->default_blur_mode, sizeof(st->cfg->default_blur_mode), "%s",
+                         config_blur_mode_string(st->blur_mode));
+                st->cfg->blur_mode_user_set = true;
                 st->current_tool = TOOL_BLUR;
                 gtk_widget_queue_draw(st->area);
                 return TRUE;
@@ -833,6 +862,7 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer data)
     item->stroke_width_px = st->stroke_px;
     item->blur_radius_px = st->blur_rad_px;
     item->blur_mode = st->blur_mode;
+    snprintf(item->redact_color_hex, sizeof(item->redact_color_hex), "%s", config_resolved_redact_hex(st->cfg));
     item->start = cp;
     item->end = cp;
     item->bounds = (CuRect){cp.x, cp.y, 0, 0};

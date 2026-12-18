@@ -36,7 +36,8 @@ bool cu_rect_contains(CuRect r, int x, int y) {
 AnnotationItem *ann_new(ToolKind kind) {
     AnnotationItem *a = (AnnotationItem *)calloc(1, sizeof(AnnotationItem));
     a->kind = kind;
-    a->blur_mode = BLUR_GAUSSIAN;
+    a->blur_mode = BLUR_PIXELATE;
+    snprintf(a->redact_color_hex, sizeof(a->redact_color_hex), "%s", CU_REDACT_BLACK_HEX);
     a->strength = 2;
     a->stroke_width_px = 5;
     a->blur_radius_px = 18;
@@ -179,7 +180,9 @@ void config_init_defaults(AppConfig *cfg) {
     snprintf(cfg->save_dir, sizeof(cfg->save_dir), "%s/CaptureUltra", pics ? pics : "/tmp");
     cfg->quick_save = false;
     snprintf(cfg->default_color, sizeof(cfg->default_color), "#F25C05");
-    snprintf(cfg->default_blur_mode, sizeof(cfg->default_blur_mode), "gaussian");
+    snprintf(cfg->default_blur_mode, sizeof(cfg->default_blur_mode), "pixelate");
+    cfg->blur_mode_user_set = false;
+    snprintf(cfg->redact_color, sizeof(cfg->redact_color), "black");
     cfg->default_blur_strength = 2;
     cfg->default_stroke_size = 2;
     snprintf(cfg->ocr_language, sizeof(cfg->ocr_language), "auto");
@@ -188,9 +191,13 @@ void config_init_defaults(AppConfig *cfg) {
 }
 
 void config_load(AppConfig *cfg) {
-    config_init_defaults(cfg);
     char path[1024];
     config_path(path, sizeof(path));
+    config_load_from_file(cfg, path);
+}
+
+void config_load_from_file(AppConfig *cfg, const char *path) {
+    config_init_defaults(cfg);
     GKeyFile *kf = g_key_file_new();
     if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
         char *v = g_key_file_get_string(kf, "captureultra", "save_dir", NULL);
@@ -202,6 +209,12 @@ void config_load(AppConfig *cfg) {
         v = g_key_file_get_string(kf, "captureultra", "default_blur_mode", NULL);
         if (v && *v) { snprintf(cfg->default_blur_mode, sizeof(cfg->default_blur_mode), "%s", v); }
         g_free(v);
+        v = g_key_file_get_string(kf, "captureultra", "redact_color", NULL);
+        if (v && *v) { snprintf(cfg->redact_color, sizeof(cfg->redact_color), "%s", v); }
+        g_free(v);
+        if (g_key_file_has_key(kf, "captureultra", "blur_mode_user_set", NULL))
+            cfg->blur_mode_user_set = g_key_file_get_boolean(kf, "captureultra", "blur_mode_user_set", NULL);
+        config_migrate_blur_default(cfg);
         v = g_key_file_get_string(kf, "captureultra", "ocr_language", NULL);
         if (v && *v) { snprintf(cfg->ocr_language, sizeof(cfg->ocr_language), "%s", v); }
         g_free(v);
@@ -228,6 +241,8 @@ void config_save(const AppConfig *cfg) {
     g_key_file_set_boolean(kf, "captureultra", "quick_save", cfg->quick_save);
     g_key_file_set_string(kf, "captureultra", "default_color", cfg->default_color);
     g_key_file_set_string(kf, "captureultra", "default_blur_mode", cfg->default_blur_mode);
+    g_key_file_set_boolean(kf, "captureultra", "blur_mode_user_set", cfg->blur_mode_user_set);
+    g_key_file_set_string(kf, "captureultra", "redact_color", cfg->redact_color);
     g_key_file_set_integer(kf, "captureultra", "default_blur_strength", cfg->default_blur_strength);
     g_key_file_set_integer(kf, "captureultra", "default_stroke_size", cfg->default_stroke_size);
     g_key_file_set_string(kf, "captureultra", "ocr_language", cfg->ocr_language);
@@ -238,5 +253,30 @@ void config_save(const AppConfig *cfg) {
 }
 
 BlurKind config_resolved_blur_mode(const AppConfig *cfg) {
-    return (g_ascii_strcasecmp(cfg->default_blur_mode, "pixelate") == 0) ? BLUR_PIXELATE : BLUR_GAUSSIAN;
+    if (g_ascii_strcasecmp(cfg->default_blur_mode, "gaussian") == 0) return BLUR_GAUSSIAN;
+    if (g_ascii_strcasecmp(cfg->default_blur_mode, "redact") == 0) return BLUR_REDACT;
+    return BLUR_PIXELATE;
+}
+
+const char *config_blur_mode_string(BlurKind mode) {
+    if (mode == BLUR_GAUSSIAN) return "gaussian";
+    if (mode == BLUR_REDACT) return "redact";
+    return "pixelate";
+}
+
+const char *config_resolved_redact_hex(const AppConfig *cfg) {
+    return (g_ascii_strcasecmp(cfg->redact_color, "dark_gray") == 0) ? CU_REDACT_DARK_GRAY_HEX : CU_REDACT_BLACK_HEX;
+}
+
+/* 1.3.0: el modo por defecto pasa de "gaussian" a "pixelate". Solo
+   "pixelate" o "redact" prueban una elección; un "gaussian" sin marca era el
+   antiguo valor por defecto y pasa a pixelado, la opción más segura. */
+void config_migrate_blur_default(AppConfig *cfg) {
+    if (cfg->blur_mode_user_set) return;
+    if (g_ascii_strcasecmp(cfg->default_blur_mode, "pixelate") == 0 ||
+        g_ascii_strcasecmp(cfg->default_blur_mode, "redact") == 0) {
+        cfg->blur_mode_user_set = true;
+        return;
+    }
+    snprintf(cfg->default_blur_mode, sizeof(cfg->default_blur_mode), "pixelate");
 }

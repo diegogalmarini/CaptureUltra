@@ -1,11 +1,37 @@
 #define _POSIX_C_SOURCE 200809L
 #include "ocr.h"
 #include "i18n.h"
+#include "renderer.h"
+#include <gio/gio.h>
+#include <glib/gstdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <ctype.h>
+
+/* Ejecuta Tesseract sobre un archivo o, si path es NULL, sobre la entrada
+   estándar. Devuelve el texto (g_free) o NULL si falló. */
+static char *run_tesseract(const char *path, GBytes *stdin_png, const char *lang) {
+    GError *err = NULL;
+    GSubprocessFlags fl = G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE;
+    if (!path) fl |= G_SUBPROCESS_FLAGS_STDIN_PIPE;
+    GSubprocess *proc = g_subprocess_new(fl, &err, "tesseract", path ? path : "stdin", "stdout",
+                                         "-l", lang, "--psm", "6", NULL);
+    if (!proc) { g_clear_error(&err); return NULL; }
+    GBytes *out = NULL;
+    char *text = NULL;
+    if (g_subprocess_communicate(proc, path ? NULL : stdin_png, NULL, &out, NULL, &err) &&
+        g_subprocess_get_successful(proc) && out) {
+        gsize len = 0;
+        const char *data = g_bytes_get_data(out, &len);
+        text = g_strndup(data ? data : "", len);
+    }
+    if (out) g_bytes_unref(out);
+    g_clear_error(&err);
+    g_object_unref(proc);
+    return text;
+}
 
 void ocr_outcome_free(OcrOutcome *out) {
     if (!out) return;
@@ -94,35 +120,45 @@ OcrOutcome ocr_transcribe(GdkPixbuf *pix, const char *language_tag) {
         snprintf(resolved_lang, sizeof(resolved_lang), "eng");
     }
 
-    char tmp[256];
-    snprintf(tmp, sizeof(tmp), "/tmp/captureultra_ocr_%d.png", (int)getpid());
+    /* La imagen ya llega aplanada (difuminados, pixelados y tapados
+       aplicados). Se le pasa a Tesseract por la entrada estándar para no
+       dejarla en disco; si esta versión de Tesseract no admite "stdin", se
+       usa un archivo en una carpeta privada que se borra siempre. */
     GdkPixbuf *prep = upscale_with_margin(pix);
-    gdk_pixbuf_save(prep, tmp, "png", NULL, NULL);
-    g_object_unref(prep);
-
-    char cmd[512];
-    snprintf(cmd, sizeof(cmd), "tesseract '%s' stdout -l %s --psm 6 2>/dev/null", tmp, resolved_lang);
-    FILE *fp = popen(cmd, "r");
-    if (fp) {
-        size_t cap = 4096, len = 0;
-        char *buf = (char *)malloc(cap);
-        char line[1024];
-        while (fgets(line, sizeof(line), fp)) {
-            size_t ll = strlen(line);
-            if (len + ll + 1 >= cap) {
-                cap *= 2;
-                buf = (char *)realloc(buf, cap);
+    gchar *png = NULL;
+    gsize png_len = 0;
+    gboolean encoded = gdk_pixbuf_save_to_buffer(prep, &png, &png_len, "png", NULL, NULL);
+    char *text = NULL;
+    if (encoded) {
+        GBytes *in = g_bytes_new_take(png, png_len);
+        png = NULL;
+        text = run_tesseract(NULL, in, resolved_lang);
+        if (!text) {
+            char *dir = cu_make_private_dir();
+            if (dir) {
+                char *path = g_build_filename(dir, "ocr.png", NULL);
+                gsize len = 0;
+                const guchar *data = g_bytes_get_data(in, &len);
+                if (g_file_set_contents(path, (const gchar *)data, (gssize)len, NULL)) {
+                    g_chmod(path, 0600);
+                    text = run_tesseract(path, NULL, resolved_lang);
+                }
+                g_unlink(path);
+                g_rmdir(dir);
+                g_free(path);
+                g_free(dir);
             }
-            memcpy(buf + len, line, ll);
-            len += ll;
         }
-        buf[len] = '\0';
-        pclose(fp);
-        g_strstrip(buf);
-        free(out.text);
-        out.text = buf;
+        g_bytes_unref(in);
     }
-    unlink(tmp);
+    g_free(png);
+    g_object_unref(prep);
+    if (text) {
+        g_strstrip(text);
+        free(out.text);
+        out.text = strdup(text);
+        g_free(text);
+    }
 
     if (out.auto_detected) {
         detect_spanish_or_english(out.text, out.language_tag, sizeof(out.language_tag), out.language_name, sizeof(out.language_name));

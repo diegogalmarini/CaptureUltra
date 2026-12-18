@@ -5,6 +5,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <glib/gstdio.h>
+#include <gio/gio.h>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -44,36 +46,99 @@ static bool cmd_exists(const char *cmd) {
     return false;
 }
 
+/* Carpeta privada (0700, nombre aleatorio) en XDG_RUNTIME_DIR, que suele estar
+   en memoria (tmpfs); si no existe, en el directorio temporal. Sustituye a los
+   nombres fijos en /tmp, que otros usuarios podían leer o suplantar. */
+char *cu_make_private_dir(void) {
+    const char *base = g_get_user_runtime_dir();
+    if (!base || !g_file_test(base, G_FILE_TEST_IS_DIR)) base = g_get_tmp_dir();
+    char *tmpl = g_build_filename(base, "captureultra-XXXXXX", NULL);
+    if (!g_mkdtemp_full(tmpl, 0700)) {
+        g_free(tmpl);
+        return NULL;
+    }
+    return tmpl;
+}
+
+GdkPixbuf *cu_pixbuf_from_png_bytes(const guchar *data, gsize len) {
+    if (!data || len == 0) return NULL;
+    GdkPixbufLoader *ld = gdk_pixbuf_loader_new_with_type("png", NULL);
+    if (!ld) return NULL;
+    GdkPixbuf *pb = NULL;
+    gboolean ok = gdk_pixbuf_loader_write(ld, data, len, NULL);
+    if (gdk_pixbuf_loader_close(ld, NULL) && ok) {
+        pb = gdk_pixbuf_loader_get_pixbuf(ld);
+        if (pb) g_object_ref(pb);
+    }
+    g_object_unref(ld);
+    return pb;
+}
+
+/* grim escribe el PNG por la salida estándar: la captura no toca el disco. */
+static GdkPixbuf *capture_with_grim_stdout(void) {
+    GError *err = NULL;
+    GSubprocess *proc = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE,
+                                         &err, "grim", "-", NULL);
+    if (!proc) { g_clear_error(&err); return NULL; }
+    GBytes *out = NULL;
+    GdkPixbuf *pb = NULL;
+    if (g_subprocess_communicate(proc, NULL, NULL, &out, NULL, &err) && g_subprocess_get_successful(proc) && out) {
+        gsize len = 0;
+        const guchar *data = g_bytes_get_data(out, &len);
+        pb = cu_pixbuf_from_png_bytes(data, len);
+    }
+    if (out) g_bytes_unref(out);
+    g_clear_error(&err);
+    g_object_unref(proc);
+    return pb;
+}
+
+/* Herramientas que solo saben escribir a un archivo: se usa una carpeta
+   privada y el archivo se borra siempre, haya funcionado o no. */
+static GdkPixbuf *capture_via_private_file(const char *tool) {
+    char *dir = cu_make_private_dir();
+    if (!dir) return NULL;
+    char *path = g_build_filename(dir, "shot.png", NULL);
+    GSubprocessFlags fl = G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE;
+    GError *err = NULL;
+    GSubprocess *proc = NULL;
+    if (strcmp(tool, "gnome-screenshot") == 0) {
+        proc = g_subprocess_new(fl, &err, "gnome-screenshot", "-f", path, NULL);
+    } else if (strcmp(tool, "spectacle") == 0) {
+        proc = g_subprocess_new(fl, &err, "spectacle", "-b", "-n", "-f", "-o", path, NULL);
+    } else if (strcmp(tool, "scrot") == 0) {
+        proc = g_subprocess_new(fl, &err, "scrot", path, NULL);
+    }
+    GdkPixbuf *pb = NULL;
+    if (proc) {
+        if (g_subprocess_wait(proc, NULL, NULL) && g_subprocess_get_successful(proc) &&
+            g_file_test(path, G_FILE_TEST_EXISTS)) {
+            pb = gdk_pixbuf_new_from_file(path, NULL);
+        }
+        g_object_unref(proc);
+    }
+    g_clear_error(&err);
+    g_unlink(path);
+    g_rmdir(dir);
+    g_free(path);
+    g_free(dir);
+    return pb;
+}
+
 GdkPixbuf *cu_capture_desktop(void) {
     const char *wayland = g_getenv("WAYLAND_DISPLAY");
     if (wayland && *wayland) {
-        char tmp[256];
-        snprintf(tmp, sizeof(tmp), "/tmp/captureultra_shot_%d.png", (int)getpid());
-        unlink(tmp);
-        char cmd[512];
         if (cmd_exists("grim")) {
-            snprintf(cmd, sizeof(cmd), "grim '%s' >/dev/null 2>&1", tmp);
-            if (system(cmd) == 0 && g_file_test(tmp, G_FILE_TEST_EXISTS)) {
-                GdkPixbuf *pb = gdk_pixbuf_new_from_file(tmp, NULL);
-                unlink(tmp);
-                if (pb) return pb;
-            }
+            GdkPixbuf *pb = capture_with_grim_stdout();
+            if (pb) return pb;
         }
         if (cmd_exists("gnome-screenshot")) {
-            snprintf(cmd, sizeof(cmd), "gnome-screenshot -f '%s' >/dev/null 2>&1", tmp);
-            if (system(cmd) == 0 && g_file_test(tmp, G_FILE_TEST_EXISTS)) {
-                GdkPixbuf *pb = gdk_pixbuf_new_from_file(tmp, NULL);
-                unlink(tmp);
-                if (pb) return pb;
-            }
+            GdkPixbuf *pb = capture_via_private_file("gnome-screenshot");
+            if (pb) return pb;
         }
         if (cmd_exists("spectacle")) {
-            snprintf(cmd, sizeof(cmd), "spectacle -b -n -f -o '%s' >/dev/null 2>&1", tmp);
-            if (system(cmd) == 0 && g_file_test(tmp, G_FILE_TEST_EXISTS)) {
-                GdkPixbuf *pb = gdk_pixbuf_new_from_file(tmp, NULL);
-                unlink(tmp);
-                if (pb) return pb;
-            }
+            GdkPixbuf *pb = capture_via_private_file("spectacle");
+            if (pb) return pb;
         }
     }
 
@@ -91,16 +156,8 @@ GdkPixbuf *cu_capture_desktop(void) {
     }
 
     if (cmd_exists("scrot")) {
-        char tmp[256];
-        snprintf(tmp, sizeof(tmp), "/tmp/captureultra_shot_%d.png", (int)getpid());
-        unlink(tmp);
-        char cmd[512];
-        snprintf(cmd, sizeof(cmd), "scrot '%s' >/dev/null 2>&1", tmp);
-        if (system(cmd) == 0 && g_file_test(tmp, G_FILE_TEST_EXISTS)) {
-            GdkPixbuf *pb = gdk_pixbuf_new_from_file(tmp, NULL);
-            unlink(tmp);
-            if (pb) return pb;
-        }
+        GdkPixbuf *pb = capture_via_private_file("scrot");
+        if (pb) return pb;
     }
     return NULL;
 }
@@ -151,7 +208,41 @@ static void box_blur_v(const unsigned char *src, unsigned char *dst, int w, int 
     }
 }
 
-void cu_apply_blur_region(GdkPixbuf *pix, CuRect region, BlurKind mode, int strength, int blur_radius_px) {
+/* Color opaco del tapado. "#RRGGBB" o "#AARRGGBB" (el alfa se descarta);
+   cualquier otro valor cae a negro. */
+void cu_parse_redact_color(const char *hex, unsigned char *r, unsigned char *g, unsigned char *b) {
+    *r = 0; *g = 0; *b = 0;
+    if (!hex || hex[0] != '#') return;
+    size_t n = strlen(hex + 1);
+    const char *digits = hex + 1;
+    if (n == 8) { digits += 2; n = 6; }
+    if (n != 6) return;
+    for (size_t i = 0; i < 6; i++) {
+        if (!g_ascii_isxdigit(digits[i])) return;
+    }
+    unsigned int v = (unsigned int)strtoul(digits, NULL, 16);
+    *r = (unsigned char)((v >> 16) & 0xFF);
+    *g = (unsigned char)((v >> 8) & 0xFF);
+    *b = (unsigned char)(v & 0xFF);
+}
+
+/* Bloque elegido a partir del tamaño del pincel (mismo criterio que antes). */
+int cu_chosen_pixel_block(int strength, int blur_radius_px) {
+    int block = blur_radius_px >= 8 ? (blur_radius_px * 3) / 4 : (strength == 1 ? 8 : (strength == 3 ? 22 : 14));
+    if (block < 6) block = 6;
+    if (block > 32) block = 32;
+    return block;
+}
+
+/* Bloque efectivo: nunca menor que el elegido ni que un tercio del alto, para
+   que una línea de texto quede como mucho en tres filas de bloques. */
+int cu_effective_pixel_block(int chosen_block, int rect_height) {
+    int by_height = (rect_height + 2) / 3;
+    int block = chosen_block > by_height ? chosen_block : by_height;
+    return block < 2 ? 2 : block;
+}
+
+void cu_apply_blur_region(GdkPixbuf *pix, CuRect region, BlurKind mode, int strength, int blur_radius_px, const char *redact_hex) {
     if (!pix) return;
     int pw = gdk_pixbuf_get_width(pix);
     int ph = gdk_pixbuf_get_height(pix);
@@ -162,10 +253,23 @@ void cu_apply_blur_region(GdkPixbuf *pix, CuRect region, BlurKind mode, int stre
     int rowstride = gdk_pixbuf_get_rowstride(pix);
     unsigned char *pixels = gdk_pixbuf_get_pixels(pix);
 
+    if (mode == BLUR_REDACT) {
+        unsigned char cr_, cg_, cb_;
+        cu_parse_redact_color(redact_hex, &cr_, &cg_, &cb_);
+        for (int y = r.y; y < r.y + r.height; y++) {
+            unsigned char *row = pixels + (size_t)y * rowstride;
+            for (int x = r.x; x < r.x + r.width; x++) {
+                unsigned char *p = row + (size_t)x * ch;
+                p[0] = cr_; p[1] = cg_; p[2] = cb_;
+                if (ch == 4) p[3] = 255;
+            }
+        }
+        return;
+    }
+
     if (mode == BLUR_PIXELATE) {
-        int block = blur_radius_px >= 8 ? (blur_radius_px * 3) / 4 : (strength == 1 ? 8 : (strength == 3 ? 22 : 14));
-        if (block < 6) block = 6;
-        if (block > 32) block = 32;
+        /* Cada bloque es la media exacta (redondeada) de sus propios píxeles. */
+        int block = cu_effective_pixel_block(cu_chosen_pixel_block(strength, blur_radius_px), r.height);
         for (int by = r.y; by < r.y + r.height; by += block) {
             int bh = (by + block <= r.y + r.height) ? block : (r.y + r.height - by);
             for (int bx = r.x; bx < r.x + r.width; bx += block) {
@@ -180,7 +284,7 @@ void cu_apply_blur_region(GdkPixbuf *pix, CuRect region, BlurKind mode, int stre
                     }
                 }
                 unsigned char avg[4];
-                for (int c = 0; c < ch; c++) avg[c] = (unsigned char)(sum[c] / cnt);
+                for (int c = 0; c < ch; c++) avg[c] = (unsigned char)((sum[c] + cnt / 2) / cnt);
                 for (int y = by; y < by + bh; y++) {
                     unsigned char *row = pixels + y * rowstride;
                     for (int x = bx; x < bx + bw; x++) {
@@ -230,7 +334,8 @@ GdkPixbuf *cu_apply_blurs_to_crop(GdkPixbuf *base, CuRect crop, AnnotationItem *
             CuRect local = anns[i]->bounds;
             local.x -= c.x;
             local.y -= c.y;
-            cu_apply_blur_region(copy, local, anns[i]->blur_mode, anns[i]->strength, anns[i]->blur_radius_px);
+            cu_apply_blur_region(copy, local, anns[i]->blur_mode, anns[i]->strength, anns[i]->blur_radius_px,
+                                 anns[i]->redact_color_hex);
         }
     }
     return copy;

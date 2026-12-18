@@ -16,8 +16,13 @@ typedef enum {
 
 typedef enum {
     BLUR_GAUSSIAN = 0,
-    BLUR_PIXELATE = 1
+    BLUR_PIXELATE = 1,
+    /* Tapado sólido opaco: no conserva ningún píxel original del área. */
+    BLUR_REDACT   = 2
 } BlurKind;
+
+#define CU_REDACT_BLACK_HEX     "#000000"
+#define CU_REDACT_DARK_GRAY_HEX "#2B2B2B"
 
 typedef struct {
     int x;
@@ -38,6 +43,7 @@ typedef struct {
     int stroke_width_px;
     int blur_radius_px;
     char color_hex[16];
+    char redact_color_hex[16];
     CuRect bounds;
     CuPoint start;
     CuPoint end;
@@ -52,6 +58,10 @@ typedef struct {
     bool quick_save;
     char default_color[16];
     char default_blur_mode[16];
+    /* true cuando el usuario eligió el modo a mano; en la 1.2.0 "gaussian"
+       era el valor por defecto y no prueba una elección. */
+    bool blur_mode_user_set;
+    char redact_color[16]; /* "black" o "dark_gray" */
     int default_blur_strength;
     int default_stroke_size;
     char ocr_language[32];
@@ -76,5 +86,9 @@ void config_init_defaults(AppConfig *cfg);
 void config_load(AppConfig *cfg);
 void config_save(const AppConfig *cfg);
 BlurKind config_resolved_blur_mode(const AppConfig *cfg);
+const char *config_blur_mode_string(BlurKind mode);
+const char *config_resolved_redact_hex(const AppConfig *cfg);
+void config_migrate_blur_default(AppConfig *cfg);
+void config_load_from_file(AppConfig *cfg, const char *path);
 
 #endif
